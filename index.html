@@ -793,10 +793,17 @@
   // ───────── SERVICE WORKER ─────────
   var status = document.getElementById("status");
   if("serviceWorker" in navigator){
-    navigator.serviceWorker.register("sw.js").then(function(){
+    var hadCtl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      if(!hadCtl){ hadCtl = true; return; }   // first install, nothing to reload
+      status.textContent = "UPDATE READY \u00b7 TAP"; status.className = "pill ok";
+      status.style.cursor = "pointer"; status.onclick = function(){ location.reload(); };
+    });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function(reg){
+      try{ reg.update(); document.addEventListener("visibilitychange", function(){ if(!document.hidden) reg.update(); }); }catch(e){}
       return navigator.serviceWorker.ready;
     }).then(function(){
-      status.textContent = "OFFLINE READY"; status.className = "pill ok";
+      if(!status.onclick){ status.textContent = "OFFLINE READY"; status.className = "pill ok"; }
     }).catch(function(){
       status.textContent = "NOT OFFLINE"; status.className = "pill bad";
     });

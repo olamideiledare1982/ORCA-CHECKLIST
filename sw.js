@@ -1,6 +1,6 @@
 // ORCA Checklist service worker
 // Bump VERSION whenever you change any file so devices pick up the update.
-const VERSION = "orca-v89";
+const VERSION = "orca-v90";
 const ASSETS = [
   "./",
   "./index.html",
@@ -23,7 +23,10 @@ const ASSETS = [
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())
+    // cache:"reload" skips the browser's HTTP cache, so a new version can never be filled with stale copies of the old files
+    caches.open(VERSION).then((c) => Promise.all(ASSETS.map((a) =>
+      fetch(new Request(a, { cache: "reload" })).then((r) => { if (!r.ok) throw new Error(a + " " + r.status); return c.put(a, r); })
+    ))).then(() => self.skipWaiting())
   );
 });
 
