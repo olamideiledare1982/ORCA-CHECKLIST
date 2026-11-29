@@ -106,7 +106,7 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
     try{ if(navMounted) window.NavLog.reset(); }catch(e){}
     try{ indexedDB.deleteDatabase("navlog-pdf"); }catch(e){}
     try{ localStorage.removeItem(PLAN_KEY); }catch(e){} flightRef.planDist = ""; flightRef.planTime = ""; if(window.preRenderRoute) window.preRenderRoute();
-    ofpSt.className = "ofps"; ofpSt.textContent = "Load the United OFP PDF here or in the Nav Log tab. It is read on this device and never uploaded. Flight, times, fuel ladder and ETOPS fill in here; FMS data you type yourself as a cross-check.";
+    ofpSt.className = "ofps"; ofpSt.textContent = "Load the United OFP PDF here. It is read on this device and never uploaded. Flight, times, fuel ladder and ETOPS fill in here; FMS data you type yourself as a cross-check.";
     refreshStale();
   });
 

@@ -11,7 +11,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
   var ofpBar = el("div", "ofpbar full");
   var ofpTx = el("div", "ofptx");
   ofpTx.appendChild(el("div", "ofpt", "Flight plan"));
-  var ofpSt = el("div", "ofps", "Load the United OFP PDF here or in the Nav Log tab. It is read on this device and never uploaded. Flight, times, fuel ladder and ETOPS fill in here; FMS data you type yourself as a cross-check.");
+  var ofpSt = el("div", "ofps", "Load the United OFP PDF here. It is read on this device and never uploaded. Flight, times, fuel ladder and ETOPS fill in here; FMS data you type yourself as a cross-check.");
   ofpTx.appendChild(ofpSt);
   viewPre.appendChild(ofpBar);
   ofpBar.appendChild(ofpTx);

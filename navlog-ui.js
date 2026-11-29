@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 var CSS = ":host{\n  color-scheme:dark;\n  --bg:#0b1118; --panel:#121b26; --panel2:#182534; --line:#233245; --text:#e7eef6; --muted:#8fa3b8;\n  --accent:#4cc3ff; --accent-bg:rgba(76,195,255,.12); --good:#3ddc97; --warn:#ffb454; --bad:#ff6b6b; --pass:#5d7189;\n  --mono:ui-monospace,\"SF Mono\",Menlo,Consolas,\"Liberation Mono\",monospace;\n  --sans:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;\n}\n:host([data-theme=\"light\"]){\n  color-scheme:light;\n  --bg:#eef2f7; --panel:#ffffff; --panel2:#f4f7fb; --line:#d5dde8; --text:#0f1b2a; --muted:#5a6b80;\n  --accent:#0a74c9; --accent-bg:rgba(10,116,201,.10); --good:#13875a; --warn:#b36b00; --bad:#c62d2d; --pass:#8a98a9;\n}\n*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n:host{display:block;margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.35;-webkit-user-select:text;user-select:text}\ninput,textarea,select{-webkit-user-select:text;user-select:text}\n.nl{padding-bottom:env(safe-area-inset-bottom)}\nbutton,input,select,textarea{font:inherit;color:inherit}\nbutton{cursor:pointer}\n.mono{font-family:var(--mono)}\n.hide{display:none!important}\n\n/* top bar */\n#top{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);padding:0 12px 0}\n.bar{display:flex;align-items:center;gap:10px;min-height:52px;flex-wrap:wrap;padding:6px 0}\n.brand{font-weight:700;letter-spacing:.04em;font-size:13px;color:var(--accent);text-transform:uppercase}\n.flt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;flex:1;min-width:200px}\n.flt b{font-size:19px;font-family:var(--mono)}\n.flt .rt{font-family:var(--mono);font-size:16px}\n.flt .sub{color:var(--muted);font-size:13px}\n.zulu{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--accent);min-width:78px;text-align:right}\n.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px}\n.btn:active{filter:brightness(1.2)}\n.btn.primary{background:var(--accent);border-color:var(--accent);color:#04121c;font-weight:700}\n.btn.small{min-height:32px;padding:4px 10px;font-size:13px;border-radius:8px}\n.chk-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}\n.chk-pill.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)}\n.chk-pill.bad{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 60%,transparent)}\nnav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 8px}\nnav.tabs::-webkit-scrollbar{display:none}\nnav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;color:var(--muted);font-weight:600;white-space:nowrap;font-size:14px}\nnav.tabs button.on{color:var(--text);border-bottom-color:var(--accent)}\n\nmain{padding:12px;max-width:1500px;margin:0 auto}\n\n/* empty state */\n#empty{max-width:640px;margin:8vh auto;text-align:center;padding:0 16px}\n#empty h1{font-size:26px;margin:0 0 6px}\n#empty p{color:var(--muted);margin:6px 0}\n.drop{border:2px dashed var(--line);border-radius:18px;padding:34px 18px;margin:20px 0;background:var(--panel);transition:.15s}\n.drop.over{border-color:var(--accent);background:var(--accent-bg)}\n.drop .ic{font-size:40px}\n.recent{text-align:left;margin-top:18px}\n.recent h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}\n.recent button{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px}\n.recent .t{font-family:var(--mono)}\n.recent .d{color:var(--muted);font-size:12px}\n#busy{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:100}\n#busy div{background:var(--panel);border:1px solid var(--line);padding:20px 26px;border-radius:14px;font-weight:600}\n.err{background:color-mix(in srgb,var(--bad) 14%,var(--panel));border:1px solid var(--bad);border-radius:12px;padding:12px 14px;margin:12px 0;text-align:left}\n.warnbox{background:color-mix(in srgb,var(--warn) 14%,var(--panel));border:1px solid var(--warn);border-radius:12px;padding:10px 14px;margin:0 0 12px}\n\n/* summary strip */\n.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}\n.sum>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:62px}\n.sum .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}\n.sum .v{font-family:var(--mono);font-size:21px;font-weight:700;margin-top:2px}\n.sum .s{font-size:12px;color:var(--muted);font-family:var(--mono)}\n.sum .next{grid-column:span 2;border-color:var(--accent);background:var(--accent-bg)}\n.early{color:var(--accent)} .late{color:var(--warn)} .good{color:var(--good)} .bad{color:var(--bad)}\n.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}\n.ctl label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}\n.ctl input[type=text]{width:70px}\ninput[type=text],textarea,select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:34px;width:100%;outline:none}\ninput[type=text]:focus,textarea:focus{border-color:var(--accent)}\ninput.t4{font-family:var(--mono);text-align:center;letter-spacing:.04em;padding:6px 2px}\n.tog{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;user-select:none}\n.tog.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}\n\n/* nav log grid */\n.navwrap{background:var(--panel);border:1px solid var(--line);border-radius:14px}\n.wp,.hdr{display:grid;align-items:center;column-gap:6px;padding:6px 10px;\n  grid-template-columns:46px 54px minmax(150px,1.3fr) 66px 58px 70px 70px 52px 56px 64px 78px 84px;\n  grid-template-areas:\"chk awy name dist et eta ata fl mach gs fuel act\"}\n.hdr{position:sticky;top:var(--hdrh,96px);z-index:5;background:var(--panel2);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line);padding-top:8px;padding-bottom:8px;border-radius:13px 13px 0 0}\n.hdr>div{line-height:1.15}\n.hdr small{display:block;text-transform:none;letter-spacing:0;opacity:.8}\n.c-chk{grid-area:chk}.c-awy{grid-area:awy}.c-name{grid-area:name}.c-crs{grid-area:crs}.c-dist{grid-area:dist}.c-et{grid-area:et}\n.c-eta{grid-area:eta}.c-ata{grid-area:ata}.c-fl{grid-area:fl}.c-mach{grid-area:mach}.c-gs{grid-area:gs}.c-wind{grid-area:wind}\n.c-fuel{grid-area:fuel}.c-act{grid-area:act}\n.wp{border-bottom:1px solid var(--line);min-height:58px;position:relative}\n.wp:last-child{border-bottom:0}\n.wp .big{font-family:var(--mono);font-size:15px;font-weight:600}\n.wp .sm{font-family:var(--mono);font-size:11.5px;color:var(--muted)}\n.wp .lab{display:none}\n.nm{font-family:var(--mono);font-size:17px;font-weight:700;letter-spacing:.02em}\n.nm .ex{font-size:12px;color:var(--muted);font-weight:500;margin-left:6px}\n.desc{font-size:12px;color:var(--muted)}\n.awy{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600}\n.pos{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.01em}\n.wp.pseudo{background:var(--panel2);min-height:44px}\n.susp{font-size:11.5px;line-height:1.3;color:var(--warn);margin-top:3px}\n.wp:has(.susp){box-shadow:inset 3px 0 0 var(--warn)}\n.wp.pseudo .nm{font-size:14px;color:var(--muted)}\n.wp.passed{opacity:.5}\n.wp.passed .nm{text-decoration:line-through;text-decoration-color:var(--pass)}\n.wp.next{background:var(--accent-bg);box-shadow:inset 4px 0 0 var(--accent)}\n.passbtn{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:18px;color:transparent;padding:0}\n.wp.next .passbtn{border-color:var(--accent)}\n.wp.passed .passbtn{background:var(--good);border-color:var(--good);color:#04180f}\n.phase{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}\n.phase.clb{color:var(--good)} .phase.dsc{color:var(--warn)}\n.flchg{color:var(--warn)}\n.eta .big{color:var(--accent)}\n.delta{font-family:var(--mono);font-size:11.5px}\n.wp input.t4{width:100%}\n.actwrap{display:flex;flex-direction:column;gap:2px}\n.notebtn{position:absolute;right:4px;top:3px;background:none;border:0;color:var(--muted);font-size:13px;padding:2px 6px;opacity:.6}\n.notebtn.has{color:var(--warn);opacity:1}\n.noterow{grid-column:1/-1;padding:2px 0 4px 50px}\n.noterow input{font-size:14px}\n\n/* events */\n.ev{display:flex;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}\n.ev .ic{width:22px;text-align:center}\n.ev.fir{background:linear-gradient(90deg,rgba(155,120,255,.16),transparent 70%);color:var(--text)}\n.ev.fir b{font-family:var(--mono)}\n.ev.fir input{max-width:150px;margin-left:auto}\n.ev.etops{background:linear-gradient(90deg,rgba(61,220,151,.14),transparent 70%)}\n.ev.cp{background:linear-gradient(90deg,rgba(255,180,84,.16),transparent 70%)}\n.ev.check{background:var(--panel2)}\n.ev label{display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;min-height:30px}\n.ev input[type=checkbox],.cl input[type=checkbox]{width:22px;height:22px;accent-color:var(--good);flex:none}\n.ev .mono{font-size:12px}\n.ev .tag{font-size:10.5px;font-weight:700;letter-spacing:.06em;border-radius:5px;padding:2px 6px;border:1px solid currentColor;text-transform:uppercase}\n.c2{border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(255,107,107,.13),transparent 60%);padding:8px 12px}\n.c2 h4{margin:0 0 6px;font-size:13px;letter-spacing:.05em;color:var(--bad)}\n.c2.exit h4{color:var(--warn)}\n.cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:2px 16px}\n.cl label{display:flex;align-items:center;gap:10px;min-height:34px;font-size:13px;cursor:pointer}\n.cl .hf{display:flex;gap:8px;align-items:center;grid-column:1/-1;font-size:13px}\n.cl .hf input{max-width:120px}\n.cl label.done span{text-decoration:line-through;color:var(--muted)}\n\n/* cards */\n.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}\n.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}\n.card.wide{grid-column:1/-1}\n.card h3{margin:0 0 8px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}\ntable.kv{width:100%;border-collapse:collapse;font-size:14px}\ntable.kv td,table.kv th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}\ntable.kv tr:last-child td{border-bottom:0}\ntable.kv td.r,table.kv th.r{text-align:right;font-family:var(--mono)}\ntable.kv th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}\ntable.kv td.k{color:var(--muted);width:42%}\n.big2{font-family:var(--mono);font-size:22px;font-weight:700}\n.chips{display:flex;flex-wrap:wrap;gap:6px}\n.chip{font-family:var(--mono);font-size:13px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 8px}\n.chip b{color:var(--accent)}\npre.raw{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:12.5px;margin:0;line-height:1.5}\n.route{font-family:var(--mono);font-size:14px;line-height:1.7;word-break:break-word;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}\n.lines div{padding:3px 0;border-bottom:1px dashed var(--line);font-size:13.5px}\n.lines div:last-child{border-bottom:0}\n.flag{font-family:var(--mono);font-size:11px;border-radius:4px;padding:1px 5px;background:var(--panel2);border:1px solid var(--line);color:var(--warn)}\nsvg text{font-family:var(--mono)}\n.sec{margin:18px 0 8px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}\n.cps{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}\n.ok-row{color:var(--good)} .bad-row{color:var(--warn)}\n.fuelbig td.r{font-size:15px}\ntr.hl td{background:var(--accent-bg)}\n.meter{height:8px;border-radius:5px;background:var(--panel2);overflow:hidden;margin-top:3px}\n.meter i{display:block;height:100%;background:var(--good)}\n\n/* ---- narrower screens ---- */\n@media (max-width:1180px){\n  .wp,.hdr{grid-template-columns:46px 50px minmax(130px,1.2fr) 62px 54px 66px 68px 50px 62px 76px 80px;\n    grid-template-areas:\"chk awy name dist et eta ata fl gs fuel act\"}\n  .c-mach{display:none}\n}\n@media (max-width:860px){\n  .hdr{display:none}\n  .wp{grid-template-columns:46px repeat(5,minmax(0,1fr));row-gap:4px;padding:8px 10px;\n    grid-template-areas:\"chk name name name dist et\" \"chk awy fl gs fuel fuel\" \"chk eta ata ata act act\"}\n  .wp.pseudo{grid-template-areas:\"chk name name name dist et\" \"chk awy fl gs fuel fuel\" \"chk eta . . . .\"}\n  .wp.pseudo .c-ata,.wp.pseudo .c-act{display:none}\n  .wp .lab{display:block;font-size:9.5px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;font-family:var(--sans)}\n  .c-mach{display:none}\n  .noterow{padding-left:50px}\n  .cps{grid-template-columns:1fr}\n}\n@media (max-width:640px){\n  .wp{grid-template-columns:46px repeat(4,1fr);\n    grid-template-areas:\"chk name name name awy\" \"chk dist dist et eta\" \"chk fl gs fuel fuel\" \"chk ata ata act act\"}\n  .wp.pseudo{grid-template-areas:\"chk name name name awy\" \"chk dist dist et eta\" \"chk fl gs fuel fuel\"}\n  .c-awy{text-align:right}\n  .sum .next{grid-column:1/-1}\n}\n@media (max-width:520px){\n  .flt b{font-size:17px}\n  .zulu{font-size:17px}\n  .brand{display:none}\n}\n.brand,.flt b,.flt .rt{display:none}\n";
-var HTML = "<div id=\"top\" class=\"hide\">\n  <div class=\"bar\">\n    <span class=\"brand\">Nav Log</span>\n    <div class=\"flt\" id=\"fltInfo\"></div>\n    <span id=\"chkPill\" class=\"chk-pill\"></span>\n    <span class=\"zulu\" id=\"zulu\">----Z</span>\n    <button class=\"btn primary\" id=\"btnOpen\">Load PDF</button>\n    <button class=\"btn\" id=\"btnView\" hidden>View PDF</button>\n    <button class=\"btn\" id=\"btnTheme\" title=\"Day / night\">&#9728;</button>\n  </div>\n  <nav class=\"tabs\" id=\"tabs\"></nav>\n</div>\n<main id=\"main\">\n  <div id=\"empty\">\n    <h1>Digital Nav Log</h1>\n    <p>Load a United flight plan PDF and it becomes an interactive nav log.</p>\n    <div class=\"drop\" id=\"drop\">\n      <div class=\"ic\">\u2708\ufe0e</div>\n      <p style=\"color:var(--text);font-weight:600;margin:6px 0\">Drop the flight plan PDF here</p>\n      <p>or</p>\n      <button class=\"btn primary\" id=\"btnChoose\">Choose PDF\u2026</button>\n      <p style=\"font-size:12px;margin-top:14px\">Reads the OPERATIONAL FLIGHTPLAN pages from the briefing package. The file never leaves this device.</p>\n    </div>\n    <div id=\"emptyErr\"></div>\n    <div class=\"recent\" id=\"recent\"></div>\n  </div>\n  <div id=\"view\" class=\"hide\"></div>\n</main>\n<input type=\"file\" id=\"file\" accept=\"application/pdf,.pdf\" class=\"hide\">\n<div id=\"busy\" class=\"hide\"><div id=\"busyMsg\">Reading\u2026</div></div>";
+var HTML = "<div id=\"top\" class=\"hide\">\n  <div class=\"bar\">\n    <span class=\"brand\">Nav Log</span>\n    <div class=\"flt\" id=\"fltInfo\"></div>\n    <span id=\"chkPill\" class=\"chk-pill\"></span>\n    <span class=\"zulu\" id=\"zulu\">----Z</span>\n    <button class=\"btn\" id=\"btnView\" hidden>View PDF</button>\n    <button class=\"btn\" id=\"btnTheme\" title=\"Day / night\">&#9728;</button>\n  </div>\n  <nav class=\"tabs\" id=\"tabs\"></nav>\n</div>\n<main id=\"main\">\n  <div id=\"empty\">\n    <h1>Digital Nav Log</h1>\n    <p>Load the flight plan PDF on the Preflight tab and it becomes the interactive nav log here.</p>\n    <div class=\"drop\" id=\"drop\">\n      <div class=\"ic\">\u2708\ufe0e</div>\n      <p style=\"color:var(--text);font-weight:600;margin:6px 0\">No flight plan loaded</p>\n      <p>Go to Preflight and tap Load flight plan PDF.</p>\n      <p style=\"font-size:12px;margin-top:14px\">Reads the OPERATIONAL FLIGHTPLAN pages from the briefing package. The file never leaves this device.</p>\n    </div>\n    <div id=\"emptyErr\"></div>\n    <div class=\"recent\" id=\"recent\"></div>\n  </div>\n  <div id=\"view\" class=\"hide\"></div>\n</main>\n<input type=\"file\" id=\"file\" accept=\"application/pdf,.pdf\" class=\"hide\">\n<div id=\"busy\" class=\"hide\"><div id=\"busyMsg\">Reading\u2026</div></div>"
 var api = {};
 var mounted = false;
 api.mount = function (host) {
@@ -121,7 +121,7 @@ function firstOpenIdx() { for (var i = 0; i < W.length; i++) if (!ST.pass[i]) re
 /* ======================= rendering: shell ======================= */
 var TABS = [];
 function buildTabs() {
-  TABS = [['brief', 'Brief'], ['nav', 'Nav Log'], ['fuel', 'Fuel'], ['route', 'Route']];
+  TABS = [['nav', 'Nav Log'], ['fuel', 'Fuel'], ['route', 'Route']];
   if (F.etopsAnalysis || F.navlogs[0].events.some(function (e) { return e.type === 'etops' || e.type === 'cp'; })) TABS.push(['etops', 'ETOPS']);
   if (F.navlogs.length > 1) TABS.push(['alt', 'Alternate']);
   TABS.push(['notes', 'Remarks & Raw']);
@@ -157,7 +157,7 @@ function showEmpty(err) {
 }
 function renderTab() {
   var v = $('#view');
-  var fn = { nav: renderNav, brief: renderBrief, fuel: renderFuel, route: renderRoute, etops: renderEtops, alt: renderAlt, notes: renderNotes }[TAB];
+  var fn = { nav: renderNav, fuel: renderFuel, route: renderRoute, etops: renderEtops, alt: renderAlt, notes: renderNotes }[TAB];
   v.innerHTML = '';
   fn(v);
   $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === TAB); });
@@ -285,7 +285,6 @@ function lastPassedAny() { for (var i = W.length - 1; i >= 0; i--) if (ST.pass[i
 function refreshDynamic() {
   if (TAB !== 'nav') return;
   var nx = nextIdx();
-  var lt = lastTimed(), lf = lastFueled();
   $$('.wp[data-w]', $('#view')).forEach(function (r) {
     var i = +r.dataset.w, p = ST.pass[i];
     r.classList.toggle('passed', !!p);
@@ -331,19 +330,6 @@ function refreshDynamic() {
   }
   var etaD = estAbs(dst);
   S += '<div><div class="k">ETA ' + esc(h.arr.icao) + '</div><div class="v">' + fmtZ(etaD) + '</div><div class="s">plan ' + fmtZ(planAbs(dst)) + (h.onZ ? ' · sched ' + esc(h.onZ) + 'Z' : '') + '</div></div>';
-  if (lt >= 0) {
-    var d = Math.round(ataAbs(lt) - planAbs(lt));
-    S += '<div><div class="k">Time vs plan</div><div class="v ' + (d > 1 ? 'late' : d < -1 ? 'early' : 'good') + '">' + (d === 0 ? 'On time' : sgn(d) + ' min') + '</div><div class="s">at ' + esc(W[lt].ident) + '</div></div>';
-  } else {
-    S += '<div><div class="k">Time vs plan</div><div class="v" style="color:var(--muted)">–</div><div class="s">enter an ATA</div></div>';
-  }
-  if (lf >= 0) {
-    var d3 = Math.round(+ST.pass[lf].fuel - W[lf].fuel);
-    var remf = F.fuel.remf ? F.fuel.remf.fuel : W[dst].fuel;
-    S += '<div><div class="k">Fuel vs plan</div><div class="v ' + (d3 < -500 ? 'bad' : d3 < 0 ? 'late' : 'good') + '">' + sgnk(d3) + '</div><div class="s">at ' + esc(W[lf].ident) + ' · proj. dest ' + thou(remf + d3) + '</div></div>';
-  } else {
-    S += '<div><div class="k">Fuel vs plan</div><div class="v" style="color:var(--muted)">–</div><div class="s">enter fuel at a fix</div></div>';
-  }
   var done = Object.keys(ST.pass).length;
   S += '<div><div class="k">Progress</div><div class="v">' + done + '<span style="font-size:14px;color:var(--muted)"> / ' + W.length + '</span></div><div class="meter"><i style="width:' + Math.round(100 * done / W.length) + '%"></i></div></div>';
   sum.innerHTML = S;
@@ -372,60 +358,6 @@ function perfRows(p) {
     tr('Flaps / surface', 'F' + esc(p.flaps) + ' · ' + esc(p.surface || ''), 'mono') +
     tr('Anti-ice / bleeds', esc(p.antiIce || '') + ' · AC ' + esc(p.bleed || '') + (p.enrtIce ? ' · ENRT ICE' : ''), 'mono');
 }
-function renderBrief(v) {
-  var h = F.header, rt = F.routing, fm = F.fms, wt = fm.weights;
-  var out = '<div class="grid">';
-  // flight
-  out += '<div class="card"><h3>Flight</h3><div class="big2">' + esc(h.callsign) + ' <span style="font-size:15px;color:var(--muted)">' + esc(h.dateLocal) + '</span></div>' +
-    '<table class="kv"><tr><th></th><th class="r">Zulu</th><th class="r">Local</th></tr>' +
-    '<tr><td class="k">OUT ' + esc(h.dep.icao) + '/' + esc(h.dep.iata) + '</td><td class="r">' + esc(h.outZ) + '</td><td class="r">' + esc(h.outL) + '</td></tr>' +
-    '<tr><td class="k">OFF</td><td class="r">' + esc(h.offZ) + '</td><td class="r">' + esc(h.offL) + '</td></tr>' +
-    '<tr><td class="k">ON ' + esc(h.arr.icao) + '/' + esc(h.arr.iata) + '</td><td class="r">' + esc(h.onZ) + '</td><td class="r">' + esc(h.onL) + '</td></tr>' +
-    '<tr><td class="k">IN</td><td class="r">' + esc(h.inZ) + '</td><td class="r">' + esc(h.inL) + '</td></tr></table>' +
-    '<table class="kv" style="margin-top:6px">' +
-    tr('Aircraft', esc(h.type) + ' · ' + esc(h.tail) + ' · nose ' + esc(h.nose), 'mono') +
-    tr('Time en route', esc(h.ete) + ' · ' + esc(h.onTimeDelta) + (h.onTimeFlag === 'E' ? ' early' : ' late') + ' vs sched', 'mono') +
-    tr('Variant / route / release', esc(h.variant) + ' · ' + esc(h.routing) + ' · ' + esc(h.release), 'mono') +
-    tr('Upper-air prog valid', esc(h.windFrom) + ' – ' + esc(h.windTo) + ' (DDHHMM)', 'mono') + '</table></div>';
-  // dispatch
-  out += '<div class="card"><h3>Dispatch</h3><table class="kv">' +
-    tr('Released', esc(h.releasedRules || '') + ' to ' + esc(h.releasedTo || ''), 'mono') +
-    tr('Dispatcher', esc(h.dispatcher || '') + ' · ' + esc(h.dispatchSector || '')) +
-    tr('Phone', h.dispatcherPhone ? '<a style="color:var(--accent)" href="tel:' + esc(h.dispatcherPhone) + '">' + esc(h.dispatcherPhone) + '</a>' : '', 'mono') + '</table>' +
-    '<h3 style="margin-top:12px">Release basis</h3><div class="lines">' + (h.basis.length ? h.basis.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') : '<div style="color:var(--muted)">–</div>') + '</div>' +
-    '<h3 style="margin-top:12px">MEL / placard info</h3><div class="lines">' + (h.mel.length ? h.mel.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') : '<div style="color:var(--muted)">–</div>') + '</div></div>';
-  // route
-  var vp = '<span class="chip">Init <b>' + esc((rt.initialLevel || '').replace('F', 'FL')) + '</b></span>' + (rt.vertical || []).map(function (s) { return '<span class="chip">' + esc(s.fix) + ' → <b>' + esc(s.level.replace('F', 'FL')) + '</b></span>'; }).join('');
-  out += '<div class="card"><h3>Routing &amp; profile</h3><table class="kv">' +
-    tr('Distance', esc(rt.dist) + ' NM', 'mono') +
-    tr('Avg wind comp', (rt.windCompLabel ? (rt.windCompLabel[0] === 'H' ? 'Headwind ' : 'Tailwind ') + esc(rt.windCompLabel.slice(1)) + ' kt' : ''), 'mono') +
-    tr('Cost index', esc(rt.ci) + ' · ' + esc(rt.ciMode), 'mono') +
-    tr('Perf factor (' + esc(rt.perfLabel || '') + ')', esc(rt.perf || ''), 'mono') +
-    tr('FECO', esc(rt.feco || ''), 'mono') +
-    tr('Cruise \u00b7 SAT \u00b7 ISA dev \u00b7 TROP', (fm.cruiseFL ? 'FL' + fm.cruiseFL : '') + ' · ' + esc(satTxt(fm.sat || '')) + '°C · ' + esc(fm.isaDev || '') + ' · FL' + (fm.trop || ''), 'mono') +
-    tr('Top of climb', esc(fm.toc || ''), 'mono') +
-    tr('Ref point', esc(fm.refPoint || ''), 'mono') + '</table>' +
-    '<h3 style="margin-top:12px">Vertical profile</h3><div class="chips">' + vp + '</div></div>';
-  // weights
-  function wrow(k, o) {
-    if (!o) return '';
-    var margin = o.max - o.planned;
-    return '<tr><td class="k">' + k + '</td><td class="r">' + thou(o.planned) + '</td><td class="r">' + thou(o.max) + ' <span class="flag" title="' + esc(LIMIT[o.limit] || '') + '">' + esc(o.limit) + '</span></td></tr>';
-  }
-  out += '<div class="card"><h3>Weights (lb)</h3><table class="kv"><tr><th></th><th class="r">Planned</th><th class="r">Max / limit</th></tr>' +
-    wrow('ZFW', wt.ZFW) + wrow('TOW', wt.TOW) + wrow('LW', wt.LW) + '</table>' +
-    '<div style="font-size:12px;color:var(--muted);margin-top:8px">' + Object.keys(LIMIT).filter(function (k) { return [wt.ZFW, wt.TOW, wt.LW].some(function (o) { return o && o.limit === k; }); }).map(function (k) { return '<b>' + k + '</b> = ' + LIMIT[k]; }).join(' · ') + '</div>' +
-    (h.sys && h.sys.ptog ? '<div class="mono" style="font-size:12.5px;margin-top:8px">' + esc(h.sys.terrain || '') + '<br>' + esc(h.sys.ptog) + '</div>' : '') + '</div>';
-  out += '<div class="card"><h3>Takeoff performance basis – ' + esc(h.dep.icao) + '</h3><table class="kv">' + perfRows(fm.tow) + '</table></div>';
-  out += '<div class="card"><h3>Landing performance basis – ' + esc(h.arr.icao) + '</h3><table class="kv">' + perfRows(fm.lw) + '</table></div>';
-  // system + remarks
-  out += '<div class="card"><h3>System info</h3><div class="lines">' + h.systemInfo.map(function (x) { return '<div class="mono" style="font-size:12.5px">' + esc(x) + '</div>'; }).join('') + '</div></div>';
-  out += '<div class="card"><h3>Dispatcher remarks</h3><div class="lines">' + h.remarks.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') +
-    (F.remarksContinued && F.remarksContinued.length ? F.remarksContinued.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') : '') + '</div></div>';
-  out += '</div>';
-  v.innerHTML = out;
-}
-
 /* ======================= FUEL ======================= */
 function renderFuel(v) {
   var h = F.header, L = F.ladder;
@@ -858,7 +790,7 @@ async function viewPdf() {
   var rec = null, pk = pdfKey();
   try { rec = pk ? await pdfdb.get(pk) : null; } catch (e) {}
   pv.hidden = false; var body = $('#pvb');
-  if (!rec) { $('#pvt').textContent = 'PDF'; body.innerHTML = '<div class="pvm">The saved PDF is no longer on this device. Load it again with Load PDF.</div>'; return; }
+  if (!rec) { $('#pvt').textContent = 'PDF'; body.innerHTML = '<div class="pvm">The saved PDF is no longer on this device. Load it again on the Preflight tab.</div>'; return; }
   $('#pvt').textContent = rec.name || 'Flight plan';
   body.innerHTML = '<div class="pvm">Opening…</div>';
   try {
@@ -883,8 +815,14 @@ var preRoot = null;
 api.mountPre = function (host) {
   if (preRoot) return;
   preRoot = host.attachShadow({ mode: 'open' });
-  preRoot.innerHTML = '<style>' + CSS + '.pre .card>h3.fold{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:-12px -14px 6px;padding:14px;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.pre .card>h3.fold:active{background:rgba(43,140,255,.12)}.pre .card.col>h3.fold{margin-bottom:-12px}.pre .card>h3.fold:after{content:"\\25BE";color:var(--muted)}.pre .card.col>h3.fold:after{content:"\\25B8"}.pre .card.col>:not(h3.fold){display:none}.pre .src{font-size:12px;color:var(--muted);margin:0 2px 8px}</style><div class="nl pre" style="height:auto;overflow:visible"></div>';
+  preRoot.innerHTML = '<style>' + CSS + '.pre .card>h3.fold{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:-12px -14px 6px;padding:14px;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.pre .card>h3.fold:active{background:rgba(43,140,255,.12)}.pre .card.col>h3.fold{margin-bottom:-12px}.pre .card>h3.fold:after{content:"\\25BE";color:var(--muted)}.pre .card.col>h3.fold:after{content:"\\25B8"}.pre .card.col>:not(h3.fold){display:none}.pre .src{font-size:12px;color:var(--muted);margin:0 2px 8px}.pre .jump{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.pre .jump button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 14px inherit;touch-action:manipulation}.pre .jump button:active{background:rgba(43,140,255,.2)}</style><div class="nl pre" style="height:auto;overflow:visible"></div>';
   preRoot.addEventListener('click', function (e) {
+    var jb = e.target.closest && e.target.closest('[data-jump]');
+    if (jb) {
+      var jc = preRoot.querySelector('[data-card="' + jb.dataset.jump + '"]');
+      if (jc) { var jm = store.get('navlog:prefold') || {}; jc.classList.remove('col'); jm[jb.dataset.jump] = 0; store.set('navlog:prefold', jm); jc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      return;
+    }
     var h = e.target.closest && e.target.closest('h3.fold'); if (!h) return;
     var c = h.parentNode, k = c.dataset.card, m = store.get('navlog:prefold') || {};
     c.classList.toggle('col'); m[k] = c.classList.contains('col') ? 1 : 0; store.set('navlog:prefold', m);
@@ -901,14 +839,25 @@ function renderPre() {
   }
   if (!G) { box.innerHTML = ''; return; }
   var fold = store.get('navlog:prefold') || {};
-  function card(k, inner) { return '<div class="card' + (fold[k] ? ' col' : '') + '" data-card="' + k + '">' + inner + '</div>'; }
-  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF in the Nav Log to replace it.</div>' : '') + '<div class="grid">';
+  function card(k, inner) { var col = fold[k] == null ? k !== 'flight' : fold[k]; return '<div class="card' + (col ? ' col' : '') + '" data-card="' + k + '">' + inner + '</div>'; }
+  function lines(arr, mono) { return arr.length ? arr.map(function (x) { return '<div' + (mono ? ' class="mono" style="font-size:12.5px"' : '') + '>' + esc(x) + '</div>'; }).join('') : '<div style="color:var(--muted)">None parsed \u2013 check the OFP</div>'; }
+  function cnt(arr) { return arr.length ? ' (' + arr.length + ')' : ''; }
+  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['disp', 'Dispatch'], ['route', 'Routing'], ['wts', 'FMS init']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
+  var remL = (h.remarks || []).concat(G.remarksContinued || []), melL = h.mel || [], sysL = h.systemInfo || [], basL = h.basis || [];
   o += card('flight', '<h3 class="fold" role="button" tabindex="0">Flight</h3><div class="big2">' + esc(h.callsign) + ' <span style="font-size:15px;color:var(--muted)">' + esc(h.dateLocal) + '</span></div>' +
     '<table class="kv"><tr><td class="k">OUT ' + esc(h.dep.icao) + '</td><td class="r mono">' + esc(h.outZ) + 'Z</td></tr>' +
     '<tr><td class="k">OFF</td><td class="r mono">' + esc(h.offZ) + 'Z</td></tr>' +
     '<tr><td class="k">ON ' + esc(h.arr.icao) + '</td><td class="r mono">' + esc(h.onZ) + 'Z</td></tr>' +
     '<tr><td class="k">IN</td><td class="r mono">' + esc(h.inZ) + 'Z</td></tr>' +
     tr('Aircraft', esc(h.type) + ' · ' + esc(h.tail) + ' · nose ' + esc(h.nose), 'mono') + '</table>');
+  o += card('disp', '<h3 class="fold" role="button" tabindex="0">Dispatch</h3><table class="kv">' +
+    tr('Released', esc(h.releasedRules || '') + ' to ' + esc(h.releasedTo || ''), 'mono') +
+    tr('Dispatcher', esc(h.dispatcher || '') + ' · ' + esc(h.dispatchSector || '')) +
+    tr('Phone', h.dispatcherPhone ? '<a style="color:var(--accent)" href="tel:' + esc(h.dispatcherPhone) + '">' + esc(h.dispatcherPhone) + '</a>' : '', 'mono') + '</table>' +
+    '<h3 style="margin-top:12px">Release basis' + cnt(basL) + '</h3><div class="lines">' + lines(basL) + '</div>');
+  o += card('mel', '<h3 class="fold" role="button" tabindex="0">MEL / placard info' + cnt(melL) + '</h3><div class="lines">' + lines(melL) + '</div>');
+  o += card('rem', '<h3 class="fold" role="button" tabindex="0">Dispatcher remarks' + cnt(remL) + '</h3><div class="lines">' + lines(remL) + '</div>');
+  o += card('sys', '<h3 class="fold" role="button" tabindex="0">System info' + cnt(sysL) + '</h3><div class="lines">' + lines(sysL, true) + '</div>');
   var vp = '<span class="chip">Init <b>' + esc((rt.initialLevel || '').replace('F', 'FL')) + '</b></span>' + (rt.vertical || []).map(function (x) { return '<span class="chip">' + esc(x.fix) + ' → <b>' + esc(x.level.replace('F', 'FL')) + '</b></span>'; }).join('');
   o += card('route', '<h3 class="fold" role="button" tabindex="0">Routing &amp; profile</h3>' + (a && a.route ? '<h3 style="margin-top:2px">Filed flight plan</h3><div class="route">' + esc(a.route) + '</div>' : '') +
     '<table class="kv" style="margin-top:8px">' + tr('Distance', esc(rt.dist) + ' NM', 'mono') + tr('Perf factor (' + esc(rt.perfLabel || '') + ')', esc(rt.perf || ''), 'mono') + tr('Top of climb', esc(fm.toc || ''), 'mono') + '</table>' +
