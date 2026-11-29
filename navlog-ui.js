@@ -849,43 +849,44 @@ function renderPre() {
     G = rec.length ? store.get('navlog:f:' + rec[0].key) : null; stale = !!G;
   }
   if (!G) { box.innerHTML = ''; return; }
-  var fold = store.get('navlog:prefold') || {};
+  var fold = store.get('navlog:prefold') || {}, C = {};
   function card(k, inner) { var col = fold[k] == null ? k !== 'flight' : fold[k]; return '<div class="card' + (col ? ' col' : '') + '" data-card="' + k + '">' + inner + '</div>'; }
   function lines(arr, mono) { return arr.length ? arr.map(function (x) { return '<div' + (mono ? ' class="mono" style="font-size:12.5px"' : '') + '>' + esc(x) + '</div>'; }).join('') : '<div style="color:var(--muted)">None parsed \u2013 check the OFP</div>'; }
-  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['disp', 'Dispatch'], ['route', 'Routing'], ['wts', 'FMS init'], ['fuel', 'Fuel']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
+  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['route', 'Routing'], ['wts', 'Weights'], ['fuel', 'Fuel'], ['tow', 'Takeoff'], ['lw', 'Landing'], ['disp', 'Dispatch']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
   var remL = (h.remarks || []).concat(G.remarksContinued || []), melL = h.mel || [], sysL = h.systemInfo || [], basL = h.basis || [];
-  o += card('flight', '<h3 class="fold" role="button" tabindex="0">Flight</h3><div class="big2">' + esc(h.callsign) + ' <span style="font-size:15px;color:var(--muted)">' + esc(h.dateLocal) + '</span></div>' +
+  C.flight = card('flight', '<h3 class="fold" role="button" tabindex="0">Flight</h3><div class="big2">' + esc(h.callsign) + ' <span style="font-size:15px;color:var(--muted)">' + esc(h.dateLocal) + '</span></div>' +
     '<table class="kv"><tr><td class="k">OUT ' + esc(h.dep.icao) + '</td><td class="r mono">' + esc(h.outZ) + 'Z</td></tr>' +
     '<tr><td class="k">OFF</td><td class="r mono">' + esc(h.offZ) + 'Z</td></tr>' +
     '<tr><td class="k">ON ' + esc(h.arr.icao) + '</td><td class="r mono">' + esc(h.onZ) + 'Z</td></tr>' +
     '<tr><td class="k">IN</td><td class="r mono">' + esc(h.inZ) + 'Z</td></tr>' +
     tr('Aircraft', esc(h.type) + ' · ' + esc(h.tail) + ' · nose ' + esc(h.nose), 'mono') + '</table>');
-  o += card('disp', '<h3 class="fold" role="button" tabindex="0">Dispatch</h3><table class="kv">' +
+  C.disp = card('disp', '<h3 class="fold" role="button" tabindex="0">Dispatch</h3><table class="kv">' +
     tr('Released', esc(h.releasedRules || '') + ' to ' + esc(h.releasedTo || ''), 'mono') +
     tr('Dispatcher', esc(h.dispatcher || '') + ' · ' + esc(h.dispatchSector || '')) +
     tr('Phone', h.dispatcherPhone ? '<a style="color:var(--accent)" href="tel:' + esc(h.dispatcherPhone) + '">' + esc(h.dispatcherPhone) + '</a>' : '', 'mono') + '</table>' +
     '<h3 style="margin-top:12px">Release basis' + '</h3><div class="lines">' + lines(basL) + '</div>');
-  o += card('mel', '<h3 class="fold" role="button" tabindex="0">MEL / placard info' + '</h3><div class="lines">' + lines(melL) + '</div>');
-  o += card('rem', '<h3 class="fold" role="button" tabindex="0">Dispatcher remarks' + '</h3><div class="lines">' + lines(remL) + '</div>');
-  o += card('sys', '<h3 class="fold" role="button" tabindex="0">System info' + '</h3><div class="lines">' + lines(sysL, true) + '</div>');
+  C.mel = card('mel', '<h3 class="fold" role="button" tabindex="0">MEL / placard info' + '</h3><div class="lines">' + lines(melL) + '</div>');
+  C.rem = card('rem', '<h3 class="fold" role="button" tabindex="0">Dispatcher remarks' + '</h3><div class="lines">' + lines(remL) + '</div>');
+  C.sys = card('sys', '<h3 class="fold" role="button" tabindex="0">System info' + '</h3><div class="lines">' + lines(sysL, true) + '</div>');
   var vp = '<span class="chip">Init <b>' + esc((rt.initialLevel || '').replace('F', 'FL')) + '</b></span>' + (rt.vertical || []).map(function (x) { return '<span class="chip">' + esc(x.fix) + ' → <b>' + esc(x.level.replace('F', 'FL')) + '</b></span>'; }).join('');
-  o += card('route', '<h3 class="fold" role="button" tabindex="0">Routing &amp; profile</h3>' + (a && a.route ? '<h3 style="margin-top:2px">Filed flight plan</h3><div class="route">' + esc(a.route) + '</div>' : '') +
+  C.route = card('route', '<h3 class="fold" role="button" tabindex="0">Routing &amp; profile</h3>' + (a && a.route ? '<h3 style="margin-top:2px">Filed flight plan</h3><div class="route">' + esc(a.route) + '</div>' : '') +
     '<table class="kv" style="margin-top:8px">' + tr('Distance', esc(rt.dist) + ' NM', 'mono') + tr('Perf factor (' + esc(rt.perfLabel || '') + ')', esc(rt.perf || ''), 'mono') + tr('Top of climb', esc(fm.toc || ''), 'mono') + '</table>' +
     '<h3 style="margin-top:12px">Vertical profile</h3><div class="chips">' + vp + '</div>');
   function wrow(k, w) { return w ? '<tr><td class="k">' + k + '</td><td class="r">' + thou(w.planned) + '</td><td class="r">' + thou(w.max) + ' <span class="flag" title="' + esc(LIMIT[w.limit] || '') + '">' + esc(w.limit) + '</span></td></tr>' : ''; }
-  o += card('wts', '<h3 class="fold" role="button" tabindex="0">Weights (k lb)</h3><table class="kv"><tr><th></th><th class="r">Planned</th><th class="r">Max / limit</th></tr>' + wrow('ZFW', wt.ZFW) + wrow('TOW', wt.TOW) + wrow('LW', wt.LW) + '</table>');
-  o += card('tow', '<h3 class="fold" role="button" tabindex="0">Takeoff performance basis – ' + esc(h.dep.icao) + '</h3><table class="kv">' + perfRows(fm.tow) + '</table>');
-  o += card('lw', '<h3 class="fold" role="button" tabindex="0">Landing performance basis – ' + esc(h.arr.icao) + '</h3><table class="kv">' + perfRows(fm.lw) + '</table>');
+  C.wts = card('wts', '<h3 class="fold" role="button" tabindex="0">Weights (k lb)</h3><table class="kv"><tr><th></th><th class="r">Planned</th><th class="r">Max / limit</th></tr>' + wrow('ZFW', wt.ZFW) + wrow('TOW', wt.TOW) + wrow('LW', wt.LW) + '</table>');
+  C.tow = card('tow', '<h3 class="fold" role="button" tabindex="0">Takeoff performance basis – ' + esc(h.dep.icao) + '</h3><table class="kv">' + perfRows(fm.tow) + '</table>');
+  C.lw = card('lw', '<h3 class="fold" role="button" tabindex="0">Landing performance basis – ' + esc(h.arr.icao) + '</h3><table class="kv">' + perfRows(fm.lw) + '</table>');
   try {
     var FP_ = G.ladder && G.ladder.length ? fuelParts(G) : null;
     if (FP_) {
-      o += card('fuel', '<h3 class="fold" role="button" tabindex="0">' + FP_.ladderTitle + '</h3>' + FP_.ladder);
-      if (FP_.rd) o += card('rd', '<h3 class="fold" role="button" tabindex="0">' + FP_.rdTitle + '</h3>' + FP_.rd);
-      o += card('ci', '<h3 class="fold" role="button" tabindex="0">Cost index sensitivity</h3>' + FP_.ci);
-      o += card('lcl', '<h3 class="fold" role="button" tabindex="0">Local airports</h3>' + FP_.lcl + (FP_.alt ? '<h3 style="margin-top:12px">Takeoff alternate</h3>' + FP_.alt : ''));
-      o += card('cap', '<h3 class="fold" role="button" tabindex="0">Captain block</h3>' + FP_.cap);
+      C.fuel = card('fuel', '<h3 class="fold" role="button" tabindex="0">' + FP_.ladderTitle + '</h3>' + FP_.ladder);
+      if (FP_.rd) C.rd = card('rd', '<h3 class="fold" role="button" tabindex="0">' + FP_.rdTitle + '</h3>' + FP_.rd);
+      C.ci = card('ci', '<h3 class="fold" role="button" tabindex="0">Cost index sensitivity</h3>' + FP_.ci);
+      C.lcl = card('lcl', '<h3 class="fold" role="button" tabindex="0">Local airports</h3>' + FP_.lcl + (FP_.alt ? '<h3 style="margin-top:12px">Takeoff alternate</h3>' + FP_.alt : ''));
+      C.cap = card('cap', '<h3 class="fold" role="button" tabindex="0">Captain block</h3>' + FP_.cap);
     }
   } catch (e) {}
+  ['flight', 'route', 'wts', 'fuel', 'rd', 'tow', 'lw', 'disp', 'mel', 'rem', 'sys', 'ci', 'lcl', 'cap'].forEach(function (k) { if (C[k]) o += C[k]; });
   o += '</div>';
   box.innerHTML = o;
 }
