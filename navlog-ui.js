@@ -559,7 +559,7 @@ function renderNotes(v) {
 }
 
 /* ======================= PDF loading ======================= */
-function busy(msg) { if (msg == null) { $('#busy').classList.add('hide'); return; } $('#busy').classList.remove('hide'); $('#busyMsg').textContent = msg; }
+function busy(msg) { try { window.dispatchEvent(new CustomEvent('navlogbusy', { detail: msg })); } catch (e) {} if (msg == null) { $('#busy').classList.add('hide'); return; } $('#busy').classList.remove('hide'); $('#busyMsg').textContent = msg; }
 var libsP = null;
 function loadScript(u) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = function () { rej(new Error('Could not load ' + u + '. Open the app once while online.')); }; document.head.appendChild(s); }); }
 function ensureLibs() {

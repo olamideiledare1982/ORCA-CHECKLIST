@@ -22,8 +22,11 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     var f = ofpFile.files && ofpFile.files[0]; if(!f) return;
     ofpSt.className = "ofps"; ofpSt.textContent = "Reading " + f.name + "…";
     try{ window.nlLoadFile(f); }catch(e){ ofpSt.className = "ofps err"; ofpSt.textContent = "Could not start the Nav Log: " + e.message; }
-    setTimeout(function(){ ofpFile.value = ""; }, 500);
+    pendingClear = true;   // cleared once the load finishes (clearing early can break the read on iPad)
   });
+  var pendingClear = false;
+  function clearPicker(){ if(pendingClear){ pendingClear = false; try{ ofpFile.value = ""; }catch(e){} } }
+  window.addEventListener("navlogbusy", function(ev){ if(ev.detail == null){ return; } if(pendingClear){ ofpSt.className = "ofps"; ofpSt.textContent = ev.detail; } });
   var ofpView = el("button", "btn big", "View PDF"); ofpView.id = "preViewPdf"; ofpView.hidden = true;
   var viewBack = null;
   ofpView.addEventListener("click", function(){
@@ -39,7 +42,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     try{ if(window.NavLog && window.NavLog.hasPdf) window.NavLog.hasPdf().then(function(ok){ ofpView.hidden = !ok; }); }catch(e){}
   }
   window.refreshViewBtn = refreshViewBtn;
-  ["navlogloaded","navlogerror"].forEach(function(ev){ window.addEventListener(ev, function(){ setTimeout(refreshViewBtn, 400); }); });
+  ["navlogloaded","navlogerror"].forEach(function(ev){ window.addEventListener(ev, function(){ clearPicker(); setTimeout(refreshViewBtn, 400); }); });
   document.addEventListener("click", function(e){ var t = e.target; if(t && (t.id === "nav-pre" || t.id === "resetAll" || t.id === "wipeAll")) setTimeout(refreshViewBtn, 500); });
   setTimeout(refreshViewBtn, 800);
   ofpBar.appendChild(ofpBtn); ofpBar.appendChild(ofpView); ofpBar.appendChild(ofpFile);
