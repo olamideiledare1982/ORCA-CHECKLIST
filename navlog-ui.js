@@ -359,8 +359,8 @@ function perfRows(p) {
     tr('Anti-ice / bleeds', esc(p.antiIce || '') + ' · AC ' + esc(p.bleed || '') + (p.enrtIce ? ' · ENRT ICE' : ''), 'mono');
 }
 /* ======================= FUEL ======================= */
-function renderFuel(v) {
-  var h = F.header, L = F.ladder;
+function fuelParts(G) {
+  var h = G.header, L = G.ladder, P = {};
   var key = { 'MIN T/O': 1, 'PLAN T/O': 1, 'PLAN GATE': 1, 'REMF': 1 };
   var rows = L.slice(0, L.length).filter(function (r, i) { return !/^CI (120|0)$|^PER 1K$/.test(r.label) && (i === 0 || key[r.label] || r.fuel !== 0); }).map(function (r, i) {
     var label = r.label;
@@ -372,28 +372,39 @@ function renderFuel(v) {
   }).join('');
   var ci = L.filter(function (r) { return /^CI (120|0)$/.test(r.label); });
   var per = L.filter(function (r) { return r.label === 'PER 1K'; })[0];
-  var o = '<div class="grid"><div class="card"><h3>Fuel ladder (lb) – ' + esc(h.dep.icao) + ' → ' + esc(h.arr.icao) + '</h3>' +
-    '<table class="kv fuelbig"><tr><th>Item</th><th class="r">Time</th><th class="r">Fuel</th></tr>' + rows + '</table></div>';
-  if (F.redispatch && F.ladderIntermediate && F.ladderIntermediate.length) {
-    var rd = F.redispatch;
-    o += '<div class="card"><h3>Redispatch – ' + esc(rd.intermediate) + ' (intermediate destination)</h3>' +
-      '<table class="kv"><tr><td class="k">Point of redispatch</td><td class="r mono">' + esc(rd.point) + '</td></tr>' +
+  P.ladderTitle = 'Fuel ladder (lb) – ' + esc(h.dep.icao) + ' → ' + esc(h.arr.icao);
+  P.ladder = '<table class="kv fuelbig"><tr><th>Item</th><th class="r">Time</th><th class="r">Fuel</th></tr>' + rows + '</table>';
+  P.rdTitle = ''; P.rd = '';
+  if (G.redispatch && G.ladderIntermediate && G.ladderIntermediate.length) {
+    var rd = G.redispatch;
+    P.rdTitle = 'Redispatch – ' + esc(rd.intermediate) + ' (intermediate destination)';
+    P.rd = '<table class="kv"><tr><td class="k">Point of redispatch</td><td class="r mono">' + esc(rd.point) + '</td></tr>' +
       '<tr><td class="k">MINF at redispatch</td><td class="r mono">' + thou(rd.minf) + '</td></tr>' +
       '<tr><td class="k">PLNF at redispatch</td><td class="r mono">' + thou(rd.plnf) + '</td></tr></table>' +
       '<table class="kv fuelbig" style="margin-top:8px"><tr><th>Item</th><th class="r">Time</th><th class="r">Fuel</th></tr>' +
-      F.ladderIntermediate.filter(function (r) { return !(r.fuel === 0 && /^(N\/A|ADD|CF|UNSBL|CAPT)/.test(r.label)); }).map(function (r) {
+      G.ladderIntermediate.filter(function (r) { return !(r.fuel === 0 && /^(N\/A|ADD|CF|UNSBL|CAPT)/.test(r.label)); }).map(function (r) {
         return '<tr class="' + (/^(MIN T\/O|PLAN T\/O|PLAN GATE|REMF)$/.test(r.label) ? 'hl' : '') + '"><td>' + esc(r.label) + '</td><td class="r">' + esc(r.time) + '</td><td class="r">' + thou(r.fuel) + '</td></tr>';
-      }).join('') + '</table></div>';
+      }).join('') + '</table>';
   }
-  o += '<div>';
-  o += '<div class="card"><h3>Cost index sensitivity</h3><table class="kv"><tr><th>Option</th><th class="r">Time</th><th class="r">Fuel</th></tr>' +
-    ci.map(function (r) { return '<tr><td>Fly CI ' + esc(r.label.replace('CI ', '')) + ' instead of ' + esc(F.routing.ci) + '</td><td class="r">' + esc(r.time) + '</td><td class="r">' + (r.fuel > 0 ? '+' : '') + thou(r.fuel) + '</td></tr>'; }).join('') +
+  P.ci = '<table class="kv"><tr><th>Option</th><th class="r">Time</th><th class="r">Fuel</th></tr>' +
+    ci.map(function (r) { return '<tr><td>Fly CI ' + esc(r.label.replace('CI ', '')) + ' instead of ' + esc(G.routing.ci) + '</td><td class="r">' + esc(r.time) + '</td><td class="r">' + (r.fuel > 0 ? '+' : '') + thou(r.fuel) + '</td></tr>'; }).join('') +
     (per ? '<tr><td>Fuel burned per 1,000 lb extra TOGW</td><td class="r"></td><td class="r">' + thou(per.fuel) + '</td></tr>' : '') + '</table>' +
-    '<div style="font-size:12px;color:var(--muted);margin-top:6px">Time: + = minutes gained, − = lost. Fuel: + = extra burn.</div></div>';
-  o += '<div class="card" style="margin-top:12px"><h3>Local airports (situational awareness)</h3><table class="kv"><tr><th>Apt</th><th class="r">Dist</th><th class="r">Time</th><th class="r">Fuel</th></tr>' +
-    F.lclApt.map(function (a) { return '<tr><td class="mono">' + esc(a.apt) + '</td><td class="r">' + a.dist + '</td><td class="r">' + esc(a.time) + '</td><td class="r">' + thou(a.fuel) + '</td></tr>'; }).join('') + '</table></div>';
-  if (F.takeoffAlternate) o += '<div class="card" style="margin-top:12px"><h3>Takeoff alternate</h3><div class="mono">' + esc(F.takeoffAlternate.apt) + ' · ' + F.takeoffAlternate.dist + ' NM · ' + esc(F.takeoffAlternate.time) + ' · ' + thou(F.takeoffAlternate.fuel) + ' lb</div></div>';
-  o += '<div class="card" style="margin-top:12px"><h3>Captain block</h3><table class="kv">' + tr('Captain', esc(F.captain.name) || '<span style="color:var(--muted)">–</span>') + tr('Domicile', esc(F.captain.dom) || '<span style="color:var(--muted)">–</span>') + tr('Minimums', esc(F.captain.min) || '<span style="color:var(--muted)">–</span>') + '</table></div>';
+    '<div style="font-size:12px;color:var(--muted);margin-top:6px">Time: + = minutes gained, − = lost. Fuel: + = extra burn.</div>';
+  P.lcl = '<table class="kv"><tr><th>Apt</th><th class="r">Dist</th><th class="r">Time</th><th class="r">Fuel</th></tr>' +
+    G.lclApt.map(function (a) { return '<tr><td class="mono">' + esc(a.apt) + '</td><td class="r">' + a.dist + '</td><td class="r">' + esc(a.time) + '</td><td class="r">' + thou(a.fuel) + '</td></tr>'; }).join('') + '</table>';
+  P.alt = G.takeoffAlternate ? '<div class="mono">' + esc(G.takeoffAlternate.apt) + ' · ' + G.takeoffAlternate.dist + ' NM · ' + esc(G.takeoffAlternate.time) + ' · ' + thou(G.takeoffAlternate.fuel) + ' lb</div>' : '';
+  P.cap = '<table class="kv">' + tr('Captain', esc(G.captain.name) || '<span style="color:var(--muted)">–</span>') + tr('Domicile', esc(G.captain.dom) || '<span style="color:var(--muted)">–</span>') + tr('Minimums', esc(G.captain.min) || '<span style="color:var(--muted)">–</span>') + '</table>';
+  return P;
+}
+function renderFuel(v) {
+  var h = F.header, P = fuelParts(F);
+  var o = '<div class="grid"><div class="card"><h3>' + P.ladderTitle + '</h3>' + P.ladder + '</div>';
+  if (P.rd) o += '<div class="card"><h3>' + P.rdTitle + '</h3>' + P.rd + '</div>';
+  o += '<div>';
+  o += '<div class="card"><h3>Cost index sensitivity</h3>' + P.ci + '</div>';
+  o += '<div class="card" style="margin-top:12px"><h3>Local airports (situational awareness)</h3>' + P.lcl + '</div>';
+  if (P.alt) o += '<div class="card" style="margin-top:12px"><h3>Takeoff alternate</h3>' + P.alt + '</div>';
+  o += '<div class="card" style="margin-top:12px"><h3>Captain block</h3>' + P.cap + '</div>';
   o += '</div></div>';
   // gate fuel check
   var pg = F.fuel.planGate;
@@ -841,7 +852,7 @@ function renderPre() {
   var fold = store.get('navlog:prefold') || {};
   function card(k, inner) { var col = fold[k] == null ? k !== 'flight' : fold[k]; return '<div class="card' + (col ? ' col' : '') + '" data-card="' + k + '">' + inner + '</div>'; }
   function lines(arr, mono) { return arr.length ? arr.map(function (x) { return '<div' + (mono ? ' class="mono" style="font-size:12.5px"' : '') + '>' + esc(x) + '</div>'; }).join('') : '<div style="color:var(--muted)">None parsed \u2013 check the OFP</div>'; }
-  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['disp', 'Dispatch'], ['route', 'Routing'], ['wts', 'FMS init']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
+  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['disp', 'Dispatch'], ['route', 'Routing'], ['wts', 'FMS init'], ['fuel', 'Fuel']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
   var remL = (h.remarks || []).concat(G.remarksContinued || []), melL = h.mel || [], sysL = h.systemInfo || [], basL = h.basis || [];
   o += card('flight', '<h3 class="fold" role="button" tabindex="0">Flight</h3><div class="big2">' + esc(h.callsign) + ' <span style="font-size:15px;color:var(--muted)">' + esc(h.dateLocal) + '</span></div>' +
     '<table class="kv"><tr><td class="k">OUT ' + esc(h.dep.icao) + '</td><td class="r mono">' + esc(h.outZ) + 'Z</td></tr>' +
@@ -864,7 +875,18 @@ function renderPre() {
   function wrow(k, w) { return w ? '<tr><td class="k">' + k + '</td><td class="r">' + thou(w.planned) + '</td><td class="r">' + thou(w.max) + ' <span class="flag" title="' + esc(LIMIT[w.limit] || '') + '">' + esc(w.limit) + '</span></td></tr>' : ''; }
   o += card('wts', '<h3 class="fold" role="button" tabindex="0">Weights (k lb)</h3><table class="kv"><tr><th></th><th class="r">Planned</th><th class="r">Max / limit</th></tr>' + wrow('ZFW', wt.ZFW) + wrow('TOW', wt.TOW) + wrow('LW', wt.LW) + '</table>');
   o += card('tow', '<h3 class="fold" role="button" tabindex="0">Takeoff performance basis – ' + esc(h.dep.icao) + '</h3><table class="kv">' + perfRows(fm.tow) + '</table>');
-  o += card('lw', '<h3 class="fold" role="button" tabindex="0">Landing performance basis – ' + esc(h.arr.icao) + '</h3><table class="kv">' + perfRows(fm.lw) + '</table>') + '</div>';
+  o += card('lw', '<h3 class="fold" role="button" tabindex="0">Landing performance basis – ' + esc(h.arr.icao) + '</h3><table class="kv">' + perfRows(fm.lw) + '</table>');
+  try {
+    var FP_ = G.ladder && G.ladder.length ? fuelParts(G) : null;
+    if (FP_) {
+      o += card('fuel', '<h3 class="fold" role="button" tabindex="0">' + FP_.ladderTitle + '</h3>' + FP_.ladder);
+      if (FP_.rd) o += card('rd', '<h3 class="fold" role="button" tabindex="0">' + FP_.rdTitle + '</h3>' + FP_.rd);
+      o += card('ci', '<h3 class="fold" role="button" tabindex="0">Cost index sensitivity</h3>' + FP_.ci);
+      o += card('lcl', '<h3 class="fold" role="button" tabindex="0">Local airports</h3>' + FP_.lcl + (FP_.alt ? '<h3 style="margin-top:12px">Takeoff alternate</h3>' + FP_.alt : ''));
+      o += card('cap', '<h3 class="fold" role="button" tabindex="0">Captain block</h3>' + FP_.cap);
+    }
+  } catch (e) {}
+  o += '</div>';
   box.innerHTML = o;
 }
 api.viewPdf = viewPdf;
