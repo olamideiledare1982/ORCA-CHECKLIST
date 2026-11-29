@@ -435,14 +435,6 @@
           ["Transponder","Set"],
           ["FIR boundary POS REPORT","As required"]
         ]},
-        {id:"exit", title:"Exiting ORCA", items:[
-          ["SLOP and manual RNP","Remove"],
-          ["Routing","Confirm"],
-          ["Mach","Request or maintain"],
-          ["Desired altitude","Request"]
-        ]}
-      ],
-      [
         {id:"wp", wp:true, title:"Waypoint Procedures", groups:[
           {sub:"Approaching Waypoint (~30 NM)", id:"wa", items:[
             ["Assigned Mach","Confirm"],
@@ -461,7 +453,15 @@
             ["Nav accuracy","Verify"],
             ["ETA for next waypoint","Compare"]
           ]}
-        ], note:"Repeat at each waypoint. Tap NEXT WPT to clear this card."},
+        ], note:"Repeat at each waypoint. Tap NEXT WPT to clear this card."}
+      ],
+      [
+        {id:"exit", title:"Exiting ORCA", items:[
+          ["SLOP and manual RNP","Remove"],
+          ["Routing","Confirm"],
+          ["Mach","Request or maintain"],
+          ["Desired altitude","Request"]
+        ]},
         {id:"add", title:"Additional Considerations", items:[
           ["ETOPS MX verification flight","If applicable"],
           ["Ground delay/return to gate","If applicable"],
