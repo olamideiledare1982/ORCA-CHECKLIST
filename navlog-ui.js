@@ -841,7 +841,6 @@ function renderPre() {
   var fold = store.get('navlog:prefold') || {};
   function card(k, inner) { var col = fold[k] == null ? k !== 'flight' : fold[k]; return '<div class="card' + (col ? ' col' : '') + '" data-card="' + k + '">' + inner + '</div>'; }
   function lines(arr, mono) { return arr.length ? arr.map(function (x) { return '<div' + (mono ? ' class="mono" style="font-size:12.5px"' : '') + '>' + esc(x) + '</div>'; }).join('') : '<div style="color:var(--muted)">None parsed \u2013 check the OFP</div>'; }
-  function cnt(arr) { return arr.length ? ' (' + arr.length + ')' : ''; }
   var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['disp', 'Dispatch'], ['route', 'Routing'], ['wts', 'FMS init']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
   var remL = (h.remarks || []).concat(G.remarksContinued || []), melL = h.mel || [], sysL = h.systemInfo || [], basL = h.basis || [];
   o += card('flight', '<h3 class="fold" role="button" tabindex="0">Flight</h3><div class="big2">' + esc(h.callsign) + ' <span style="font-size:15px;color:var(--muted)">' + esc(h.dateLocal) + '</span></div>' +
@@ -854,10 +853,10 @@ function renderPre() {
     tr('Released', esc(h.releasedRules || '') + ' to ' + esc(h.releasedTo || ''), 'mono') +
     tr('Dispatcher', esc(h.dispatcher || '') + ' · ' + esc(h.dispatchSector || '')) +
     tr('Phone', h.dispatcherPhone ? '<a style="color:var(--accent)" href="tel:' + esc(h.dispatcherPhone) + '">' + esc(h.dispatcherPhone) + '</a>' : '', 'mono') + '</table>' +
-    '<h3 style="margin-top:12px">Release basis' + cnt(basL) + '</h3><div class="lines">' + lines(basL) + '</div>');
-  o += card('mel', '<h3 class="fold" role="button" tabindex="0">MEL / placard info' + cnt(melL) + '</h3><div class="lines">' + lines(melL) + '</div>');
-  o += card('rem', '<h3 class="fold" role="button" tabindex="0">Dispatcher remarks' + cnt(remL) + '</h3><div class="lines">' + lines(remL) + '</div>');
-  o += card('sys', '<h3 class="fold" role="button" tabindex="0">System info' + cnt(sysL) + '</h3><div class="lines">' + lines(sysL, true) + '</div>');
+    '<h3 style="margin-top:12px">Release basis' + '</h3><div class="lines">' + lines(basL) + '</div>');
+  o += card('mel', '<h3 class="fold" role="button" tabindex="0">MEL / placard info' + '</h3><div class="lines">' + lines(melL) + '</div>');
+  o += card('rem', '<h3 class="fold" role="button" tabindex="0">Dispatcher remarks' + '</h3><div class="lines">' + lines(remL) + '</div>');
+  o += card('sys', '<h3 class="fold" role="button" tabindex="0">System info' + '</h3><div class="lines">' + lines(sysL, true) + '</div>');
   var vp = '<span class="chip">Init <b>' + esc((rt.initialLevel || '').replace('F', 'FL')) + '</b></span>' + (rt.vertical || []).map(function (x) { return '<span class="chip">' + esc(x.fix) + ' → <b>' + esc(x.level.replace('F', 'FL')) + '</b></span>'; }).join('');
   o += card('route', '<h3 class="fold" role="button" tabindex="0">Routing &amp; profile</h3>' + (a && a.route ? '<h3 style="margin-top:2px">Filed flight plan</h3><div class="route">' + esc(a.route) + '</div>' : '') +
     '<table class="kv" style="margin-top:8px">' + tr('Distance', esc(rt.dist) + ' NM', 'mono') + tr('Perf factor (' + esc(rt.perfLabel || '') + ')', esc(rt.perf || ''), 'mono') + tr('Top of climb', esc(fm.toc || ''), 'mono') + '</table>' +
