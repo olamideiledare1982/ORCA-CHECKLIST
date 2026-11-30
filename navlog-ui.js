@@ -587,18 +587,22 @@ async function loadPdf(file) {
     await ensureLibs();
     var raw = await file.arrayBuffer(); var rawCopy = raw.slice(0); var buf = new Uint8Array(raw);
     var doc = await window.pdfjsLib.getDocument({ data: buf }).promise;
-    var pages = [], sawOFP = false;
+    var pages = [], sawOFP = false, stoppedAt = 0;
     for (var i = 1; i <= doc.numPages; i++) {
-      busy('Reading page ' + i + ' of ' + doc.numPages + '…');
+      busy('Reading flight plan page ' + i + '…');
       var pg = await doc.getPage(i);
       var tc = await pg.getTextContent();
       pages.push(tc.items);
-      var txt = tc.items.map(function (x) { return x.str; }).join(' ');
+      var txt = tc.items.map(function (x) { return x.str; }).join(' ').replace(/\s+/g, ' ');
       if (/OPERATIONAL FLIGHTPLAN PG/.test(txt)) sawOFP = true;
-      if (sawOFP && /END - OFP/.test(txt)) break;
+      if (sawOFP && /END - OFP/.test(txt)) { stoppedAt = i; break; }   // everything after (winds, MEL/LOG docs, NOTAMs) is not used
     }
     busy('Building nav log…');
     var parsed = window.NavLogParser.parsePages(pages);
+    if (!parsed.ok && stoppedAt && stoppedAt < doc.numPages) {   // safety net: if the short read failed, read the rest and try again
+      for (var j = stoppedAt + 1; j <= doc.numPages; j++) { busy('Reading page ' + j + ' of ' + doc.numPages + '…'); var pg2 = await doc.getPage(j); pages.push((await pg2.getTextContent()).items); }
+      parsed = window.NavLogParser.parsePages(pages);
+    }
     if (!parsed.ok) throw new Error(parsed.error || 'Could not parse this flight plan.');
     parsed.navlogs.forEach(function (l, n) { l._n = n; });
     busy(null);
