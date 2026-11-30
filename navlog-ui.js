@@ -350,13 +350,15 @@ function normHHMM(s) { var m = parseHHMM(s); return m == null ? '' : pad(Math.fl
 /* ======================= BRIEF ======================= */
 function tr(k, v, cls) { return '<tr><td class="k">' + k + '</td><td class="' + (cls || '') + '">' + v + '</td></tr>'; }
 var LIMIT = { A: 'Airport operating restriction', E: 'Max enroute terrain weight', F: 'Max fuel tank capacity', L: 'Max allowable landing weight', M: 'MEL restriction', P: 'FPM takeoff performance module', S: 'Structural limit', U: 'Dispatcher override', T: 'Takeoff limit weight' };
-function perfRows(p) {
-  if (!p || !p.rwy) return '<tr><td>–</td></tr>';
-  return tr('Runway', 'RWY ' + esc(p.rwy) + (p.rwyLen ? ' · ' + esc(p.rwyLen) + ' ft' : ''), 'mono') +
-    tr('OAT / QNH', esc(p.temp) + '°C · A' + esc(p.altim), 'mono') +
-    tr('Wind', esc(p.wdir) + '/' + esc(p.wspd) + ' · ' + esc(p.comp || '') + ' · XW' + esc(p.xw || '0'), 'mono') +
-    tr('Flaps / surface', 'F' + esc(p.flaps) + ' · ' + esc(p.surface || ''), 'mono') +
-    tr('Anti-ice / bleeds', esc(p.antiIce || '') + ' · AC ' + esc(p.bleed || '') + (p.enrtIce ? ' · ENRT ICE' : ''), 'mono');
+function perfCompare(t, l, dep, arr) {
+  function cell(p, f) { return p && p.rwy ? f(p) : '<span style="color:var(--muted)">\u2013</span>'; }
+  function row(k, f) { return '<tr><td class="k">' + k + '</td><td class="mono">' + cell(t, f) + '</td><td class="mono">' + cell(l, f) + '</td></tr>'; }
+  return '<table class="kv perf2"><tr><th></th><th>Takeoff ' + esc(dep) + '</th><th>Landing ' + esc(arr) + '</th></tr>' +
+    row('Runway', function (p) { return 'RWY ' + esc(p.rwy) + (p.rwyLen ? '<br>' + esc(p.rwyLen) + ' ft' : ''); }) +
+    row('OAT / QNH', function (p) { return esc(p.temp) + '\u00b0C<br>A' + esc(p.altim); }) +
+    row('Wind', function (p) { return esc(p.wdir) + '/' + esc(p.wspd) + '<br>' + esc(p.comp || '') + ' \u00b7 XW' + esc(p.xw || '0'); }) +
+    row('Flaps / surface', function (p) { return 'F' + esc(p.flaps) + ' \u00b7 ' + esc(p.surface || ''); }) +
+    row('Anti-ice / bleeds', function (p) { return esc(p.antiIce || '') + ' \u00b7 AC ' + esc(p.bleed || '') + (p.enrtIce ? '<br>ENRT ICE' : ''); }) + '</table>';
 }
 /* ======================= FUEL ======================= */
 function fuelParts(G) {
@@ -852,7 +854,7 @@ function renderPre() {
   var fold = store.get('navlog:prefold') || {}, C = {};
   function card(k, inner) { var col = fold[k] == null ? k !== 'flight' : fold[k]; return '<div class="card' + (col ? ' col' : '') + '" data-card="' + k + '">' + inner + '</div>'; }
   function lines(arr, mono) { return arr.length ? arr.map(function (x) { return '<div' + (mono ? ' class="mono" style="font-size:12.5px"' : '') + '>' + esc(x) + '</div>'; }).join('') : '<div style="color:var(--muted)">None parsed \u2013 check the OFP</div>'; }
-  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['route', 'Routing'], ['fuel', 'Fuel'], ['tow', 'Takeoff'], ['lw', 'Landing'], ['disp', 'Dispatch']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
+  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['route', 'Routing'], ['fuel', 'Fuel'], ['perf', 'Takeoff/Landing'], ['disp', 'Dispatch']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
   var remL = (h.remarks || []).concat(G.remarksContinued || []), melL = h.mel || [], sysL = h.systemInfo || [], basL = h.basis || [];
   C.flight = card('flight', '<h3 class="fold" role="button" tabindex="0">Flight</h3><div class="big2">' + esc(h.callsign) + ' <span style="font-size:15px;color:var(--muted)">' + esc(h.dateLocal) + '</span></div>' +
     '<table class="kv"><tr><td class="k">OUT ' + esc(h.dep.icao) + '</td><td class="r mono">' + esc(h.outZ) + 'Z</td></tr>' +
@@ -879,12 +881,9 @@ function renderPre() {
     tr('Top of climb', esc(fm.toc || ''), 'mono') +
     tr('Ref point', esc(fm.refPoint || ''), 'mono') + '</table>' +
     '<h3 style="margin-top:12px">Weights (k lb)</h3><table class="kv"><tr><th></th><th class="r">Planned</th><th class="r">Max / limit</th></tr>' + wrow('ZFW', wt.ZFW) + wrow('TOW', wt.TOW) + wrow('LW', wt.LW) + '</table>' +
-    '<h3 style="margin-top:12px">Planned runways</h3><table class="kv">' + rwyRow('Takeoff ' + esc(h.dep.icao), fm.tow) + rwyRow('Landing ' + esc(h.arr.icao), fm.lw) + '</table>' +
     '<h3 style="margin-top:12px">Vertical profile</h3><div class="chips">' + vp + '</div>');
-  function rwyRow(k, p) { return tr(k, p && p.rwy ? 'RWY ' + esc(p.rwy) + (p.rwyLen ? ' \u00b7 ' + esc(p.rwyLen) + ' ft' : '') : '<span style="color:var(--muted)">\u2013</span>', 'mono'); }
   function wrow(k, w) { return w ? '<tr><td class="k">' + k + '</td><td class="r">' + thou(w.planned) + '</td><td class="r">' + thou(w.max) + ' <span class="flag" title="' + esc(LIMIT[w.limit] || '') + '">' + esc(w.limit) + '</span></td></tr>' : ''; }
-  C.tow = card('tow', '<h3 class="fold" role="button" tabindex="0">Takeoff performance basis – ' + esc(h.dep.icao) + '</h3><table class="kv">' + perfRows(fm.tow) + '</table>');
-  C.lw = card('lw', '<h3 class="fold" role="button" tabindex="0">Landing performance basis – ' + esc(h.arr.icao) + '</h3><table class="kv">' + perfRows(fm.lw) + '</table>');
+  C.perf = card('perf', '<h3 class="fold" role="button" tabindex="0">Takeoff &amp; landing performance</h3>' + perfCompare(fm.tow, fm.lw, h.dep.icao, h.arr.icao));
   try {
     var FP_ = G.ladder && G.ladder.length ? fuelParts(G) : null;
     if (FP_) {
@@ -895,7 +894,7 @@ function renderPre() {
       C.cap = card('cap', '<h3 class="fold" role="button" tabindex="0">Captain block</h3>' + FP_.cap);
     }
   } catch (e) {}
-  ['flight', 'route', 'fuel', 'rd', 'tow', 'lw', 'disp', 'mel', 'rem', 'sys', 'ci', 'lcl', 'cap'].forEach(function (k) { if (C[k]) o += C[k]; });
+  ['flight', 'route', 'fuel', 'rd', 'perf', 'disp', 'mel', 'rem', 'sys', 'ci', 'lcl', 'cap'].forEach(function (k) { if (C[k]) o += C[k]; });
   o += '</div>';
   box.innerHTML = o;
 }
