@@ -84,12 +84,20 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     if(dm){
       var od = new Date(2000 + +dm[3], MON.indexOf(dm[2]), +dm[1]), now = new Date();
       var diff = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - od) / 86400000);
-      if(Math.abs(diff) > 1) old = " WARNING: this OFP is dated " + h.dateLocal + ", which is not today. Check you loaded the right plan.";
+      if(Math.abs(diff) > 1) old = "OFP dated " + h.dateLocal + ", not today";
     }
     var bad = d.checks && d.checks[0] !== d.checks[1];
-    ofpSt.className = (bad || old) ? "ofps err" : "ofps ok";
-    ofpSt.textContent = fno + " " + (h.dep ? h.dep.icao : "") + " to " + (h.arr ? h.arr.icao : "") + " loaded" + chk +
-      ". Filled: flight, times, fuel ladder (RSV is the FAR line)" + (etn ? ", ETOPS airports and critical points" : "") + ". FMS data is left for you to type as a cross-check." + old;
+    var what = fno + " " + (h.dep ? h.dep.icao : "") + " to " + (h.arr ? h.arr.icao : "");
+    if(bad || old){
+      var why = [];
+      if(bad) why.push("parse checks " + d.checks[0] + "/" + d.checks[1]);
+      if(old) why.push(old);
+      ofpSt.className = "ofps err";
+      ofpSt.textContent = "\u25CF Please check that all the information is correct. " + what + " loaded (" + why.join("; ") + ").";
+    }else{
+      ofpSt.className = "ofps ok";
+      ofpSt.textContent = "\u25CF " + what + " loaded";
+    }
   });
   (function(){
     var RT_KEY = "orca_route", FMS_KEY = "orca_fms";
