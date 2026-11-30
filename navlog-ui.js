@@ -865,6 +865,7 @@ function renderPre() {
     '<tr><td class="k">OFF</td><td class="r mono">' + esc(h.offZ) + 'Z</td></tr>' +
     '<tr><td class="k">ON ' + esc(h.arr.icao) + '</td><td class="r mono">' + esc(h.onZ) + 'Z</td></tr>' +
     '<tr><td class="k">IN</td><td class="r mono">' + esc(h.inZ) + 'Z</td></tr>' +
+    (h.ete ? tr('Time enroute', esc(h.ete.replace(/^0/, '')), 'mono') : '') +
     (h.onTimeDelta ? tr('Arrival vs schedule', esc(h.onTimeDelta.replace(/^0/, '')) + (h.onTimeFlag === 'E' ? ' early' : ' late'), 'mono') : '') +
     tr('Variant', esc(h.variant || '\u2013'), 'mono') + tr('Routing', esc(h.routing || '\u2013'), 'mono') + tr('Release', esc(h.release || '\u2013'), 'mono') +
     tr('Aircraft', esc(h.type) + ' · ' + esc(h.tail) + ' · nose ' + esc(h.nose), 'mono') + '</table>');
