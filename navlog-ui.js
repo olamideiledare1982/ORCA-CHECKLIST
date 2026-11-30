@@ -889,12 +889,9 @@ function renderPre() {
     if (FP_) {
       C.fuel = card('fuel', '<h3 class="fold" role="button" tabindex="0">' + FP_.ladderTitle + '</h3>' + FP_.ladder);
       if (FP_.rd) C.rd = card('rd', '<h3 class="fold" role="button" tabindex="0">' + FP_.rdTitle + '</h3>' + FP_.rd);
-      C.ci = card('ci', '<h3 class="fold" role="button" tabindex="0">Cost index sensitivity</h3>' + FP_.ci);
-      C.lcl = card('lcl', '<h3 class="fold" role="button" tabindex="0">Local airports</h3>' + FP_.lcl + (FP_.alt ? '<h3 style="margin-top:12px">Takeoff alternate</h3>' + FP_.alt : ''));
-      C.cap = card('cap', '<h3 class="fold" role="button" tabindex="0">Captain block</h3>' + FP_.cap);
     }
   } catch (e) {}
-  ['flight', 'route', 'fuel', 'rd', 'perf', 'disp', 'mel', 'rem', 'sys', 'ci', 'lcl', 'cap'].forEach(function (k) { if (C[k]) o += C[k]; });
+  ['flight', 'route', 'fuel', 'rd', 'perf', 'disp', 'mel', 'rem', 'sys'].forEach(function (k) { if (C[k]) o += C[k]; });
   o += '</div>';
   box.innerHTML = o;
 }
