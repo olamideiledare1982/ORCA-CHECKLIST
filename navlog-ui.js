@@ -870,8 +870,18 @@ function renderPre() {
   C.sys = card('sys', '<h3 class="fold" role="button" tabindex="0">System info' + '</h3><div class="lines">' + lines(sysL, true) + '</div>');
   var vp = '<span class="chip">Init <b>' + esc((rt.initialLevel || '').replace('F', 'FL')) + '</b></span>' + (rt.vertical || []).map(function (x) { return '<span class="chip">' + esc(x.fix) + ' → <b>' + esc(x.level.replace('F', 'FL')) + '</b></span>'; }).join('');
   C.route = card('route', '<h3 class="fold" role="button" tabindex="0">Routing &amp; profile</h3>' + (a && a.route ? '<h3 style="margin-top:2px">Filed flight plan</h3><div class="route">' + esc(a.route) + '</div>' : '') +
-    '<table class="kv" style="margin-top:8px">' + tr('Distance', esc(rt.dist) + ' NM', 'mono') + tr('Perf factor (' + esc(rt.perfLabel || '') + ')', esc(rt.perf || ''), 'mono') + tr('Cost index', rt.ci ? esc(rt.ci) + ' \u00b7 ' + esc(rt.ciMode || '') : '', 'mono') + tr('Top of climb', esc(fm.toc || ''), 'mono') + '</table>' +
+    '<table class="kv" style="margin-top:8px">' + tr('Distance', esc(rt.dist) + ' NM', 'mono') +
+    tr('Avg wind comp', (rt.windCompLabel ? (rt.windCompLabel[0] === 'H' ? 'Headwind ' : 'Tailwind ') + esc(rt.windCompLabel.slice(1)) + ' kt' : ''), 'mono') +
+    tr('Perf factor (' + esc(rt.perfLabel || '') + ')', esc(rt.perf || ''), 'mono') +
+    tr('FECO', esc(rt.feco || ''), 'mono') +
+    tr('Cost index', rt.ci ? esc(rt.ci) + ' \u00b7 ' + esc(rt.ciMode || '') : '', 'mono') +
+    tr('Cruise \u00b7 SAT \u00b7 ISA dev \u00b7 TROP', (fm.cruiseFL ? 'FL' + fm.cruiseFL : '') + ' \u00b7 ' + esc(satTxt(fm.sat || '')) + '\u00b0C \u00b7 ' + esc(fm.isaDev || '') + ' \u00b7 FL' + (fm.trop || ''), 'mono') +
+    tr('Top of climb', esc(fm.toc || ''), 'mono') +
+    tr('Ref point', esc(fm.refPoint || ''), 'mono') + '</table>' +
+    '<h3 style="margin-top:12px">Weights (k lb)</h3><table class="kv"><tr><th></th><th class="r">Planned</th><th class="r">Max / limit</th></tr>' + wrow('ZFW', wt.ZFW) + wrow('TOW', wt.TOW) + wrow('LW', wt.LW) + '</table>' +
+    '<h3 style="margin-top:12px">Planned runways</h3><table class="kv">' + rwyRow('Takeoff ' + esc(h.dep.icao), fm.tow) + rwyRow('Landing ' + esc(h.arr.icao), fm.lw) + '</table>' +
     '<h3 style="margin-top:12px">Vertical profile</h3><div class="chips">' + vp + '</div>');
+  function rwyRow(k, p) { return tr(k, p && p.rwy ? 'RWY ' + esc(p.rwy) + (p.rwyLen ? ' \u00b7 ' + esc(p.rwyLen) + ' ft' : '') : '<span style="color:var(--muted)">\u2013</span>', 'mono'); }
   function wrow(k, w) { return w ? '<tr><td class="k">' + k + '</td><td class="r">' + thou(w.planned) + '</td><td class="r">' + thou(w.max) + ' <span class="flag" title="' + esc(LIMIT[w.limit] || '') + '">' + esc(w.limit) + '</span></td></tr>' : ''; }
   C.wts = card('wts', '<h3 class="fold" role="button" tabindex="0">Weights (k lb)</h3><table class="kv"><tr><th></th><th class="r">Planned</th><th class="r">Max / limit</th></tr>' + wrow('ZFW', wt.ZFW) + wrow('TOW', wt.TOW) + wrow('LW', wt.LW) + '</table>');
   C.tow = card('tow', '<h3 class="fold" role="button" tabindex="0">Takeoff performance basis – ' + esc(h.dep.icao) + '</h3><table class="kv">' + perfRows(fm.tow) + '</table>');
