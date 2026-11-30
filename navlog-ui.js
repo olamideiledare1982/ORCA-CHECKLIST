@@ -852,7 +852,7 @@ function renderPre() {
   var fold = store.get('navlog:prefold') || {}, C = {};
   function card(k, inner) { var col = fold[k] == null ? k !== 'flight' : fold[k]; return '<div class="card' + (col ? ' col' : '') + '" data-card="' + k + '">' + inner + '</div>'; }
   function lines(arr, mono) { return arr.length ? arr.map(function (x) { return '<div' + (mono ? ' class="mono" style="font-size:12.5px"' : '') + '>' + esc(x) + '</div>'; }).join('') : '<div style="color:var(--muted)">None parsed \u2013 check the OFP</div>'; }
-  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['route', 'Routing'], ['wts', 'Weights'], ['fuel', 'Fuel'], ['tow', 'Takeoff'], ['lw', 'Landing'], ['disp', 'Dispatch']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
+  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['route', 'Routing'], ['fuel', 'Fuel'], ['tow', 'Takeoff'], ['lw', 'Landing'], ['disp', 'Dispatch']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
   var remL = (h.remarks || []).concat(G.remarksContinued || []), melL = h.mel || [], sysL = h.systemInfo || [], basL = h.basis || [];
   C.flight = card('flight', '<h3 class="fold" role="button" tabindex="0">Flight</h3><div class="big2">' + esc(h.callsign) + ' <span style="font-size:15px;color:var(--muted)">' + esc(h.dateLocal) + '</span></div>' +
     '<table class="kv"><tr><td class="k">OUT ' + esc(h.dep.icao) + '</td><td class="r mono">' + esc(h.outZ) + 'Z</td></tr>' +
@@ -883,7 +883,6 @@ function renderPre() {
     '<h3 style="margin-top:12px">Vertical profile</h3><div class="chips">' + vp + '</div>');
   function rwyRow(k, p) { return tr(k, p && p.rwy ? 'RWY ' + esc(p.rwy) + (p.rwyLen ? ' \u00b7 ' + esc(p.rwyLen) + ' ft' : '') : '<span style="color:var(--muted)">\u2013</span>', 'mono'); }
   function wrow(k, w) { return w ? '<tr><td class="k">' + k + '</td><td class="r">' + thou(w.planned) + '</td><td class="r">' + thou(w.max) + ' <span class="flag" title="' + esc(LIMIT[w.limit] || '') + '">' + esc(w.limit) + '</span></td></tr>' : ''; }
-  C.wts = card('wts', '<h3 class="fold" role="button" tabindex="0">Weights (k lb)</h3><table class="kv"><tr><th></th><th class="r">Planned</th><th class="r">Max / limit</th></tr>' + wrow('ZFW', wt.ZFW) + wrow('TOW', wt.TOW) + wrow('LW', wt.LW) + '</table>');
   C.tow = card('tow', '<h3 class="fold" role="button" tabindex="0">Takeoff performance basis – ' + esc(h.dep.icao) + '</h3><table class="kv">' + perfRows(fm.tow) + '</table>');
   C.lw = card('lw', '<h3 class="fold" role="button" tabindex="0">Landing performance basis – ' + esc(h.arr.icao) + '</h3><table class="kv">' + perfRows(fm.lw) + '</table>');
   try {
@@ -896,7 +895,7 @@ function renderPre() {
       C.cap = card('cap', '<h3 class="fold" role="button" tabindex="0">Captain block</h3>' + FP_.cap);
     }
   } catch (e) {}
-  ['flight', 'route', 'wts', 'fuel', 'rd', 'tow', 'lw', 'disp', 'mel', 'rem', 'sys', 'ci', 'lcl', 'cap'].forEach(function (k) { if (C[k]) o += C[k]; });
+  ['flight', 'route', 'fuel', 'rd', 'tow', 'lw', 'disp', 'mel', 'rem', 'sys', 'ci', 'lcl', 'cap'].forEach(function (k) { if (C[k]) o += C[k]; });
   o += '</div>';
   box.innerHTML = o;
 }
