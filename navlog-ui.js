@@ -861,6 +861,7 @@ function renderPre() {
   var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['route', 'Routing'], ['fuel', 'Fuel'], ['perf', 'Takeoff/Landing'], ['disp', 'Dispatch']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
   var remL = (h.remarks || []).concat(G.remarksContinued || []), melL = h.mel || [], sysL = h.systemInfo || [], basL = h.basis || [];
   C.flight = card('flight', '<h3 class="fold" role="button" tabindex="0">Flight</h3><div class="big2">' + esc(h.callsign) + ' <span style="font-size:15px;color:var(--muted)">' + esc(h.dateLocal) + '</span></div>' +
+    '<div style="font-size:12px;color:var(--muted);margin:2px 0 4px;letter-spacing:.04em;text-transform:uppercase">Planned times (Z)</div>' +
     '<table class="kv"><tr><td class="k">OUT ' + esc(h.dep.icao) + '</td><td class="r mono">' + esc(h.outZ) + 'Z</td></tr>' +
     '<tr><td class="k">OFF</td><td class="r mono">' + esc(h.offZ) + 'Z</td></tr>' +
     '<tr><td class="k">ON ' + esc(h.arr.icao) + '</td><td class="r mono">' + esc(h.onZ) + 'Z</td></tr>' +

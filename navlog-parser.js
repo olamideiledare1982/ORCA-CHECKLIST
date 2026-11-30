@@ -92,6 +92,18 @@
   /* ------------------------------------------------------------------ */
   /* 2. Main parse                                                       */
   /* ------------------------------------------------------------------ */
+  /* The OFP hard-wraps remarks at 64 characters. A 64-char line was cut mid-word (join with no space);
+     a 63-char line ended on a trailing space that was dropped (join with a space). */
+  function joinWrapped(lines) {
+    var out = [], lastLen = 0;
+    lines.forEach(function (ln) {
+      if (out.length && (lastLen === 63 || (lastLen === 64 && !/^[A-Z][a-z]/.test(ln)))) out[out.length - 1] += (lastLen === 63 ? ' ' : '') + ln;   // a capitalised word after a full 64-char line starts a new remark
+      else out.push(ln);
+      lastLen = ln.length;
+    });
+    return out;
+  }
+
   function parsePages(pagesOfItems) {
     var all = [];
     pagesOfItems.forEach(function (items, i) {
@@ -193,7 +205,7 @@
     }
     h.basis = collectUntil(/^MEL ITEM INFO/).filter(function (x) { return x !== '---'; });
     idx++; h.mel = collectUntil(/^DISPATCHER REMARKS/).filter(function (x) { return !/^-+$/.test(x); });
-    idx++; h.remarks = collectUntil(/^SYSTEM INFO/);
+    idx++; h.remarks = joinWrapped(collectUntil(/^SYSTEM INFO/));
     idx++; h.systemInfo = collectUntil(/^ROUTING$/);
     idx++;
 
@@ -581,6 +593,7 @@
       }
     }
     if (etops.entryAirport || etops.exitAirport || etops.cps.length || etops.windows.length) out.etopsAnalysis = etops;
+    out.remarksContinued = joinWrapped(out.remarksContinued);
   }
 
   /* ---- sanity checks (shown to the pilot as "parse check") ---- */
