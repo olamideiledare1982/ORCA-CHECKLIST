@@ -61,7 +61,7 @@ var mkCard = FP.mkCard, lsJSON = FP.lsJSON, LADDER_KEY = FP.LADDER_KEY, el = FP.
   (function(){
     var C = mkCard("Bingo Fuel");
     var KEYS = ["fob", "dst", "alt", "min"];
-    var LABELS = ["Fuel on board now (k lb)", "Predicted fuel at destination (k lb)", "Fuel to ALT, ALTN line (k lb)", "REMF, FAR 00:45 or more (k lb)"];
+    var LABELS = ["FOB", "Dest", "Alt", "Rsv"];
     var d = { fob: "", dst: "", alt: "", min: "" }, t = 0;
     (function load(){
       var o = lsJSON(BINGO_KEY);
@@ -71,21 +71,28 @@ var mkCard = FP.mkCard, lsJSON = FP.lsJSON, LADDER_KEY = FP.LADDER_KEY, el = FP.
       }
     })();
     var ins = {};
-    var grid = el("div", "cplist");
-    for(var r = 0; r < 2; r++){
-      var row = el("div", "row2");
-      for(var c = 0; c < 2 && r * 2 + c < KEYS.length; c++){
-        var k = KEYS[r * 2 + c];
-        var f = inp({ inputmode: "decimal", placeholder: "---" });
-        f.value = d[k]; ins[k] = f;
-        row.appendChild(field(LABELS[r * 2 + c], f));
-      }
-      grid.appendChild(row);
+    // Formula row: ( ( FOB - Dest ) + Alt + Rsv )
+    var grid = el("div", "bfx");
+    grid.style.cssText = "display:flex;flex-wrap:nowrap;align-items:flex-end;justify-content:center;gap:3px";
+    function sym(txt, big){
+      var s = el("span", null, txt);
+      s.style.cssText = "font-size:" + (big ? 26 : 20) + "px;line-height:1;padding-bottom:10px;color:var(--dim);flex:none";
+      grid.appendChild(s);
     }
+    function cell(i){
+      var k = KEYS[i];
+      var f = inp({ inputmode: "decimal", placeholder: "---" });
+      f.value = d[k]; ins[k] = f;
+      var w = field(LABELS[i], f);
+      w.style.cssText = "flex:1 1 0;min-width:0;max-width:72px;text-align:center";
+      f.style.cssText += ";text-align:center;width:100%;min-width:0;padding-left:2px;padding-right:2px";
+      grid.appendChild(w);
+    }
+    sym("(", 1); sym("(", 1); cell(0); sym("\u2212"); cell(1); sym(")", 1); sym("+"); cell(2); sym("+"); cell(3); sym(")", 1);
     C.body.appendChild(grid);
-    var out = tile("neg", "Bingo fuel");
+    var out = tile("neg", "= Bingo fuel");
     C.body.appendChild(out);
-    C.body.appendChild(el("div", "hint", "Bingo = (FOB \u2212 fuel at destination) + fuel to ALT + REMF. Fuel at destination from FMC/HOWGOZIT/OFP. Fuel to ALT is the ALTN line of the OFP fuel ladder. REMF is not less than FAR 00:45 (international: FAR 30 \u00d7 1.5)."));
+    C.body.appendChild(el("div", "hint", "Dest = predicted fuel at destination (FMC/HOWGOZIT/OFP). Alt = ALTN line of the OFP fuel ladder. Rsv = REMF, not less than FAR 00:45 (international: FAR 30 \u00d7 1.5). All in k lb, typed by you."));
     var edited = el("div", "edited"); C.body.appendChild(edited);
     var clr = el("button", "dbtn", "Clear bingo"); C.body.appendChild(clr);
     addStale(C.warn, function(){ return t; }, "bingo fuel entries");
