@@ -68,12 +68,8 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       zfw: fm.weights && fm.weights.ZFW && fm.weights.ZFW.planned ? (fm.weights.ZFW.planned / 1000).toFixed(1) : "",
       crz: fm.cruiseFL ? "FL" + fm.cruiseFL : "", ci: rt.ci, df: rt.perf, dist: rt.dist, time: tm
     });
-    // Fuel page: ladder (PLAN GATE, MIN TO, ALT, RSV=FAR, REMF) and Bingo's destination fuel. FOB stays yours to enter.
-    var lad = d.ladder || [], kl = function(x){ return x == null ? "" : (x / 1000).toFixed(1); };
-    var altL = lad.filter(function(l, i){ return i > 0 && /^[A-Z]{4}\/[A-Z]{3}$/.test(l.label); })[0];
-    function lf(label){ var r = lad.filter(function(l){ return l.label === label; })[0]; return r ? kl(r.fuel) : ""; }
-    var farL = lad.filter(function(l){ return l.label === "FAR"; })[0];
-    window.ofpApplyLadder([lf("PLAN GATE"), lf("MIN T/O"), altL ? kl(altL.fuel) : "", farL ? kl(farL.fuel) : "", lf("REMF")]);
+    // Fuel page: ladder is a copy of the OFP fuel block. Bingo is never filled from the OFP.
+    window.ofpApplyLadder(d.ladder || []);
     // Bingo is an on-demand calculator: it is never filled from the OFP.
     window.ofpApplyEtops(d.etops);
     if(window.preRenderRoute) window.preRenderRoute();

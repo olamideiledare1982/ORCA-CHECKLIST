@@ -12,47 +12,75 @@ var mkCard = FP.mkCard, lsJSON = FP.lsJSON, LADDER_KEY = FP.LADDER_KEY, el = FP.
   // Ladder values are shared so Bingo can default to the ladder ALT and REMF.
   var ladderRef = { v: ["", "", "", "", ""], on: [] };
 
-  // Fuel ladder: five values typed from the flight plan, no math.
+  // Fuel ladder: a copy of the OFP fuel block (label, time, fuel in k lb). Filled from the OFP on load; every field stays editable.
   (function(){
     var C = mkCard("Fuel Ladder");
-    var LAB = ["PLAN GATE", "MIN TO", "ALT", "RSV", "REMF"];
-    var vals = ladderRef.v, t = 0;
+    var DEF = ["INTENDED DEST", "FAR", "ACF90", "ALTN", "ADD", "CF", "UNSBL", "MIN T/O", "EXTRA", "CAPT", "PLAN T/O", "TAXI", "PLAN GATE", "REMF"];
+    var KEYROW = /^(MIN T\/O|PLAN T\/O|PLAN GATE|REMF)$/;
+    var rows = DEF.map(function(l){ return { l: l, t: "", f: "" }; }), t = 0;
     (function load(){
       var o = lsJSON(LADDER_KEY);
-      if(o && typeof o === "object"){
-        if(Array.isArray(o.v)){ for(var i = 0; i < 5; i++) if(o.v[i] != null) vals[i] = String(o.v[i]); }
+      if(o && typeof o === "object" && Array.isArray(o.rows) && o.rows.length){
+        rows = o.rows.map(function(r){ return { l: String(r.l || ""), t: String(r.t || ""), f: String(r.f || "") }; });
         if(typeof o.t === "number") t = o.t;
       }
     })();
-    var ladder = el("div", "ladder"), ins = [];
-    LAB.forEach(function(name, i){
-      var r = el("div", "rung");
-      r.appendChild(el("span", "rl", name));
-      var f = inp({ inputmode: "decimal", placeholder: "---", "aria-label": name + " fuel, k lb" });
-      f.value = vals[i];
-      r.appendChild(f); ladder.appendChild(r); ins.push(f);
-      f.addEventListener("input", function(){ vals[i] = f.value; persist(); });
-    });
+    var ladder = el("div", "ladder");
+    ladder.style.gap = "6px";
+    var head = el("div", "rung");
+    head.style.cssText = "grid-template-columns:1fr 84px 84px;gap:8px";
+    head.appendChild(el("span", "hint", ""));
+    var h1 = el("span", "hint", "TIME"), h2 = el("span", "hint", "FUEL");
+    h1.style.textAlign = h2.style.textAlign = "center";
+    head.appendChild(h1); head.appendChild(h2); ladder.appendChild(head);
+    var body = el("div"); body.style.cssText = "display:flex;flex-direction:column;gap:6px";
+    ladder.appendChild(body);
     C.body.appendChild(ladder);
     var edited = el("div", "edited"); C.body.appendChild(edited);
     var clr = el("button", "dbtn", "Clear ladder"); C.body.appendChild(clr);
-    C.body.appendChild(el("div", "hint", "Fuel is in thousands of pounds: type 20.0 for 20,000 lb. Copy from the flight plan. The OFP governs."));
+    C.body.appendChild(el("div", "hint", "Copied from the OFP when it loads. Fuel in thousands of pounds. Check against the paper. The OFP governs."));
     addStale(C.warn, function(){ return t; }, "fuel ladder entries");
     resetters.push(function(){ clr.click(); });
+
+    function draw(){
+      body.innerHTML = "";
+      rows.forEach(function(r, i){
+        var row = el("div", "rung");
+        row.style.cssText = "grid-template-columns:1fr 84px 84px;gap:8px";
+        var lab = el("span", "rl", r.l || "---");
+        if(!KEYROW.test(r.l)) lab.style.color = "var(--dim)";
+        lab.style.overflowWrap = "anywhere";
+        row.appendChild(lab);
+        var ft = inp({ placeholder: "--:--", "aria-label": r.l + " time" });
+        var ff = inp({ inputmode: "decimal", placeholder: "---", "aria-label": r.l + " fuel, k lb" });
+        ft.value = r.t; ff.value = r.f;
+        ft.style.textAlign = ff.style.textAlign = "center";
+        ft.addEventListener("input", function(){ r.t = ft.value; persist(); });
+        ff.addEventListener("input", function(){ r.f = ff.value; persist(); });
+        row.appendChild(ft); row.appendChild(ff); body.appendChild(row);
+      });
+    }
     function persist(){
-      if(vals.every(function(v){ return !v.trim(); })){ lsDel(LADDER_KEY); t = 0; }
-      else{ t = Date.now(); lsSet(LADDER_KEY, JSON.stringify({ v: vals, t: t })); }
+      var empty = rows.every(function(r){ return !r.t.trim() && !r.f.trim(); });
+      var isDef = rows.length === DEF.length && rows.every(function(r, i){ return r.l === DEF[i]; });
+      if(empty && isDef){ lsDel(LADDER_KEY); t = 0; }
+      else{ t = Date.now(); lsSet(LADDER_KEY, JSON.stringify({ rows: rows, t: t })); }
       setEdited(edited, t); refreshStale(); ladderRef.on.forEach(function(fn){ fn(); });
     }
     clr.addEventListener("click", function(){
-      for(var i = 0; i < 5; i++){ vals[i] = ""; ins[i].value = ""; }
-      lsDel(LADDER_KEY); t = 0; setEdited(edited, 0); refreshStale(); ladderRef.on.forEach(function(fn){ fn(); });
+      rows = DEF.map(function(l){ return { l: l, t: "", f: "" }; });
+      draw(); lsDel(LADDER_KEY); t = 0; setEdited(edited, 0); refreshStale(); ladderRef.on.forEach(function(fn){ fn(); });
     });
-    window.ofpApplyLadder = function(v){
-      for(var i = 0; i < 5; i++){ vals[i] = v[i] || ""; ins[i].value = vals[i]; }
-      persist();
+    // OFP load: copy every ladder row (label, time, fuel) as printed, leaving out the cost-index rows.
+    window.ofpApplyLadder = function(lad){
+      var src = (lad || []).filter(function(r){ return !/^CI (120|0)$|^PER 1K$/.test(r.label); });
+      if(!src.length) return;
+      rows = src.map(function(r){
+        return { l: String(r.label), t: String(r.time || ""), f: r.fuel == null ? "" : (r.fuel / 1000).toFixed(1) };
+      });
+      draw(); persist();
     };
-    setEdited(edited, t);
+    draw(); setEdited(edited, t);
     viewFuel.appendChild(C.wrap);
   })();
 
