@@ -15,7 +15,7 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
     try{ window.NavLog.mount(navHost); }
     catch(e){ navMounted = false; window.dispatchEvent(new CustomEvent("navlogerror", { detail: "Nav Log could not start (" + (e && e.message ? e.message : e) + ")" })); }
   }
-  ensureNav(); if(window.mountPreBrief) window.mountPreBrief();
+  ensureNav(); if(window.mountPreBrief) window.mountPreBrief(); if(window.mountFuelLadder) window.mountFuelLadder();
   window.nlLoadFile = function(file){ ensureNav(); window.NavLog.loadFile(file); };
 
   function updFbar(){

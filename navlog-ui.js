@@ -846,7 +846,34 @@ api.mountPre = function (host) {
   });
   renderPre();
 };
+var ladRoot = null;
+api.mountLadder = function (host) {
+  if (ladRoot) return;
+  ladRoot = host.attachShadow({ mode: 'open' });
+  ladRoot.innerHTML = '<style>' + CSS + '</style><div class="nl pre" style="height:auto;overflow:visible"></div>';
+  renderLadder();
+};
+function renderLadder() {
+  if (!ladRoot) return;
+  var box = ladRoot.querySelector('.pre'); if (!box) return;
+  var G = F;
+  if (!G) {
+    var rec = store.get('navlog:recent') || [];
+    G = rec.length ? store.get('navlog:f:' + rec[0].key) : null;
+  }
+  if (!G) {
+    var blank = ['INTENDED DEST', 'FAR', 'ACF90', 'ALTN', 'MIN T/O', 'EXTRA', 'PLAN T/O', 'TAXI', 'PLAN GATE', 'REMF'];
+    var key = { 'MIN T/O': 1, 'PLAN T/O': 1, 'PLAN GATE': 1, 'REMF': 1 };
+    box.innerHTML = '<div class="card"><h3>Fuel ladder</h3><table class="kv fuelbig"><tr><th>Item</th><th class="r">Time</th><th class="r">Fuel</th></tr>' +
+      blank.map(function (l) { return '<tr class="' + (key[l] ? 'hl' : '') + '"><td>' + l + '</td><td class="r">--:--</td><td class="r">---</td></tr>'; }).join('') +
+      '</table><div style="font-size:12px;color:var(--muted);margin-top:8px">Load the flight plan PDF on the Preflight tab.</div></div>';
+    return;
+  }
+  var P = fuelParts(G);
+  box.innerHTML = '<div class="card"><h3>' + P.ladderTitle + '</h3>' + P.ladder + '</div>' + (P.rd ? '<div class="card" style="margin-top:12px"><h3>' + P.rdTitle + '</h3>' + P.rd + '</div>' : '');
+}
 function renderPre() {
+  try { renderLadder(); } catch (eL) {}
   if (!preRoot) return;
   var box = preRoot.querySelector('.pre'); if (!box) return;
   var G = F, stale = false;

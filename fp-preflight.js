@@ -68,8 +68,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       zfw: fm.weights && fm.weights.ZFW && fm.weights.ZFW.planned ? (fm.weights.ZFW.planned / 1000).toFixed(1) : "",
       crz: fm.cruiseFL ? "FL" + fm.cruiseFL : "", ci: rt.ci, df: rt.perf, dist: rt.dist, time: tm
     });
-    // Fuel page: ladder is a copy of the OFP fuel block. Bingo is never filled from the OFP.
-    window.ofpApplyLadder(d.ladder || []);
+    // Fuel page ladder is drawn by the Nav Log module from the parsed OFP. Bingo is never filled from the OFP.
     // Bingo is an on-demand calculator: it is never filled from the OFP.
     window.ofpApplyEtops(d.etops);
     if(window.preRenderRoute) window.preRenderRoute();
