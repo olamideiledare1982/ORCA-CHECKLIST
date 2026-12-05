@@ -161,7 +161,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       t.sub = el("div", "hint"); t.appendChild(t.sub);
       return t;
     }
-    var routeTop = mkRoute(); C.body.appendChild(routeTop);
+    var routeTop = mkRoute(); C.body.insertBefore(routeTop, rowB);
     var tiles = el("div", "tiles");
     var tBlock = tile("acc", "Block (OUT to IN)"), tAir = tile("neu", "Air (OFF to ON)");
     tiles.appendChild(tBlock); tiles.appendChild(tAir);
