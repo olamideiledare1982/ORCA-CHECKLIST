@@ -218,6 +218,17 @@
   .ofpbar .ofps.ok{color:var(--done)}
   .ofpbar .ofps.err{color:#ff9b9b}
   @media (max-width:760px){.fbar{gap:10px;margin-left:0;width:100%}.fb b{font-size:13px}.fb:first-child b{font-size:16px}.mainnav .tab small{display:none}.mainnav .tab{font-size:11px;padding:4px 2px}}
+  .fb span{color:#a9bbd0}
+  @media (max-width:520px){
+    .fbar{gap:8px;justify-content:space-between}
+    .fb b{font-size:13px;letter-spacing:0}
+    .fb:first-child b{font-size:15px}
+    .fb span{font-size:10px}
+    .fbac{display:none}
+  }
+  @media (display-mode:standalone){
+    body{padding-top:max(34px,env(safe-area-inset-top))}
+  }
   .orcatools{display:contents}
   .orcatools[hidden]{display:none !important}
   #view-orca{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
