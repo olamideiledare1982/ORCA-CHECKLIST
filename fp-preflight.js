@@ -135,12 +135,13 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     TL.forEach(function(x){ tIn[x[0]].value = r[x[0]]; });
     fltIn.value = flt.value;
 
-    C.body.appendChild(field("Flight number", fltIn));
+    C.wrap.classList.add("fltc");
     var apSaved = lsJSON(AOA_KEY) || {};
     var apId = FM.airplanes.some(function(a){ return a.id === apSaved.ap; }) ? apSaved.ap : FM.defaultAirplane;
     var apSel = sel(FM.airplanes.map(function(a){ return [a.id, a.name]; }), apId);
     apSel.setAttribute("aria-label", "Aircraft type");
-    C.body.appendChild(field("AIRCRAFT TYPE (used for the ETOPS rings)", apSel));
+    var rowTop = el("div", "row2"); rowTop.appendChild(field("Flight number", fltIn)); rowTop.appendChild(field("Aircraft (ETOPS rings)", apSel));
+    C.body.appendChild(rowTop);
     apSel.addEventListener("change", function(){
       var o = lsJSON(AOA_KEY) || {};
       o.ap = apSel.value;
@@ -149,10 +150,9 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     });
     var rowA = el("div", "row2"); rowA.appendChild(field("DEP", depIn)); rowA.appendChild(field("ARR", arrIn));
     C.body.appendChild(rowA);
-    var rowB = el("div", "row2"); rowB.appendChild(field(TL[0][1], tIn.out)); rowB.appendChild(field(TL[1][1], tIn.off));
+    var rowB = el("div", "row4");
+    TL.forEach(function(x){ rowB.appendChild(field(x[1], tIn[x[0]])); });
     C.body.appendChild(rowB);
-    var rowC = el("div", "row2"); rowC.appendChild(field(TL[2][1], tIn.on)); rowC.appendChild(field(TL[3][1], tIn.inn));
-    C.body.appendChild(rowC);
     var DI = inp({ inputmode: "numeric", placeholder: "---", maxlength: "5", "aria-label": "Distance, nm" });
     var TM = inp({ placeholder: "---", maxlength: "6", "aria-label": "Flight time" });
     DI.value = f.dist; TM.value = f.time;
@@ -163,13 +163,13 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     }
     var routeTop = mkRoute(); C.body.appendChild(routeTop);
     var tiles = el("div", "tiles");
-    var tBlock = tile("acc", "Block time (OUT to IN)"), tAir = tile("neu", "Air time (OFF to ON)");
+    var tBlock = tile("acc", "Block (OUT to IN)"), tAir = tile("neu", "Air (OFF to ON)");
     tiles.appendChild(tBlock); tiles.appendChild(tAir);
     C.body.appendChild(tiles);
     var edited = el("div", "edited"); C.body.appendChild(edited);
     var clr = el("button", "btn big", "Clear flight times");
     C.body.appendChild(clr);
-    C.body.appendChild(el("div", "hint", "Times are UTC, 4 digits (1435 for 1435Z). Block and air time handle crossing midnight. The flight number, route, aircraft and times show in the header on every page."));
+    C.body.appendChild(el("div", "hint", "Times are UTC, 4 digits (1435 for 1435Z). Shown in the header on every page."));
     addStale(C.warn, function(){ return rt; }, "flight times");
     viewPre.appendChild(C.wrap);
     var preBrief = document.createElement("div"); preBrief.id = "preBrief"; viewPre.appendChild(preBrief);
