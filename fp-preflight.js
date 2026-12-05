@@ -140,15 +140,14 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     var apId = FM.airplanes.some(function(a){ return a.id === apSaved.ap; }) ? apSaved.ap : FM.defaultAirplane;
     var apSel = sel(FM.airplanes.map(function(a){ return [a.id, a.name]; }), apId);
     apSel.setAttribute("aria-label", "Aircraft type");
-    var rowTop = el("div", "row2"); rowTop.appendChild(field("Flight number", fltIn)); rowTop.appendChild(field("Aircraft (ETOPS rings)", apSel));
-    C.body.appendChild(rowTop);
+    var apField = field("Aircraft", apSel); apField.classList.add("apf");
     apSel.addEventListener("change", function(){
       var o = lsJSON(AOA_KEY) || {};
       o.ap = apSel.value;
       lsSet(AOA_KEY, JSON.stringify(o));
       window.dispatchEvent(new Event("apsync"));
     });
-    var rowA = el("div", "row2"); rowA.appendChild(field("DEP", depIn)); rowA.appendChild(field("ARR", arrIn));
+    var rowA = el("div", "row3f"); rowA.appendChild(field("Flight number", fltIn)); rowA.appendChild(field("DEP", depIn)); rowA.appendChild(field("ARR", arrIn));
     C.body.appendChild(rowA);
     var rowB = el("div", "row4");
     TL.forEach(function(x){ rowB.appendChild(field(x[1], tIn[x[0]])); });
@@ -161,7 +160,8 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       t.sub = el("div", "hint"); t.appendChild(t.sub);
       return t;
     }
-    var routeTop = mkRoute(); C.body.insertBefore(routeTop, rowB);
+    var routeTop = mkRoute(); routeTop.classList.add("rtile");
+    var rtHead = el("div", "rthead"); rtHead.appendChild(routeTop); rtHead.appendChild(apField); C.body.insertBefore(rtHead, rowA);
     var tiles = el("div", "tiles");
     var tBlock = tile("acc", "Block (OUT to IN)"), tAir = tile("neu", "Air (OFF to ON)");
     tiles.appendChild(tBlock); tiles.appendChild(tAir);
