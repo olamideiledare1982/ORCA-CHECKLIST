@@ -87,9 +87,11 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       var why = [];
       if(bad) why.push("parse checks " + d.checks[0] + "/" + d.checks[1]);
       if(old) why.push(old);
+      ofpBar.classList.add("loaded");
       ofpSt.className = "ofps err";
       ofpSt.textContent = "\u25CF Please check that all the information is correct. " + what + " loaded (" + why.join("; ") + ").";
     }else{
+      ofpBar.classList.add("loaded");
       ofpSt.className = "ofps ok";
       ofpSt.textContent = "\u25CF " + what + " loaded";
     }
