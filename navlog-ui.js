@@ -363,7 +363,7 @@ function perfCompare(t, l, dep, arr) {
 /* ======================= FUEL ======================= */
 
 // ── RESERVES (PERF INIT RSV) build: FAR scaled to 45 min + the highest alternate fuel + any extra, rounded up to 0.1 k lb ──
-var RSV_KEY = 'navlog:rsv', rsvCtx = null, piCtx = null;
+var RSV_KEY = 'navlog:rsv', rsvCtx = null, piCtx = null, PI_F = ['zfw', 'crz', 'ci', 'rsv', 'df'];
 function rsvBase(G) {
   var L = (G && G.ladder) || [], icao = /^[A-Z0-9]{4}\/[A-Z0-9]{3}$/, far = null, alts = [];
   L.forEach(function (r, i) { if (r.label === 'FAR') far = r; else if (i > 0 && icao.test(r.label) && r.fuel > 0) alts.push(r); });
@@ -943,7 +943,7 @@ api.mountPre = function (host) {
   function piSave() {
     if (!piCtx || !preRoot) return;
     var v = {}, ed = false;
-    ['rsv', 'df'].forEach(function (f) {
+    PI_F.forEach(function (f) {
       var i = preRoot.querySelector('[data-pi="' + f + '"]'), u = preRoot.querySelector('[data-piundo="' + f + '"]'); if (!i) return;
       v[f] = i.value.trim(); var e = v[f] !== piCtx.ofp[f]; if (e) ed = true;
       i.classList.toggle('ed', e); if (u) u.classList.toggle('show', e);
@@ -1035,16 +1035,16 @@ function renderPre() {
   // PERF INIT / PERF DATA: values read from the OFP, each tagged with how it reaches the FMC.
   (function () {
     var rsv = rsvEntry(G), df = rt.perf ? String(rt.perf) : '', k = rsvKey(G), st = store.get('navlog:pinit');
-    var ofp = { rsv: rsv == null ? '' : String(rsv), df: df };
+    var ofp = { zfw: wt && wt.ZFW && wt.ZFW.planned ? (wt.ZFW.planned / 1000).toFixed(1) : '', crz: fm.cruiseFL ? 'FL' + fm.cruiseFL : '', ci: rt.ci != null && rt.ci !== '' ? String(rt.ci) : '', rsv: rsv == null ? '' : String(rsv), df: df };
     piCtx = { ofp: ofp, k: k };
-    var cur = { rsv: ofp.rsv, df: ofp.df };
-    if (st && st.k === k && st.v) ['rsv', 'df'].forEach(function (f) { if (typeof st.v[f] === 'string') cur[f] = st.v[f]; });
+    var cur = {}; PI_F.forEach(function (f) { cur[f] = ofp[f]; });
+    if (st && st.k === k && st.v) PI_F.forEach(function (f) { if (typeof st.v[f] === 'string') cur[f] = st.v[f]; });
     function pr(f, l, note) {
       var ed = cur[f] !== ofp[f];
-      return '<tr><td>' + l + (note ? '<div class="rn2">' + esc(note) + '</div>' : '') + '</td><td class="v"><input type="text" inputmode="' + (f === 'rsv' ? 'decimal' : 'text') + '" data-pi="' + f + '" value="' + esc(cur[f]) + '" placeholder="---" class="' + (ed ? 'ed' : '') + '"></td><td class="t"><button class="undo' + (ed ? ' show' : '') + '" data-piundo="' + f + '" aria-label="Reset to OFP value">\u21ba</button></td></tr>';
+      return '<tr><td>' + l + (note ? '<div class="rn2">' + esc(note) + '</div>' : '') + '</td><td class="v"><input type="text" inputmode="' + (f === 'zfw' || f === 'rsv' ? 'decimal' : f === 'ci' ? 'numeric' : 'text') + '" data-pi="' + f + '" value="' + esc(cur[f]) + '" placeholder="---" class="' + (ed ? 'ed' : '') + '"></td><td class="t"><button class="undo' + (ed ? ' show' : '') + '" data-piundo="' + f + '" aria-label="Reset to OFP value">\u21ba</button></td></tr>';
     }
     C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0"><span>PERF INIT / PERF DATA<span class="actype">' + esc(h.type || '') + '</span></span></h3><table class="kv pi">' +
-      pr('rsv', 'RESERVES (k lb)', rsvNote(G)) + pr('df', 'DRAG / FF', '') + '</table>');
+      pr('zfw', 'ZFW (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + pr('rsv', 'RESERVES (k lb)', rsvNote(G)) + pr('df', 'DRAG / FF', '') + '</table>');
   })();
   C.route = card('route', '<h3 class="fold" role="button" tabindex="0">Routing &amp; profile</h3>' + (a && a.route ? '<h3 style="margin-top:2px">Filed flight plan</h3><div class="route">' + esc(a.route) + '</div>' : '') +
     '<table class="kv" style="margin-top:8px">' + tr('Distance', esc(rt.dist) + ' NM', 'mono') +
