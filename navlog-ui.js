@@ -872,7 +872,7 @@ var preRoot = null;
 api.mountPre = function (host) {
   if (preRoot) return;
   preRoot = host.attachShadow({ mode: 'open' });
-  preRoot.innerHTML = '<style>' + CSS + '.pre .card>h3.fold{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:-12px -14px 6px;padding:14px;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.pre .card>h3.fold:active{background:rgba(43,140,255,.12)}.pre .card.col>h3.fold{margin-bottom:-12px}.pre .card>h3.fold:after{content:"\\25BE";color:var(--muted)}.pre .card.col>h3.fold:after{content:"\\25B8"}.pre .card.col>:not(h3.fold){display:none}.pre .src{font-size:12px;color:var(--muted);margin:0 2px 8px}.pre .grid{align-items:start}.pre .jump{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 10px;position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0 6px;-webkit-overflow-scrolling:touch}\n.pre .jump button{flex:none}.pre .jump button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 14px inherit;touch-action:manipulation}.pre .jump button:active{background:rgba(43,140,255,.2)}</style><div class="nl pre" style="height:auto;overflow:visible"></div>';
+  preRoot.innerHTML = '<style>' + CSS + '.pre .pi td.v{font-family:var(--mono);font-size:19px;font-weight:600;white-space:nowrap}.pre .pi td.t{text-align:right}.pre .pi .tg{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:5px;border:1px solid currentColor;white-space:nowrap}.pre .pi .tg.up{color:var(--good)}.pre .pi .tg.man{color:var(--warn)}.pre .actype{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--muted);margin-left:8px}.pre .card>h3.fold{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:-12px -14px 6px;padding:14px;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.pre .card>h3.fold:active{background:rgba(43,140,255,.12)}.pre .card.col>h3.fold{margin-bottom:-12px}.pre .card>h3.fold:after{content:"\\25BE";color:var(--muted)}.pre .card.col>h3.fold:after{content:"\\25B8"}.pre .card.col>:not(h3.fold){display:none}.pre .src{font-size:12px;color:var(--muted);margin:0 2px 8px}.pre .grid{align-items:start}.pre .jump{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 10px;position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0 6px;-webkit-overflow-scrolling:touch}\n.pre .jump button{flex:none}.pre .jump button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 14px inherit;touch-action:manipulation}.pre .jump button:active{background:rgba(43,140,255,.2)}</style><div class="nl pre" style="height:auto;overflow:visible"></div>';
   preRoot.addEventListener('click', function (e) {
     var jb = e.target.closest && e.target.closest('[data-jump]');
     if (jb) {
@@ -923,9 +923,9 @@ function renderPre() {
   }
   if (!G) { box.innerHTML = ''; return; }
   var fold = store.get('navlog:prefold') || {}, C = {};
-  function card(k, inner) { var col = fold[k] == null ? k !== 'flight' : fold[k]; return '<div class="card' + (col ? ' col' : '') + '" data-card="' + k + '">' + inner + '</div>'; }
+  function card(k, inner) { var col = fold[k] == null ? (k !== 'flight' && k !== 'pinit') : fold[k]; return '<div class="card' + (col ? ' col' : '') + '" data-card="' + k + '">' + inner + '</div>'; }
   function lines(arr, mono) { return arr.length ? arr.map(function (x) { return '<div' + (mono ? ' class="mono" style="font-size:12.5px"' : '') + '>' + esc(x) + '</div>'; }).join('') : '<div style="color:var(--muted)">None parsed \u2013 check the OFP</div>'; }
-  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['route', 'Routing'], ['fuel', 'Fuel'], ['perf', 'Takeoff/Landing'], ['disp', 'Dispatch']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
+  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['route', 'Routing'], ['pinit', 'Perf Init'], ['fuel', 'Fuel'], ['perf', 'Takeoff/Landing'], ['disp', 'Dispatch']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
   var remL = (h.remarks || []).concat(G.remarksContinued || []), melL = h.mel || [], sysL = h.systemInfo || [], basL = h.basis || [];
   C.flight = card('flight', '<h3 class="fold" role="button" tabindex="0">Flight</h3><div class="big2">' + esc(h.callsign) + ' <span style="font-size:15px;color:var(--muted)">' + esc(h.dateLocal) + '</span></div>' +
     '<div style="font-size:12px;color:var(--muted);margin:2px 0 4px;letter-spacing:.04em;text-transform:uppercase">Planned times (Z)</div>' +
@@ -946,6 +946,18 @@ function renderPre() {
   C.rem = card('rem', '<h3 class="fold" role="button" tabindex="0">Dispatcher remarks' + '</h3><div class="lines">' + lines(remL) + '</div>');
   C.sys = card('sys', '<h3 class="fold" role="button" tabindex="0">System info' + '</h3><div class="lines">' + lines(sysL, true) + '</div>');
   var vp = '<span class="chip">Init <b>' + esc((rt.initialLevel || '').replace('F', 'FL')) + '</b></span>' + (rt.vertical || []).map(function (x) { return '<span class="chip">' + esc(x.fix) + ' → <b>' + esc(x.level.replace('F', 'FL')) + '</b></span>'; }).join('');
+  // PERF INIT / PERF DATA: values read from the OFP, each tagged with how it reaches the FMC.
+  (function () {
+    var z = wt && wt.ZFW && wt.ZFW.planned ? (wt.ZFW.planned / 1000).toFixed(1) : '---';
+    var crz = fm.cruiseFL ? 'FL' + fm.cruiseFL : '---';
+    var ci = rt.ci != null && rt.ci !== '' ? String(rt.ci) : '---';
+    var rsv = (window.FP && FP.rsvFromOfp) ? FP.rsvFromOfp(G) : null;
+    var df = rt.perf ? String(rt.perf) : '---';
+    function pr(l, v, tag, cls) { return '<tr><td>' + l + '</td><td class="v">' + esc(v) + '</td><td class="t"><span class="tg ' + cls + '">' + tag + '</span></td></tr>'; }
+    C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0"><span>PERF INIT / PERF DATA<span class="actype">' + esc(h.type || '') + '</span></span></h3><table class="kv pi">' +
+      pr('ZFW (k lb)', z, 'UPLINK', 'up') + pr('CRZ ALT', crz, 'UPLINK', 'up') + pr('COST INDEX', ci, 'UPLINK', 'up') +
+      pr('RESERVES (k lb)', rsv == null ? '---' : rsv, 'MANUAL FROM OFP', 'man') + pr('DRAG / FF', df, 'MANUAL FROM OFP', 'man') + '</table>');
+  })();
   C.route = card('route', '<h3 class="fold" role="button" tabindex="0">Routing &amp; profile</h3>' + (a && a.route ? '<h3 style="margin-top:2px">Filed flight plan</h3><div class="route">' + esc(a.route) + '</div>' : '') +
     '<table class="kv" style="margin-top:8px">' + tr('Distance', esc(rt.dist) + ' NM', 'mono') +
     tr('Avg wind comp', (rt.windCompLabel ? (rt.windCompLabel[0] === 'H' ? 'Headwind ' : 'Tailwind ') + esc(rt.windCompLabel.slice(1)) + ' kt' : ''), 'mono') +
@@ -966,7 +978,7 @@ function renderPre() {
       if (FP_.rd) C.rd = card('rd', '<h3 class="fold" role="button" tabindex="0">' + FP_.rdTitle + '</h3>' + FP_.rd);
     }
   } catch (e) {}
-  ['flight', 'route', 'fuel', 'rd', 'perf', 'disp', 'mel', 'rem', 'sys'].forEach(function (k) { if (C[k]) o += C[k]; });
+  ['flight', 'route', 'pinit', 'fuel', 'rd', 'perf', 'disp', 'mel', 'rem', 'sys'].forEach(function (k) { if (C[k]) o += C[k]; });
   o += '</div>';
   box.innerHTML = o;
 }
