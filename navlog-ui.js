@@ -373,7 +373,7 @@ function rsvBase(G) {
   return { dest: L[0].label, farRow: far, altRow: alts[0] || null, altN: alts.length, farLb: far.fuel, farMin: m ? (+m[1]) * 60 + (+m[2]) : 0, alt: alts[0] ? alts[0].label : '', altLb: alts[0] ? alts[0].fuel : 0 };
 }
 function rsvKey(G) { var h = G.header || {}; return [h.callsign, h.dateLocal, h.dep && h.dep.icao, h.arr && h.arr.icao].join('|'); }
-function rsvOfp(b) { return { farLb: b.farLb, farMin: b.farMin, target: 45, altLb: b.altLb, extra: 0 }; }
+function rsvOfp(b) { return { farLb: b.farLb, farMin: b.farMin, target: b.farMin, altLb: b.altLb, extra: 0 }; }
 function rsvVals(G, b) {
   var v = rsvOfp(b), st = store.get(RSV_KEY);
   if (st && st.k === rsvKey(G) && st.v) ['farLb', 'farMin', 'target', 'altLb', 'extra'].forEach(function (f) { if (typeof st.v[f] === 'number') v[f] = st.v[f]; });
@@ -384,7 +384,7 @@ function rsvCalc(v) {
   return { farScaled: farScaled, total: total, entry: (Math.ceil(total / 100) / 10).toFixed(1) };
 }
 function rsvEntry(G) { var b = rsvBase(G); return b ? rsvCalc(rsvOfp(b)).entry : null; }
-function rsvNote(G) { var b = rsvBase(G); if (!b) return ''; var v = rsvOfp(b); return 'FAR ' + v.farLb + ' x ' + v.target + '/' + v.farMin + (b.alt ? ' + ' + b.alt.split('/')[0] + ' ' + v.altLb : '') + ' lb'; }
+function rsvNote(G) { var b = rsvBase(G); if (!b) return ''; var v = rsvOfp(b); return 'FAR ' + v.farLb + (b.alt ? ' + ' + b.alt.split('/')[0] + ' ' + v.altLb : '') + ' lb'; }
 function rsvCard(G) {
   var b = rsvBase(G); if (!b) return '';
   var v = rsvVals(G, b), c = rsvCalc(v), fm = String(Math.floor(b.farMin / 60)).padStart(2, '0') + ':' + String(b.farMin % 60).padStart(2, '0');
