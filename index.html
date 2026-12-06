@@ -230,9 +230,7 @@
     .fb span{font-size:10px}
     .fbac{display:none}
   }
-  @media (display-mode:standalone){
-    body{padding-top:max(34px,env(safe-area-inset-top))}
-  }
+  html.win body{padding-top:max(66px,env(safe-area-inset-top))}
   .orcatools{display:contents}
   .orcatools[hidden]{display:none !important}
   #view-orca{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
@@ -821,6 +819,17 @@
   });
   window.addEventListener("orientationchange", function(){ setTimeout(fit, 200); });
 
+  // ───────── WINDOWED-APP TOP SPACE ─────────
+  // In an iPadOS window (Split View / Stage Manager) the clock strip and the window dots overlay the top-left of the page.
+  // When the window is narrower than the screen, leave room below them so the header stays readable.
+  (function(){
+    function chk(){
+      var st = (navigator.standalone === true) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      var short = Math.min(screen.width || 0, screen.height || 0);
+      document.documentElement.classList.toggle("win", !!(st && short && window.innerWidth < short - 8));
+    }
+    chk(); window.addEventListener("resize", chk); window.addEventListener("orientationchange", chk);
+  })();
   // ───────── SERVICE WORKER ─────────
   var status = document.getElementById("status");
   if("serviceWorker" in navigator){
