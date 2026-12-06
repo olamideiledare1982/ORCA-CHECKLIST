@@ -2,6 +2,7 @@
 (function () {
 'use strict';
 var CSS = ":host{\n  color-scheme:dark;\n  --bg:#0b1118; --panel:#121b26; --panel2:#182534; --line:#233245; --text:#e7eef6; --muted:#8fa3b8;\n  --accent:#4cc3ff; --accent-bg:rgba(76,195,255,.12); --good:#3ddc97; --warn:#ffb454; --bad:#ff6b6b; --pass:#5d7189;\n  --mono:ui-monospace,\"SF Mono\",Menlo,Consolas,\"Liberation Mono\",monospace;\n  --sans:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;\n}\n:host([data-theme=\"light\"]){\n  color-scheme:light;\n  --bg:#eef2f7; --panel:#ffffff; --panel2:#f4f7fb; --line:#d5dde8; --text:#0f1b2a; --muted:#5a6b80;\n  --accent:#0a74c9; --accent-bg:rgba(10,116,201,.10); --good:#13875a; --warn:#b36b00; --bad:#c62d2d; --pass:#8a98a9;\n}\n*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n:host{display:block;margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.35;-webkit-user-select:text;user-select:text}\ninput,textarea,select{-webkit-user-select:text;user-select:text}\n.nl{padding-bottom:env(safe-area-inset-bottom)}\nbutton,input,select,textarea{font:inherit;color:inherit}\nbutton{cursor:pointer}\n.mono{font-family:var(--mono)}\n.hide{display:none!important}\n\n/* top bar */\n#top{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);padding:0 12px 0}\n.bar{display:flex;align-items:center;gap:10px;min-height:52px;flex-wrap:wrap;padding:6px 0}\n.brand{font-weight:700;letter-spacing:.04em;font-size:13px;color:var(--accent);text-transform:uppercase}\n.flt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;flex:1;min-width:200px}\n.flt b{font-size:19px;font-family:var(--mono)}\n.flt .rt{font-family:var(--mono);font-size:16px}\n.flt .sub{color:var(--muted);font-size:13px}\n.zulu{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--accent);min-width:78px;text-align:right}\n.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px}\n.btn:active{filter:brightness(1.2)}\n.btn.primary{background:var(--accent);border-color:var(--accent);color:#04121c;font-weight:700}\n.btn.small{min-height:32px;padding:4px 10px;font-size:13px;border-radius:8px}\n.chk-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}\n.chk-pill.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)}\n.chk-pill.bad{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 60%,transparent)}\nnav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 8px}\nnav.tabs::-webkit-scrollbar{display:none}\nnav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;color:var(--muted);font-weight:600;white-space:nowrap;font-size:14px}\nnav.tabs button.on{color:var(--text);border-bottom-color:var(--accent)}\n\nmain{padding:12px;max-width:1500px;margin:0 auto}\n\n/* empty state */\n#empty{max-width:640px;margin:8vh auto;text-align:center;padding:0 16px}\n#empty h1{font-size:26px;margin:0 0 6px}\n#empty p{color:var(--muted);margin:6px 0}\n.drop{border:2px dashed var(--line);border-radius:18px;padding:34px 18px;margin:20px 0;background:var(--panel);transition:.15s}\n.drop.over{border-color:var(--accent);background:var(--accent-bg)}\n.drop .ic{font-size:40px}\n.recent{text-align:left;margin-top:18px}\n.recent h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}\n.recent button{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px}\n.recent .t{font-family:var(--mono)}\n.recent .d{color:var(--muted);font-size:12px}\n#busy{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:100}\n#busy div{background:var(--panel);border:1px solid var(--line);padding:20px 26px;border-radius:14px;font-weight:600}\n.err{background:color-mix(in srgb,var(--bad) 14%,var(--panel));border:1px solid var(--bad);border-radius:12px;padding:12px 14px;margin:12px 0;text-align:left}\n.warnbox{background:color-mix(in srgb,var(--warn) 14%,var(--panel));border:1px solid var(--warn);border-radius:12px;padding:10px 14px;margin:0 0 12px}\n\n/* summary strip */\n.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}\n.sum>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:62px}\n.sum .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}\n.sum .v{font-family:var(--mono);font-size:21px;font-weight:700;margin-top:2px}\n.sum .s{font-size:12px;color:var(--muted);font-family:var(--mono)}\n.sum .next{grid-column:span 2;border-color:var(--accent);background:var(--accent-bg)}\n.early{color:var(--accent)} .late{color:var(--warn)} .good{color:var(--good)} .bad{color:var(--bad)}\n.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}\n.ctl label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}\n.ctl input[type=text]{width:70px}\ninput[type=text],textarea,select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:34px;width:100%;outline:none}\ninput[type=text]:focus,textarea:focus{border-color:var(--accent)}\ninput.t4{font-family:var(--mono);text-align:center;letter-spacing:.04em;padding:6px 2px}\n.tog{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;user-select:none}\n.tog.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}\n\n/* nav log grid */\n.navwrap{background:var(--panel);border:1px solid var(--line);border-radius:14px}\n.wp,.hdr{display:grid;align-items:center;column-gap:6px;padding:6px 10px;\n  grid-template-columns:46px 54px minmax(150px,1.3fr) 66px 58px 70px 70px 52px 56px 64px 78px 84px;\n  grid-template-areas:\"chk awy name dist et eta ata fl mach gs fuel act\"}\n.hdr{position:sticky;top:var(--hdrh,96px);z-index:5;background:var(--panel2);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line);padding-top:8px;padding-bottom:8px;border-radius:13px 13px 0 0}\n.hdr>div{line-height:1.15}\n.hdr small{display:block;text-transform:none;letter-spacing:0;opacity:.8}\n.c-chk{grid-area:chk}.c-awy{grid-area:awy}.c-name{grid-area:name}.c-crs{grid-area:crs}.c-dist{grid-area:dist}.c-et{grid-area:et}\n.c-eta{grid-area:eta}.c-ata{grid-area:ata}.c-fl{grid-area:fl}.c-mach{grid-area:mach}.c-gs{grid-area:gs}.c-wind{grid-area:wind}\n.c-fuel{grid-area:fuel}.c-act{grid-area:act}\n.wp{border-bottom:1px solid var(--line);min-height:58px;position:relative}\n.wp:last-child{border-bottom:0}\n.wp .big{font-family:var(--mono);font-size:15px;font-weight:600}\n.wp .sm{font-family:var(--mono);font-size:11.5px;color:var(--muted)}\n.wp .lab{display:none}\n.nm{font-family:var(--mono);font-size:17px;font-weight:700;letter-spacing:.02em}\n.nm .ex{font-size:12px;color:var(--muted);font-weight:500;margin-left:6px}\n.desc{font-size:12px;color:var(--muted)}\n.awy{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600}\n.pos{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.01em}\n.wp.pseudo{background:var(--panel2);min-height:44px}\n.susp{font-size:11.5px;line-height:1.3;color:var(--warn);margin-top:3px}\n.wp:has(.susp){box-shadow:inset 3px 0 0 var(--warn)}\n.wp.pseudo .nm{font-size:14px;color:var(--muted)}\n.wp.passed{opacity:.5}\n.wp.passed .nm{text-decoration:line-through;text-decoration-color:var(--pass)}\n.wp.next{background:var(--accent-bg);box-shadow:inset 4px 0 0 var(--accent)}\n.passbtn{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:18px;color:transparent;padding:0}\n.wp.next .passbtn{border-color:var(--accent)}\n.wp.passed .passbtn{background:var(--good);border-color:var(--good);color:#04180f}\n.phase{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}\n.phase.clb{color:var(--good)} .phase.dsc{color:var(--warn)}\n.flchg{color:var(--warn)}\n.eta .big{color:var(--accent)}\n.delta{font-family:var(--mono);font-size:11.5px}\n.wp input.t4{width:100%}\n.actwrap{display:flex;flex-direction:column;gap:2px}\n.notebtn{position:absolute;right:4px;top:3px;background:none;border:0;color:var(--muted);font-size:13px;padding:2px 6px;opacity:.6}\n.notebtn.has{color:var(--warn);opacity:1}\n.noterow{grid-column:1/-1;padding:2px 0 4px 50px}\n.noterow input{font-size:14px}\n\n/* events */\n.ev{display:flex;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}\n.ev .ic{width:22px;text-align:center}\n.ev.fir{background:linear-gradient(90deg,rgba(155,120,255,.16),transparent 70%);color:var(--text)}\n.ev.fir b{font-family:var(--mono)}\n.ev.fir input{max-width:150px;margin-left:auto}\n.ev.etops{background:linear-gradient(90deg,rgba(61,220,151,.14),transparent 70%)}\n.ev.cp{background:linear-gradient(90deg,rgba(255,180,84,.16),transparent 70%)}\n.ev.check{background:var(--panel2)}\n.ev label{display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;min-height:30px}\n.ev input[type=checkbox],.cl input[type=checkbox]{width:22px;height:22px;accent-color:var(--good);flex:none}\n.ev .mono{font-size:12px}\n.ev .tag{font-size:10.5px;font-weight:700;letter-spacing:.06em;border-radius:5px;padding:2px 6px;border:1px solid currentColor;text-transform:uppercase}\n.c2{border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(255,107,107,.13),transparent 60%);padding:8px 12px}\n.c2 h4{margin:0 0 6px;font-size:13px;letter-spacing:.05em;color:var(--bad)}\n.c2.exit h4{color:var(--warn)}\n.cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:2px 16px}\n.cl label{display:flex;align-items:center;gap:10px;min-height:34px;font-size:13px;cursor:pointer}\n.cl .hf{display:flex;gap:8px;align-items:center;grid-column:1/-1;font-size:13px}\n.cl .hf input{max-width:120px}\n.cl label.done span{text-decoration:line-through;color:var(--muted)}\n\n/* cards */\n.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}\n.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}\n.card.wide{grid-column:1/-1}\n.card h3{margin:0 0 8px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}\ntable.kv{width:100%;border-collapse:collapse;font-size:14px}\ntable.kv td,table.kv th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}\ntable.kv tr:last-child td{border-bottom:0}\ntable.kv td.r,table.kv th.r{text-align:right;font-family:var(--mono)}\ntable.kv th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}\ntable.kv td.k{color:var(--muted);width:42%}\n.big2{font-family:var(--mono);font-size:22px;font-weight:700}\n.chips{display:flex;flex-wrap:wrap;gap:6px}\n.chip{font-family:var(--mono);font-size:13px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 8px}\n.chip b{color:var(--accent)}\npre.raw{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:12.5px;margin:0;line-height:1.5}\n.route{font-family:var(--mono);font-size:14px;line-height:1.7;word-break:break-word;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}\n.lines div{padding:3px 0;border-bottom:1px dashed var(--line);font-size:13.5px}\n.lines div:last-child{border-bottom:0}\n.flag{font-family:var(--mono);font-size:11px;border-radius:4px;padding:1px 5px;background:var(--panel2);border:1px solid var(--line);color:var(--warn)}\nsvg text{font-family:var(--mono)}\n.sec{margin:18px 0 8px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}\n.cps{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}\n.ok-row{color:var(--good)} .bad-row{color:var(--warn)}\n.fuelbig td.r{font-size:15px}\ntr.hl td{background:var(--accent-bg)}\n.meter{height:8px;border-radius:5px;background:var(--panel2);overflow:hidden;margin-top:3px}\n.meter i{display:block;height:100%;background:var(--good)}\n\n/* ---- narrower screens ---- */\n@media (max-width:1180px){\n  .wp,.hdr{grid-template-columns:46px 50px minmax(130px,1.2fr) 62px 54px 66px 68px 50px 62px 76px 80px;\n    grid-template-areas:\"chk awy name dist et eta ata fl gs fuel act\"}\n  .c-mach{display:none}\n}\n@media (max-width:860px){\n  .hdr{display:none}\n  .wp{grid-template-columns:46px repeat(5,minmax(0,1fr));row-gap:4px;padding:8px 10px;\n    grid-template-areas:\"chk name name name dist et\" \"chk awy fl gs fuel fuel\" \"chk eta ata ata act act\"}\n  .wp.pseudo{grid-template-areas:\"chk name name name dist et\" \"chk awy fl gs fuel fuel\" \"chk eta . . . .\"}\n  .wp.pseudo .c-ata,.wp.pseudo .c-act{display:none}\n  .wp .lab{display:block;font-size:9.5px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;font-family:var(--sans)}\n  .c-mach{display:none}\n  .noterow{padding-left:50px}\n  .cps{grid-template-columns:1fr}\n}\n@media (max-width:640px){\n  .wp{grid-template-columns:46px repeat(4,1fr);\n    grid-template-areas:\"chk name name name awy\" \"chk dist dist et eta\" \"chk fl gs fuel fuel\" \"chk ata ata act act\"}\n  .wp.pseudo{grid-template-areas:\"chk name name name awy\" \"chk dist dist et eta\" \"chk fl gs fuel fuel\"}\n  .c-awy{text-align:right}\n  .sum .next{grid-column:1/-1}\n}\n@media (max-width:520px){\n  .flt b{font-size:17px}\n  .zulu{font-size:17px}\n  .brand{display:none}\n}\n.brand,.flt b,.flt .rt{display:none}\n\n@media (max-width:520px){\n.sum .k,table.kv th,.pos,.flag,.phase{font-size:12px}\n.hdr,.ev .tag{font-size:11.5px}\n.wp .sm,.delta,.susp{font-size:12.5px}\n}\n.pre .rsv .rr{display:grid;grid-template-columns:1fr 96px 30px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}\n.pre .rsv .rn small{display:block;color:var(--muted);font-size:12px}\n.pre .rsv input{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px;text-align:right;font-family:var(--mono)}\n.pre .rsv input.ed{border-color:var(--warn);color:var(--warn)}\n.pre .rsv .undo{visibility:hidden;background:none;border:0;color:var(--warn);font-size:20px;padding:0}\n.pre .rsv .undo.show{visibility:visible}\n.pre .rsv .cl{display:flex;justify-content:space-between;gap:8px;padding:6px 0;color:var(--muted);font-size:13px}\n.pre .rsv .cl b{color:var(--text);font-family:var(--mono)}\n.pre .rsv .res{text-align:center;padding:12px 0 2px}\n.pre .rsv .res small{color:var(--muted)}\n.pre .rsv .big{font-family:var(--mono);font-size:44px;font-weight:700;color:var(--accent)}\n.pre .rsv .big.badc{color:var(--bad,#ff6b6b)}\n.pre .rsv .bad{color:var(--bad,#ff6b6b);font-size:13px}\n.pre .rsv .wn{color:var(--warn);font-size:13px;margin:4px 0 8px}\n.pre .pi input{width:100%;min-width:0;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:19px;font-weight:600;font-family:var(--mono);text-align:right}\n.pre .pi input.ed{border-color:var(--warn);color:var(--warn)}\n.pre .pi .undo{visibility:hidden;background:none;border:0;color:var(--warn);font-size:20px;padding:0}\n.pre .pi .undo.show{visibility:visible}\n.pre .rn2{font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}\ntr.used td{color:var(--accent);font-weight:600}\n.tg2{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#04141f;background:var(--accent);border-radius:4px;padding:1px 5px;margin-left:6px}";
+CSS += "\n/* master flight log layout */\n.mfw{max-width:640px;margin:0 auto}\n.mfh{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-family:var(--mono);font-size:13px;line-height:1.5}\n.mfh .t{font-weight:700;letter-spacing:.04em}\n.mfh .r{display:flex;gap:8px;justify-content:space-between}\n.mfh .c{color:var(--muted)}\n.mfh summary{cursor:pointer;color:var(--muted);font-size:12px;margin-top:4px;min-height:28px;display:flex;align-items:center}\n.mfh .rte{word-break:break-word;font-size:12.5px;padding:4px 0}\n.nxc{background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:8px 0 0;margin-bottom:8px;overflow:hidden;font-family:var(--mono)}\n.nxc .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 8px 12px}\n.nxc .k{font-family:var(--sans);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}\n.nxc .v{font-size:21px;font-weight:700;margin-top:2px;line-height:1.3}\n.nxc .s{font-size:12px;color:var(--muted)}\n.nxc .btns{display:flex;flex-direction:column;align-items:flex-end;gap:4px}\n.nxc .pbtn{min-width:84px;height:56px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#04121c;font-size:16px;font-weight:700;font-family:var(--sans)}\n.nxc .pbtn:active{filter:brightness(1.2)}\n.nxc .ubtn{min-height:30px;font-size:12px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}\n.sumln{display:flex;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 2px 10px}\n.sumln b{color:var(--text)}\n.mfe{font-size:12px;color:var(--bad);min-height:0;margin:0 2px}\n.lh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;user-select:none;-webkit-user-select:none;margin-bottom:8px;touch-action:manipulation}\n.lh .t{font-weight:700;letter-spacing:.06em;font-size:13px;font-family:var(--mono)}\n.lh .sm{font-size:12px;color:var(--muted);font-family:var(--mono);margin-left:auto}\n.lh .ch{color:var(--muted);font-size:14px;transition:transform .15s}\n.lw.col .lh .ch{transform:rotate(-90deg)}\n.lw.col .lb{display:none}\n.mfl{border:1px solid var(--line);border-radius:12px;background:var(--panel)}\n.mg{display:grid;grid-template-columns:36px minmax(40px,1.2fr) minmax(24px,.7fr) minmax(26px,.8fr) minmax(46px,1.3fr) minmax(28px,.7fr) minmax(46px,1.3fr) minmax(38px,.9fr);gap:3px;align-items:center;padding:0 5px 0 0}\n.mg.l1{min-height:46px}\n.mg.l2{padding:0 5px 7px 0;font-size:11px;color:var(--muted);font-family:var(--mono)}\n.mg.l2 .ll{grid-column:2 / span 3;white-space:nowrap;overflow:hidden}\n.mg.l2 .lt{grid-column:5;text-align:center;white-space:nowrap}\n.mg.l2 .fb{grid-column:7}\n.mg.l2 .bn{grid-column:8;white-space:nowrap}\n.mg.l2 .nb{grid-column:1;justify-self:center}\n.mg.mh{font-size:11px;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 5px 7px 0;background:var(--panel2);border-radius:11px 11px 0 0;position:sticky;top:var(--hdrh,96px);z-index:4}\n.nxc .mg.mh{position:static;background:transparent;border-radius:0}\n.mg>span,.mg>div{white-space:nowrap;min-width:0}\n.mg .nm2{font-family:var(--mono);font-size:15px;font-weight:700;cursor:pointer;align-self:stretch;display:flex;align-items:center;overflow:hidden}\n.mg .mc2,.mg .di2{font-family:var(--mono);font-size:14px;cursor:pointer;align-self:stretch;display:flex;align-items:center}\n.mg .tm2{text-align:center;font-family:var(--mono);font-size:13px}\n.mg .fu2{display:flex;flex-direction:column;line-height:1.2;font-family:var(--mono);font-size:13px}\n.mg .fu2 small{font-size:10.5px}\n.mw{border-bottom:1px solid var(--line)}\n.mw:last-child{border-bottom:0}\n.mw.passed{opacity:.5}\n.mw.next{background:var(--accent-bg);box-shadow:inset 3px 0 0 var(--accent)}\n.mw.pseudo .nm2{font-size:13px;color:var(--muted)}\n.nxc .mw{border-bottom:0;background:transparent;box-shadow:none;opacity:1}\n.mfw input.bx{width:100%;height:30px;min-height:0;border:1px solid var(--line);border-radius:4px;background:var(--panel2);color:var(--text);font-family:var(--mono);font-size:9px;text-align:center;padding:0;margin:0;min-width:0}\n.mfw input.bx::placeholder{font-size:9px;color:var(--muted)}\n.mfw input.bx:focus{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}\n.mfw input.bx.cal{color:var(--muted)}\n.mfw input.bx.ed{border-color:var(--warn);color:var(--warn)}\n.mfw input.bx.at{color:var(--accent)}\n.mcb{align-self:stretch;display:flex;align-items:center;justify-content:center;cursor:pointer;background:none;border:0;padding:0}\n.mo{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;color:transparent;pointer-events:none}\n.mw.next .mo,.nxc .mo{border-color:var(--accent)}\n.mw.passed .mo{background:var(--good);border-color:var(--good);color:#04180f}\n.mok{color:var(--good)}.mlo{color:var(--warn)}.mbd{color:var(--bad)}\n.mw .noterow{padding:2px 8px 6px 40px}\n.mw .notebtn{position:static;opacity:.6}\n.mw .notebtn.has{opacity:1;color:var(--warn)}\n.lcl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}\n.lcl label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}\n.lcl input.t4{width:64px}\n";
 var HTML = "<div id=\"top\" class=\"hide\">\n  <div class=\"bar\">\n    <span class=\"brand\">Nav Log</span>\n    <div class=\"flt\" id=\"fltInfo\"></div>\n    <span id=\"chkPill\" class=\"chk-pill\"></span>\n    <span class=\"zulu\" id=\"zulu\">----Z</span>\n    <button class=\"btn\" id=\"btnView\" hidden>View PDF</button>\n    <button class=\"btn\" id=\"btnTheme\" title=\"Day / night\">&#9728;</button>\n  </div>\n  <nav class=\"tabs\" id=\"tabs\"></nav>\n</div>\n<main id=\"main\">\n  <div id=\"empty\">\n    <h1>Digital Nav Log</h1>\n    <p>Load the flight plan PDF on the Preflight tab and it becomes the interactive nav log here.</p>\n    <div class=\"drop\" id=\"drop\">\n      <div class=\"ic\">\u2708\ufe0e</div>\n      <p style=\"color:var(--text);font-weight:600;margin:6px 0\">No flight plan loaded</p>\n      <p>Go to Preflight and tap Load flight plan PDF.</p>\n      <p style=\"font-size:12px;margin-top:14px\">Reads the OPERATIONAL FLIGHTPLAN pages from the briefing package. The file never leaves this device.</p>\n    </div>\n    <div id=\"emptyErr\"></div>\n    <div class=\"recent\" id=\"recent\"></div>\n  </div>\n  <div id=\"view\" class=\"hide\"></div>\n</main>\n<input type=\"file\" id=\"file\" accept=\"application/pdf,.pdf\" class=\"hide\">\n<div id=\"busy\" class=\"hide\"><div id=\"busyMsg\">Reading\u2026</div></div>"
 var api = {};
 var mounted = false;
@@ -66,7 +67,7 @@ var TAB = 'nav';
 var W = [];              // main-log waypoints
 var wpIndex = {};        // event index -> waypoint index
 
-function newState() { return { off: '', pass: {}, note: {}, chk: {}, txt: {}, hidePseudo: false, hidePassed: false, detail: false }; }
+function newState() { return { off: '', pass: {}, eta: {}, note: {}, chk: {}, txt: {}, hidePseudo: false, hidePassed: false, detail: false, logCol: false }; }
 function saveState() { if (KEY) store.set('navlog:s:' + KEY, ST); }
 function flightKey(f) { var h = f.header; return [h.flightKey, h.dateLocal, h.tail, 'R' + h.release].join('|'); }
 
@@ -110,11 +111,23 @@ function ataAbs(i) {
 }
 function lastTimed() { for (var i = W.length - 1; i >= 0; i--) if (ataAbs(i) != null) return i; return -1; }
 function lastFueled() { for (var i = W.length - 1; i >= 0; i--) { var p = ST.pass[i]; if (p && p.fuel !== '' && p.fuel != null && !isNaN(+p.fuel)) return i; } return -1; }
-function estAbs(i) {
-  var p = lastTimed();
-  if (p < 0 || i <= p) return planAbs(i);
-  return ataAbs(p) + (W[i].etMin - W[p].etMin);
+function nearAbs(m, plan) { var best = m, bd = 1e9; for (var k = -1; k <= 2; k++) { var c = m + 1440 * k, d = Math.abs(c - plan); if (d < bd) { bd = d; best = c; } } return best; }
+function etaOvrAbs(i) { var s2 = ST.eta && ST.eta[i]; if (!s2) return null; var m = parseHHMM(s2); return m == null ? null : nearAbs(m, planAbs(i)); }
+/* Estimated times and carried fuel: every fix after a typed ATA (or typed ETA) is that time plus the planned minutes between the fixes;
+   fuel typed at a fix moves every later fix by the same difference from plan. */
+function mflCalc() {
+  var est = [], d = [], anc = null, ancEt = 0, lastD = null;
+  for (var i = 0; i < W.length; i++) {
+    var v = ataAbs(i); if (v == null) v = etaOvrAbs(i);
+    if (v != null) { anc = v; ancEt = W[i].etMin; }
+    est[i] = anc == null ? planAbs(i) : anc + (W[i].etMin - ancEt);
+    var p = ST.pass[i];
+    if (p && p.fuel !== '' && p.fuel != null && !isNaN(+p.fuel) && W[i].fuel != null) lastD = +p.fuel - W[i].fuel;
+    d[i] = lastD;
+  }
+  return { est: est, d: d };
 }
+function estAbs(i) { return mflCalc().est[i]; }
 function nextIdx() { for (var i = 0; i < W.length; i++) if (!ST.pass[i] && !W[i].pseudo) return i; return -1; }
 function firstOpenIdx() { for (var i = 0; i < W.length; i++) if (!ST.pass[i]) return i; return -1; }
 
@@ -255,26 +268,65 @@ function renderLog(log, ro) {
   });
   return h + '</div>';
 }
+var cardKey = '';
+function mfHead() {
+  return '<div class="mg mh"><span></span><span>WPT</span><span>MC</span><span>DIST</span><span style="text-align:center">ETA</span><span style="text-align:center">TIME</span><span style="text-align:center">ATA</span><span>FUEL</span></div>';
+}
+function mflHeader() {
+  var h = F.header, rt = (F.atc && F.atc.route) || '';
+  return '<div class="mfh"><div class="t">MASTER FLIGHT LOG</div>' +
+    '<div class="r"><span>' + esc(h.flightKey) + '</span><span>' + esc(h.dateLocal) + '</span><span>' + esc(h.dep.icao) + '/' + esc(h.dep.iata) + '</span></div>' +
+    '<div class="r c"><span>OUT ' + esc(h.outZ) + 'Z</span><span>OFF ' + esc(h.offZ) + 'Z</span></div>' +
+    '<div class="r"><span>' + esc(h.tail) + '/' + esc(h.nose) + '</span><span>' + esc(h.type) + '</span><span>' + esc(h.arr.icao) + '/' + esc(h.arr.iata) + '</span></div>' +
+    '<div class="r c"><span>ON ' + esc(h.onZ) + 'Z</span><span>IN ' + esc(h.inZ) + 'Z</span></div>' +
+    '<div style="margin-top:6px">RLS: ' + esc(h.release) + '</div>' +
+    (rt ? '<details><summary>Route as filed (tap to expand)</summary><div class="rte">' + esc(rt) + '</div></details>' : '') +
+    (F.routing && F.routing.dist != null ? '<div>DIST: ' + F.routing.dist + 'NM</div>' : '') + '</div>';
+}
+function mflRow(w, card) {
+  var i = w._w, pos = esc((w.latStr || '') + ' ' + (w.lonStr || ''));
+  var circ = card ? '<button class="mcb" data-passcard="1" aria-label="Pass"><span class="mo">✓</span></button>'
+    : '<button class="mcb" data-pass="' + i + '" aria-label="Mark passed"><span class="mo">✓</span></button>';
+  var tap = card ? '' : ' data-tap="' + i + '"';
+  var ata = card ? '<input type="text" class="bx at" id="sAta" inputmode="numeric" maxlength="5" placeholder="----" aria-label="ATA Z">'
+    : '<input type="text" class="bx at" inputmode="numeric" maxlength="5" placeholder="----" data-ata="' + i + '" aria-label="ATA Z">';
+  var fob = card ? '<input type="text" class="bx" id="sFob" inputmode="decimal" maxlength="6" placeholder="FOB" aria-label="FOB k lb">'
+    : '<input type="text" class="bx" inputmode="decimal" maxlength="6" placeholder="FOB" data-fuel="' + i + '" aria-label="FOB k lb">';
+  return '<div class="mg l1">' + circ + '<span class="nm2"' + tap + '>' + esc(w.ident) + '</span><span class="mc2"' + tap + '>' + esc(w.mc) + '</span><span class="di2"' + tap + '>' + fmtN(w.zoneDist) + '</span>' +
+    '<input type="text" class="bx cal" inputmode="numeric" maxlength="5" data-eta="' + i + '" aria-label="ETA Z"><span class="tm2">' + (w.zoneMin ? fmtN(w.zoneMin) : '') + '</span>' + ata + '<div class="fu2" data-fcell></div></div>' +
+    '<div class="mg l2"><span class="nb">' + (card ? '' : '<button class="notebtn" data-note="' + i + '" title="Note">✎</button>') + '</span><span class="ll">' + pos + '</span><span class="lt" data-late></span><span class="fb">' + fob + '</span><span class="bn">' + (w.zbo ? '−' + fk(w.zbo) : '') + '</span></div>';
+}
+function mflLog(log) {
+  var h = '<div class="mfl">' + mfHead();
+  log.events.forEach(function (e) {
+    if (e.type === 'wp') h += '<div class="mw' + (e.pseudo ? ' pseudo' : '') + '" id="w' + e._w + '" data-w="' + e._w + '">' + mflRow(e, false) + '</div>';
+    else h += evRow(e, false);
+  });
+  return h + '</div>';
+}
 function renderNav(v) {
-  var h = F.header;
-  var html = '';
+  var h = F.header, html = '<div class="mfw">';
   if (F.checks.some(function (c) { return !c.ok; })) {
     html += '<div class="warnbox"><b>Check this nav log against the PDF.</b> Some self-checks failed (tap “Parse” at the top for detail). Raw text is under “Remarks &amp; Raw”.</div>';
   }
-  html += '<div class="sum" id="sum"></div>';
+  html += mflHeader();
+  html += '<div class="nxc" id="nxc"></div><div class="mfe" id="mfe"></div><div class="sumln" id="sumln"></div>';
+  html += '<div class="lw' + (ST.logCol ? ' col' : '') + '" id="lw"><div class="lh" data-lcol="1"><span class="t">WAYPOINTS</span><span class="sm" id="lsm"></span><span class="ch">▾</span></div><div class="lb">';
   html += '<div class="ctl"><label>Takeoff <input type="text" class="t4" id="offIn" inputmode="numeric" maxlength="5" value="' + esc(ST.off) + '"> Z</label>' +
     '<button class="btn small" id="offNow">Now</button><button class="btn small" id="offPlan" title="Reset to the release time">Plan ' + esc(h.offZ) + 'Z</button>' +
     '<span class="tog' + (ST.hidePseudo ? ' on' : '') + '" data-opt="hidePseudo">Hide T/C · T/D</span>' +
     '<span class="tog' + (ST.hidePassed ? ' on' : '') + '" data-opt="hidePassed">Hide passed</span>' +
     '<button class="btn small" id="jumpNext">↓ Next waypoint</button></div>';
-  html += renderLog(F.navlogs[0], false);
+  html += mflLog(F.navlogs[0]) + '</div></div></div>';
+  cardKey = '';
   v.innerHTML = html;
   applyFilters();
 }
 function applyFilters() {
   var v = $('#view');
   v.classList.toggle('hp', !!ST.hidePseudo);
-  $$('.wp', v).forEach(function (r) {
+  $$('.mw[data-w]', v).forEach(function (r) {
+    if (r.dataset.card) return;
     var i = +r.dataset.w;
     var hide = (ST.hidePseudo && W[i].pseudo) || (ST.hidePassed && ST.pass[i] && i !== lastPassedAny());
     r.classList.toggle('hide', !!hide);
@@ -282,57 +334,76 @@ function applyFilters() {
 }
 function lastPassedAny() { for (var i = W.length - 1; i >= 0; i--) if (ST.pass[i]) return i; return -1; }
 
+function renderCard() {
+  var el = $('#nxc'); if (!el) return;
+  var nx = nextIdx(), lp = lastPassedAny(), key = nx + '|' + lp;
+  if (key === cardKey && el.innerHTML) return;
+  cardKey = key;
+  var ub = lp >= 0 ? '<button class="ubtn" data-undo="1">Undo ' + esc(W[lp].ident) + '</button>' : '';
+  if (nx >= 0) {
+    var w = W[nx], tag = nx === 0 ? 'RWY ' + esc((F.fms && F.fms.tow && F.fms.tow.rwy) || '') : esc(w.airway);
+    el.innerHTML = '<div class="top"><div><div class="k">' + (nx === 0 ? 'Departure' : 'Next waypoint') + '</div><div class="v">' + esc(w.ident) + ' <span style="font-size:14px;color:var(--muted)">' + tag + '</span></div><div class="s" data-nxsub></div></div>' +
+      '<div class="btns"><button class="pbtn" data-passcard="1">✓ Pass</button>' + ub + '</div></div>' +
+      mfHead() + '<div class="mw" data-w="' + nx + '" data-card="1">' + mflRow(w, true) + '</div>';
+  } else {
+    el.innerHTML = '<div class="top"><div><div class="k">Status</div><div class="v mok">Arrived</div><div class="s">All waypoints passed</div></div><div class="btns">' + ub + '</div></div>';
+  }
+}
+function passCard() {
+  var i = nextIdx(); if (i < 0) return;
+  var a = $('#sAta'), f = $('#sFob'), e = $('#mfe'), av = a ? a.value.trim() : '', nv = '', fv = '';
+  e.textContent = '';
+  if (av) { nv = normHHMM(av); if (!nv) { e.textContent = 'Enter ATA as 4 digits, for example 1015.'; return; } }
+  if (f && f.value.trim()) { var x = fuelIn(f.value); if (x == null) { e.textContent = 'Enter FOB in k lb, for example 104.5.'; return; } fv = String(x); }
+  for (var k = 0; k < i; k++) if (!ST.pass[k]) ST.pass[k] = { ata: '', fuel: '', auto: true };
+  ST.pass[i] = { ata: nv || nowZ(), fuel: fv, auto: false };
+  if (i === 0) ST.off = ST.pass[0].ata;
+  saveState(); applyFilters(); refreshDynamic();
+  var oi = $('#offIn'); if (oi) oi.value = ST.off;
+}
+function undoLast() {
+  var lp = lastPassedAny(); if (lp < 0) return;
+  delete ST.pass[lp];
+  for (var k = lp - 1; k >= 0 && ST.pass[k] && ST.pass[k].auto && !ST.pass[k].ata; k--) delete ST.pass[k];
+  saveState(); applyFilters(); refreshDynamic();
+}
+
 function refreshDynamic() {
   if (TAB !== 'nav') return;
-  var nx = nextIdx();
-  $$('.wp[data-w]', $('#view')).forEach(function (r) {
-    var i = +r.dataset.w, p = ST.pass[i];
-    r.classList.toggle('passed', !!p);
-    r.classList.toggle('next', i === nx);
-    var eta = $('[data-eta]', r), pl = $('[data-plan]', r);
-    var planT = planAbs(i), est = estAbs(i);
-    if (p && p.ata) { eta.textContent = ''; pl.textContent = fmtZ(planT).replace('Z', ''); }
-    else { eta.textContent = fmtZ(est).replace('Z', ''); pl.textContent = Math.abs(est - planT) >= 1 ? '(' + fmtZ(planT).replace('Z', '') + ')' : ''; }
-    var inp = $('[data-ata]', r);
-    if (inp && root.activeElement !== inp) inp.value = p ? (p.ata || '') : '';
-    var dt = $('[data-dt]', r);
-    if (dt) {
-      var a = ataAbs(i);
-      if (a != null) { var d = Math.round(a - planT); dt.textContent = (d === 0 ? 'on time' : sgn(d) + ' min'); dt.className = 'delta ' + (d > 1 ? 'late' : d < -1 ? 'early' : 'good'); }
-      else { dt.textContent = ''; dt.className = 'delta'; }
+  var C = mflCalc(), nx = nextIdx(), last = W.length - 1, b = null;
+  try { b = rsvBase(F); } catch (e) {}
+  var minArr = b ? b.farLb + b.altLb : null;
+  renderCard();
+  $$('.mw[data-w]', $('#view')).forEach(function (r) {
+    var i = +r.dataset.w, p = ST.pass[i], card = !!r.dataset.card, est = C.est[i], planT = planAbs(i);
+    if (!card) { r.classList.toggle('passed', !!p); r.classList.toggle('next', i === nx); }
+    var ei = $('[data-eta]', r);
+    if (ei) {
+      if (root.activeElement !== ei) ei.value = fmtZ(est).replace('Z', '');
+      ei.className = 'bx ' + (ST.eta && ST.eta[i] && !(p && p.ata) ? 'ed' : 'cal');
     }
-    var fi = $('[data-fuel]', r);
-    if (fi && root.activeElement !== fi) fi.value = p && p.fuel !== '' && p.fuel != null && !isNaN(+p.fuel) ? fk(+p.fuel) : '';
-    var df = $('[data-df]', r);
-    if (df) {
-      if (p && p.fuel !== '' && p.fuel != null && !isNaN(+p.fuel)) {
-        var d2 = Math.round(+p.fuel - W[i].fuel);
-        df.textContent = sgnk(d2); df.className = 'delta ' + (d2 < -500 ? 'bad' : d2 < 0 ? 'late' : 'good');
-      } else { df.textContent = ''; df.className = 'delta'; }
+    var ai = $('[data-ata]', r); if (ai && root.activeElement !== ai) ai.value = p ? (p.ata || '') : '';
+    var fi = $('[data-fuel]', r); if (fi && root.activeElement !== fi) fi.value = p && p.fuel !== '' && p.fuel != null && !isNaN(+p.fuel) ? fk(+p.fuel) : '';
+    var late = Math.round(est - planT), lt = $('[data-late]', r);
+    if (lt) { lt.textContent = late === 0 ? '' : (late > 0 ? '+' : '−') + Math.abs(late) + 'm'; lt.className = 'lt ' + (late > 0 ? 'mbd' : 'mok'); }
+    var fc = $('[data-fcell]', r), d = C.d[i];
+    if (fc) {
+      if (d == null || W[i].fuel == null) fc.innerHTML = '<span>' + fk(W[i].fuel) + '</span>';
+      else {
+        var kd = Math.round(Math.abs(d) / 100) / 10, dir = kd === 0 ? 0 : (d > 0 ? 1 : -1);
+        var cls = (minArr != null && W[last].fuel != null && W[last].fuel + d < minArr) ? 'mbd' : (dir < 0 ? 'mlo' : dir > 0 ? 'mok' : '');
+        fc.innerHTML = '<span class="' + cls + '">' + fk(W[i].fuel + d) + '</span><small class="' + cls + '">' + (dir > 0 ? '▲' : dir < 0 ? '▼' : '•') + kd.toFixed(1) + '</small>';
+      }
     }
     var nb = $('.notebtn', r);
     if (nb) nb.classList.toggle('has', !!(ST.note && ST.note[i]));
   });
-  // summary
-  var sum = $('#sum'); if (!sum) return;
-  var h = F.header, S = '';
-  var dst = W.length - 1;
-  if (nx === 0) {
-    S += '<div class="next"><div class="k">Departure</div><div class="v">' + esc(W[0].ident) + ' <span style="font-size:14px;color:var(--muted)">RWY ' + esc((F.fms.tow && F.fms.tow.rwy) || '') + '</span></div>' +
-      '<div class="s">Tap \u2713 when airborne to start the clock \u00b7 plan OFF ' + esc(h.offZ) + 'Z</div></div>';
-  } else if (nx > 0) {
-    var w = W[nx];
-    var fl = flNum(w.fl);
-    S += '<div class="next"><div class="k">Next waypoint</div><div class="v">' + esc(w.ident) + ' <span style="font-size:14px;color:var(--muted)">' + esc(w.airway) + '</span></div>' +
-      '<div class="s">' + fmtZ(estAbs(nx)) + ' · ' + (w.zoneDist != null ? w.zoneDist + ' NM leg · ' : '') + 'MC ' + esc(w.mc) + ' · ' + (fl != null ? 'FL' + fl : esc(w.fl)) + '</div></div>';
-  } else {
-    S += '<div class="next"><div class="k">Status</div><div class="v good">Arrived</div><div class="s">All waypoints passed</div></div>';
-  }
-  var etaD = estAbs(dst);
-  S += '<div><div class="k">ETA ' + esc(h.arr.icao) + '</div><div class="v">' + fmtZ(etaD) + '</div><div class="s">plan ' + fmtZ(planAbs(dst)) + (h.onZ ? ' · sched ' + esc(h.onZ) + 'Z' : '') + '</div></div>';
-  var done = Object.keys(ST.pass).length;
-  S += '<div><div class="k">Progress</div><div class="v">' + done + '<span style="font-size:14px;color:var(--muted)"> / ' + W.length + '</span></div><div class="meter"><i style="width:' + Math.round(100 * done / W.length) + '%"></i></div></div>';
-  sum.innerHTML = S;
+  var sb = $('[data-nxsub]');
+  if (sb && nx >= 0) sb.textContent = nx === 0 ? 'Tap ✓ when airborne · plan OFF ' + esc(F.header.offZ) + 'Z' : fmtZ(C.est[nx]) + ' · ' + (W[nx].zoneDist != null ? W[nx].zoneDist + ' NM · ' : '') + 'MC ' + W[nx].mc;
+  var h = F.header, done = Object.keys(ST.pass).length;
+  var sl = $('#sumln');
+  if (sl && last >= 0) sl.innerHTML = '<span>ETA ' + esc(h.arr.icao) + ' <b>' + fmtZ(C.est[last]) + '</b></span><span>plan ' + fmtZ(planAbs(last)) + (h.onZ ? ' · sched ' + esc(h.onZ) + 'Z' : '') + '</span>';
+  var ls = $('#lsm'); if (ls) ls.textContent = done + ' / ' + W.length + ' passed';
 }
 
 function togglePass(i) {
@@ -700,9 +771,13 @@ function openRecent(key) {
 
 /* ======================= events ======================= */
 root.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-pass],[data-tab],[data-opt],[data-note],[data-recent],[data-copy],#btnOpen,#btnChoose,#btnView,#clearRecent,#btnTheme,#chkPill,#offNow,#offPlan,#jumpNext,#clearEntries,#delFlight');
+  var t = e.target.closest('[data-pass],[data-tap],[data-passcard],[data-undo],[data-lcol],[data-tab],[data-opt],[data-note],[data-recent],[data-copy],#btnOpen,#btnChoose,#btnView,#clearRecent,#btnTheme,#chkPill,#offNow,#offPlan,#jumpNext,#clearEntries,#delFlight');
   if (!t) return;
   if (t.dataset.pass != null) { togglePass(+t.dataset.pass); return; }
+  if (t.dataset.tap != null) { var ti = +t.dataset.tap; if (!ST.pass[ti]) togglePass(ti); return; }
+  if (t.dataset.passcard != null) { passCard(); return; }
+  if (t.dataset.undo != null) { undoLast(); return; }
+  if (t.dataset.lcol != null) { ST.logCol = !ST.logCol; saveState(); var lw = $('#lw'); if (lw) lw.classList.toggle('col', !!ST.logCol); return; }
   if (t.dataset.tab) { TAB = t.dataset.tab; renderTab(); host.scrollTo(0, 0); return; }
   if (t.dataset.opt) { ST[t.dataset.opt] = !ST[t.dataset.opt]; saveState(); t.classList.toggle('on', ST[t.dataset.opt]); applyFilters(); return; }
   if (t.dataset.note != null) {
@@ -727,7 +802,7 @@ root.addEventListener('click', function (e) {
     case 'chkPill': TAB = 'notes'; renderTab(); host.scrollTo(0, 0); break;
     case 'offNow': ST.off = nowZ(); saveState(); $('#offIn').value = ST.off; refreshDynamic(); break;
     case 'offPlan': ST.off = F.header.offZ; saveState(); $('#offIn').value = ST.off; refreshDynamic(); break;
-    case 'jumpNext': var nx = firstOpenIdx(); if (nx >= 0) { var r = $('#w' + nx); if (r) { var off = $('#top').offsetHeight + 60; host.scrollTo({ top: r.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop - off - 60, behavior: 'smooth' }); } } break;
+    case 'jumpNext': if (ST.logCol) { ST.logCol = false; saveState(); var lw2 = $('#lw'); if (lw2) lw2.classList.remove('col'); } var nx = firstOpenIdx(); if (nx >= 0) { var r = $('#w' + nx); if (r) { var off = $('#top').offsetHeight + 60; host.scrollTo({ top: r.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop - off - 60, behavior: 'smooth' }); } } break;
     case 'clearEntries': if (confirm('Clear all ATA, fuel, checklist ticks and notes for this flight?')) { var off2 = ST.off; ST = newState(); ST.off = off2; saveState(); renderTab(); } break;
     case 'delFlight': if (confirm('Remove this flight from this device?')) { pdfdb.del(KEY).catch(function () {}); store.del('navlog:f:' + KEY); store.del('navlog:s:' + KEY); store.set('navlog:recent', (store.get('navlog:recent') || []).filter(function (r) { return r.key !== KEY; })); F = null; ST = null; showEmpty(); } break;
   }
@@ -736,6 +811,12 @@ root.addEventListener('change', function (e) {
   var t = e.target;
   if (t.id === 'file') { if (t.files && t.files[0]) loadPdf(t.files[0]); return; }
   if (t.id === 'offIn') { var n = normHHMM(t.value); if (n) { ST.off = n; t.value = n; saveState(); refreshDynamic(); } else t.value = ST.off; return; }
+  if (t.dataset.eta != null) {
+    var ei = +t.dataset.eta, ev = t.value.trim();
+    if (!ev) { if (ST.eta) delete ST.eta[ei]; }
+    else { var en = normHHMM(ev); if (!en) { t.value = fmtZ(mflCalc().est[ei]).replace('Z', ''); return; } ST.eta = ST.eta || {}; ST.eta[ei] = en; }
+    saveState(); refreshDynamic(); return;
+  }
   if (t.dataset.ata != null) {
     var i = +t.dataset.ata, v = t.value.trim();
     if (!v) { for (var k = i; k < W.length; k++) delete ST.pass[k]; }
