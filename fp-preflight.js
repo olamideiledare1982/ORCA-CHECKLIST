@@ -11,7 +11,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
   var ofpBar = el("div", "ofpbar full");
   var ofpTx = el("div", "ofptx");
   ofpTx.appendChild(el("div", "ofpt", "Flight plan"));
-  var ofpSt = el("div", "ofps", "Load the United OFP PDF here. It is read on this device and never uploaded. Flight, times, fuel ladder and ETOPS fill in here; FMS data you type yourself as a cross-check.");
+  var ofpSt = el("div", "ofps", "Load the United OFP PDF here. It is read on this device and never uploaded. Flight, times, fuel ladder and ETOPS fill in here;");
   ofpTx.appendChild(ofpSt);
   viewPre.appendChild(ofpBar);
   ofpBar.appendChild(ofpTx);
@@ -104,7 +104,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       var o = lsJSON(RT_KEY);
       if(o && typeof o === "object"){ Object.keys(r).forEach(function(k){ if(o[k] != null) r[k] = String(o[k]); }); if(typeof o.t === "number") rt = o.t; }
       var p = lsJSON(FMS_KEY);
-      if(p && typeof p === "object"){ Object.keys(f).forEach(function(k){ if(p[k] != null) f[k] = String(p[k]); }); if(typeof p.t === "number") ft = p.t; open = p.open === true; }
+      if(p && typeof p === "object"){ Object.keys(f).forEach(function(k){ if(p[k] != null) f[k] = String(p[k]); }); if(typeof p.t === "number") ft = p.t; open = false; }
     })();
 
     function mins(s){
@@ -123,7 +123,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     var C = mkCard("Flight");
     var preSeg = el("div", "preseg full"); var flightBtn = el("button", "btn big", "Flight"); var fmsBtn = el("button", "btn big", "FMS Data"); var diffBtn = el("button", "btn big", "Differences"); diffBtn.setAttribute("aria-pressed", "false");
     flightBtn.setAttribute("aria-pressed", "true"); fmsBtn.setAttribute("aria-pressed", "false");
-    preSeg.appendChild(flightBtn); preSeg.appendChild(fmsBtn); preSeg.appendChild(diffBtn); viewPre.appendChild(preSeg);
+    preSeg.appendChild(flightBtn); preSeg.appendChild(diffBtn); viewPre.appendChild(preSeg);
     var diffOn = lsGet("orca_pre_diff") === "1";
     var fltIn = inp({ maxlength: "12", autocapitalize: "characters", "aria-label": "Flight number", placeholder: "---" });
     var depIn = inp({ maxlength: "4", autocapitalize: "characters", "aria-label": "Departure", placeholder: "---" });
