@@ -1044,18 +1044,19 @@ function renderPre() {
       return '<tr><td>' + l + (note ? '<div class="rn2">' + esc(note) + '</div>' : '') + '</td><td class="v"><input type="text" inputmode="' + (f === 'zfw' || f === 'rsv' ? 'decimal' : f === 'ci' ? 'numeric' : 'text') + '" data-pi="' + f + '" value="' + esc(cur[f]) + '" placeholder="---" class="' + (ed ? 'ed' : '') + '"></td><td class="t"><button class="undo' + (ed ? ' show' : '') + '" data-piundo="' + f + '" aria-label="Reset to OFP value">\u21ba</button></td></tr>';
     }
     C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0"><span>PERF INIT / PERF DATA<span class="actype">' + esc(h.type || '') + '</span></span></h3><table class="kv pi">' +
-      pr('zfw', 'ZFW (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + pr('rsv', 'RESERVES (k lb)', rsvNote(G)) + pr('df', 'DRAG / FF', '') + '</table>');
+      pr('zfw', 'ZFW (k lb)', 'Routing & profile \u203a Weights') + pr('crz', 'CRZ ALT', 'Routing & profile \u203a Cruise') + pr('ci', 'COST INDEX', 'Routing & profile \u203a Cost index') + pr('rsv', 'RESERVES (k lb)', 'Fuel ladder: ' + rsvNote(G)) + pr('df', 'DRAG / FF', 'Routing & profile \u203a Perf factor') + '</table>');
   })();
+  function hlr(t) { return t.replace('<tr>', '<tr class="used">').replace('</td>', ' <span class="tg2">IN PERF INIT</span></td>'); }
   C.route = card('route', '<h3 class="fold" role="button" tabindex="0">Routing &amp; profile</h3>' + (a && a.route ? '<h3 style="margin-top:2px">Filed flight plan</h3><div class="route">' + esc(a.route) + '</div>' : '') +
     '<table class="kv" style="margin-top:8px">' + tr('Distance', esc(rt.dist) + ' NM', 'mono') +
     tr('Avg wind comp', (rt.windCompLabel ? (rt.windCompLabel[0] === 'H' ? 'Headwind ' : 'Tailwind ') + esc(rt.windCompLabel.slice(1)) + ' kt' : ''), 'mono') +
-    tr('Perf factor (' + esc(rt.perfLabel || '') + ')', esc(rt.perf || ''), 'mono') +
+    hlr(tr('Perf factor (' + esc(rt.perfLabel || '') + ')', esc(rt.perf || ''), 'mono')) +
     tr('FECO', esc(rt.feco || ''), 'mono') +
-    tr('Cost index', rt.ci ? esc(rt.ci) + ' \u00b7 ' + esc(rt.ciMode || '') : '', 'mono') +
-    tr('Cruise \u00b7 SAT \u00b7 ISA dev \u00b7 TROP', (fm.cruiseFL ? 'FL' + fm.cruiseFL : '') + ' \u00b7 ' + esc(satTxt(fm.sat || '')) + '\u00b0C \u00b7 ' + esc(fm.isaDev || '') + ' \u00b7 FL' + (fm.trop || ''), 'mono') +
+    hlr(tr('Cost index', rt.ci ? esc(rt.ci) + ' \u00b7 ' + esc(rt.ciMode || '') : '', 'mono')) +
+    hlr(tr('Cruise \u00b7 SAT \u00b7 ISA dev \u00b7 TROP', (fm.cruiseFL ? 'FL' + fm.cruiseFL : '') + ' \u00b7 ' + esc(satTxt(fm.sat || '')) + '\u00b0C \u00b7 ' + esc(fm.isaDev || '') + ' \u00b7 FL' + (fm.trop || ''), 'mono')) +
     tr('Top of climb', esc(fm.toc || ''), 'mono') +
     tr('Ref point', esc(fm.refPoint || ''), 'mono') + '</table>' +
-    '<h3 style="margin-top:12px">Weights (k lb)</h3><table class="kv"><tr><th></th><th class="r">Planned</th><th class="r">Max / limit</th></tr>' + wrow('ZFW', wt.ZFW) + wrow('TOW', wt.TOW) + wrow('LW', wt.LW) + '</table>' +
+    '<h3 style="margin-top:12px">Weights (k lb)</h3><table class="kv"><tr><th></th><th class="r">Planned</th><th class="r">Max / limit</th></tr>' + hlr(wrow('ZFW', wt.ZFW)) + wrow('TOW', wt.TOW) + wrow('LW', wt.LW) + '</table>' +
     '<h3 style="margin-top:12px">Vertical profile</h3><div class="chips">' + vp + '</div>');
   function wrow(k, w) { return w ? '<tr><td class="k">' + k + '</td><td class="r">' + thou(w.planned) + '</td><td class="r">' + thou(w.max) + ' <span class="flag" title="' + esc(LIMIT[w.limit] || '') + '">' + esc(w.limit) + '</span></td></tr>' : ''; }
   C.perf = card('perf', '<h3 class="fold" role="button" tabindex="0">Takeoff &amp; landing performance</h3>' + perfCompare(fm.tow, fm.lw, h.dep.icao, h.arr.icao));
