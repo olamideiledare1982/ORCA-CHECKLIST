@@ -29,24 +29,15 @@ var pdfdb = {
   del: function (k) { return pdfdb.tx('readwrite', function (st) { return st.delete(k); }); },
   clear: function () { return pdfdb.tx('readwrite', function (st) { return st.clear(); }); }
 };
-function pad(n, l) { return String(n).padStart(l || 2, '0'); }
-function fmtZ(min) { min = ((Math.round(min) % 1440) + 1440) % 1440; return pad(Math.floor(min / 60)) + pad(min % 60) + 'Z'; }
-function fmtHM(min) { var s = min < 0 ? '-' : ''; min = Math.abs(Math.round(min)); return s + Math.floor(min / 60) + ':' + pad(min % 60); }
-function parseHHMM(s) {
-  var d = String(s || '').replace(/\D/g, '');
-  if (d.length < 3 || d.length > 4) return null;
-  d = d.padStart(4, '0');
-  var h = +d.slice(0, 2), m = +d.slice(2);
-  if (h > 23 || m > 59) return null;
-  return h * 60 + m;
-}
+var C = window.NavLogCalc, pad = C.pad;
+var fmtZ = C.fmtZ;
+var fmtHM = C.fmtHM, parseHHMM = C.parseHHMM;
 function nowMin() { var d = new Date(); return d.getUTCHours() * 60 + d.getUTCMinutes(); }
 function nowZ() { var m = nowMin(); return pad(Math.floor(m / 60)) + pad(m % 60); }
 function sgn(n) { return (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n); }
 function fmtN(n) { return n == null ? '' : String(n); }
-function fk(n) { return n == null || isNaN(n) ? '' : (Math.round(n / 100) / 10).toFixed(1); }
-function sgnk(n) { var k = Math.round(n / 100) / 10; return (k > 0 ? '+' : k < 0 ? '\u2212' : '\u00b1') + Math.abs(k).toFixed(1); }
-function fuelIn(s) { var x = parseFloat(String(s == null ? '' : s).replace(/,/g, '')); if (isNaN(x)) return null; return Math.round(x < 1000 ? x * 1000 : x); }
+var fk = C.fk;
+var sgnk = C.sgnk, fuelIn = C.fuelIn;
 function thou(n) { return fk(n); }   // fuel shown FMS-style: k lb, one decimal
 function satTxt(s) { if (!s || s === '---') return ''; return (s[0] === 'M' ? '−' : '+') + s.slice(1); }
 function flNum(fl) { var m = /^F(\d{3})$/.exec(fl || ''); return m ? parseInt(m[1], 10) : null; }
@@ -100,33 +91,12 @@ function setFlight(parsed, persist) {
 }
 
 /* ======================= timing maths ======================= */
-function offMin() { var m = parseHHMM(ST.off); return m == null ? parseHHMM(F.header.offZ) : m; }
-function planAbs(i) { return offMin() + W[i].etMin; }
-function ataAbs(i) {
-  var p = ST.pass[i]; if (!p || !p.ata) return null;
-  var m = parseHHMM(p.ata); if (m == null) return null;
-  var plan = planAbs(i), best = m, bd = 1e9;
-  for (var k = -1; k <= 2; k++) { var c = m + 1440 * k, d = Math.abs(c - plan); if (d < bd) { bd = d; best = c; } }
-  return best;
-}
+function offMin() { return C.offMin(ST, F.header.offZ); }
+function planAbs(i) { return C.planAbs(W, ST, F.header.offZ, i); }
+function ataAbs(i) { return C.ataAbs(W, ST, F.header.offZ, i); }
 function lastTimed() { for (var i = W.length - 1; i >= 0; i--) if (ataAbs(i) != null) return i; return -1; }
 function lastFueled() { for (var i = W.length - 1; i >= 0; i--) { var p = ST.pass[i]; if (p && p.fuel !== '' && p.fuel != null && !isNaN(+p.fuel)) return i; } return -1; }
-function nearAbs(m, plan) { var best = m, bd = 1e9; for (var k = -1; k <= 2; k++) { var c = m + 1440 * k, d = Math.abs(c - plan); if (d < bd) { bd = d; best = c; } } return best; }
-function etaOvrAbs(i) { var s2 = ST.eta && ST.eta[i]; if (!s2) return null; var m = parseHHMM(s2); return m == null ? null : nearAbs(m, planAbs(i)); }
-/* Estimated times and carried fuel: every fix after a typed ATA (or typed ETA) is that time plus the planned minutes between the fixes;
-   fuel typed at a fix moves every later fix by the same difference from plan. */
-function mflCalc() {
-  var est = [], d = [], anc = null, ancEt = 0, lastD = null;
-  for (var i = 0; i < W.length; i++) {
-    var v = ataAbs(i); if (v == null) v = etaOvrAbs(i);
-    if (v != null) { anc = v; ancEt = W[i].etMin; }
-    est[i] = anc == null ? planAbs(i) : anc + (W[i].etMin - ancEt);
-    var p = ST.pass[i];
-    if (p && p.fuel !== '' && p.fuel != null && !isNaN(+p.fuel) && W[i].fuel != null) lastD = +p.fuel - W[i].fuel;
-    d[i] = lastD;
-  }
-  return { est: est, d: d };
-}
+function mflCalc() { return C.mflCalc(W, ST, F.header.offZ); }
 function estAbs(i) { return mflCalc().est[i]; }
 function nextIdx() { for (var i = 0; i < W.length; i++) if (!ST.pass[i] && !W[i].pseudo) return i; return -1; }
 function firstOpenIdx() { for (var i = 0; i < W.length; i++) if (!ST.pass[i]) return i; return -1; }
@@ -435,14 +405,7 @@ function perfCompare(t, l, dep, arr) {
 
 // ── RESERVES (PERF INIT RSV) build: FAR scaled to 45 min + the highest alternate fuel + any extra, rounded up to 0.1 k lb ──
 var RSV_KEY = 'navlog:rsv', rsvCtx = null, piCtx = null, PI_F = ['zfw', 'crz', 'ci', 'rsv', 'df'];
-function rsvBase(G) {
-  var L = (G && G.ladder) || [], icao = /^[A-Z0-9]{4}\/[A-Z0-9]{3}$/, far = null, alts = [];
-  L.forEach(function (r, i) { if (r.label === 'FAR') far = r; else if (i > 0 && icao.test(r.label) && r.fuel > 0) alts.push(r); });
-  if (!L[0] || !far) return null;
-  alts.sort(function (a, b) { return b.fuel - a.fuel; });
-  var m = /^(\d+):(\d+)$/.exec(far.time || '');
-  return { dest: L[0].label, farRow: far, altRow: alts[0] || null, altN: alts.length, farLb: far.fuel, farMin: m ? (+m[1]) * 60 + (+m[2]) : 0, alt: alts[0] ? alts[0].label : '', altLb: alts[0] ? alts[0].fuel : 0 };
-}
+var rsvBase = C.rsvBase;
 function rsvKey(G) { var h = G.header || {}; return [h.callsign, h.dateLocal, h.dep && h.dep.icao, h.arr && h.arr.icao].join('|'); }
 function rsvOfp(b) { return { farLb: b.farLb, farMin: b.farMin, target: b.farMin, altLb: b.altLb, extra: 0 }; }
 function rsvVals(G, b) {
