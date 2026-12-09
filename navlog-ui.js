@@ -878,11 +878,11 @@ function askKeep(title, nPass) {
 
 /* ======================= stored PDF viewer ======================= */
 var vstyle = document.createElement('style');
-vstyle.textContent = '#pv{position:fixed;inset:0;z-index:9999;background:#05090e;display:flex;flex-direction:column}#pv[hidden]{display:none}#pv .pvh{flex:none;display:flex;align-items:center;gap:12px;padding:10px 14px;background:#0d1928;border-bottom:2px solid #004b87;color:#e7eef6;font:700 14px -apple-system,Helvetica,Arial,sans-serif}#pv .pvh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pv .pvb{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px;text-align:center}#pv .pvb{touch-action:pan-x pan-y;overscroll-behavior:contain;position:relative;text-align:left}#pv #pvw{transform-origin:0 0;width:max-content;min-width:100%}#pv canvas{max-width:none;background:#fff;margin:0;display:block}#pv .pvm{color:#8fa3b8;padding:30px;font:14px -apple-system,Helvetica,Arial,sans-serif}';
-root.appendChild(vstyle);
+vstyle.textContent = '#pv{position:fixed;inset:0;z-index:9999;background:#05090e;display:flex;flex-direction:column}#pv[hidden]{display:none}#pv .pvh{flex:none;display:flex;align-items:center;gap:12px;padding:10px 14px;background:#0d1928;border-bottom:2px solid #004b87;color:#e7eef6;font:700 14px -apple-system,Helvetica,Arial,sans-serif}#pv .pvh{padding-top:max(10px,env(safe-area-inset-top,0px));padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}#pv button{font:600 14px -apple-system,Helvetica,Arial,sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid #233245;background:#182534;color:#e7eef6;touch-action:manipulation;cursor:pointer}#pv button.primary{background:#4cc3ff;border-color:#4cc3ff;color:#04121c;font-weight:700}#pv .pvh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pv .pvb{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px;text-align:center}#pv .pvb{touch-action:pan-x pan-y;overscroll-behavior:contain;position:relative;text-align:left}#pv #pvw{transform-origin:0 0;width:max-content;min-width:100%}#pv canvas{max-width:none;background:#fff;margin:0;display:block}#pv .pvm{color:#8fa3b8;padding:30px;font:14px -apple-system,Helvetica,Arial,sans-serif}';
+document.head.appendChild(vstyle);
 var pv = document.createElement('div'); pv.id = 'pv'; pv.hidden = true;
 pv.innerHTML = '<div class="pvh"><span id="pvt">PDF</span><button class="btn" id="pvm" aria-label="Zoom out">\u2212</button><button class="btn" id="pvz">Fit width</button><button class="btn" id="pvp" aria-label="Zoom in">+</button><button class="btn primary" id="pvc">Close</button></div><div class="pvb" id="pvb"></div>';
-root.appendChild(pv);
+document.body.appendChild(pv);
 var pvDoc = null, pvZoom = 1, pvToken = 0, pvIO = null, pvSlots = [], pvBase = 0, pvAsp = 1.294, pvVis = {}, pvTimer = 0, pvBusy = {};
 var PV_MAX = 4, PV_MAXPX = 9e6;
 function pvSize() { var w = Math.floor(pvBase * pvZoom); return { w: w, h: Math.floor(w * pvAsp), gap: Math.round(w * 0.025) }; }
@@ -892,7 +892,7 @@ function pvLayout() {
     d.style.width = z.w + 'px'; d.style.height = z.h + 'px'; d.style.borderBottomWidth = z.gap + 'px';
     var c = d.firstChild; if (c) { c.style.width = z.w + 'px'; c.style.height = z.h + 'px'; }
   });
-  $('#pvz').textContent = pvZoom === 1 ? 'Fit width' : Math.round(pvZoom * 100) + '%';
+  pv.querySelector('#pvz').textContent = pvZoom === 1 ? 'Fit width' : Math.round(pvZoom * 100) + '%';
 }
 async function pvDraw(d) {
   var n = +d.dataset.pg, z = pvSize(), tok = pvToken;
@@ -915,9 +915,9 @@ function pvRedrawSoon() {
   pvTimer = setTimeout(function () { pvSlots.forEach(function (d) { if (pvVis[+d.dataset.pg]) pvDraw(d); }); }, 140);
 }
 function setZoom(z, fx, fy) {
-  var body = $('#pvb'), nz = Math.max(1, Math.min(PV_MAX, Math.round(z * 100) / 100));
-  if (nz === pvZoom || !pvDoc) { var w0 = $('#pvw'); if (w0) w0.style.transform = ''; return; }
-  var wrap = $('#pvw'); if (fx == null) { fx = body.clientWidth / 2; fy = body.clientHeight / 2; }
+  var body = pv.querySelector('#pvb'), nz = Math.max(1, Math.min(PV_MAX, Math.round(z * 100) / 100));
+  if (nz === pvZoom || !pvDoc) { var w0 = pv.querySelector('#pvw'); if (w0) w0.style.transform = ''; return; }
+  var wrap = pv.querySelector('#pvw'); if (fx == null) { fx = body.clientWidth / 2; fy = body.clientHeight / 2; }
   var r = nz / pvZoom, cx = body.scrollLeft + fx - wrap.offsetLeft, cy = body.scrollTop + fy - wrap.offsetTop;
   pvZoom = nz; wrap.style.transform = ''; pvLayout();
   body.scrollLeft = cx * r + wrap.offsetLeft - fx; body.scrollTop = cy * r + wrap.offsetTop - fy;
@@ -930,7 +930,7 @@ function setZoom(z, fx, fy) {
   function focal(e) { var rc = body.getBoundingClientRect(); return [(e.touches[0].clientX + e.touches[1].clientX) / 2 - rc.left, (e.touches[0].clientY + e.touches[1].clientY) / 2 - rc.top]; }
   body.addEventListener('touchstart', function (e) {
     if (e.touches.length === 2 && pvDoc) {
-      var w = $('#pvw'); if (!w) return;
+      var w = pv.querySelector('#pvw'); if (!w) return;
       on = true; d0 = dist(e.touches); z0 = pvZoom; sc = 1;
       var f = focal(e); f2x = f[0]; f2y = f[1];
       cx = body.scrollLeft + f2x - w.offsetLeft; cy = body.scrollTop + f2y - w.offsetTop;
@@ -940,7 +940,7 @@ function setZoom(z, fx, fy) {
   body.addEventListener('touchmove', function (e) {
     if (!on || e.touches.length !== 2) return;
     e.preventDefault();
-    var w = $('#pvw'); if (!w) return;
+    var w = pv.querySelector('#pvw'); if (!w) return;
     sc = Math.max(1 / z0, Math.min(PV_MAX / z0, dist(e.touches) / d0));
     var f = focal(e); f2x = f[0]; f2y = f[1];
     var tx = f2x + body.scrollLeft - w.offsetLeft - sc * cx, ty = f2y + body.scrollTop - w.offsetTop - sc * cy;
@@ -949,7 +949,7 @@ function setZoom(z, fx, fy) {
   function end(e) {
     if (on) {
       if (e.touches.length >= 2) return;
-      on = false; var w = $('#pvw'); if (!w) return;
+      on = false; var w = pv.querySelector('#pvw'); if (!w) return;
       var nz = Math.max(1, Math.min(PV_MAX, Math.round(z0 * sc * 100) / 100));
       w.style.transform = ''; w.style.willChange = '';
       if (Math.abs(nz - pvZoom) < 0.01) return;
@@ -969,7 +969,7 @@ function setZoom(z, fx, fy) {
   body.addEventListener('touchcancel', end, { passive: true });
 })();
 async function pvRender() {
-  var tok = ++pvToken, body = $('#pvb'); body.innerHTML = '<div id="pvw"></div>'; var wrap = body.firstChild;
+  var tok = ++pvToken, body = pv.querySelector('#pvb'); body.innerHTML = '<div id="pvw"></div>'; var wrap = body.firstChild;
   if (pvIO) { pvIO.disconnect(); pvIO = null; }
   pvVis = {}; pvBusy = {}; pvSlots = [];
   pvBase = body.clientWidth - 20;
@@ -994,9 +994,9 @@ function pdfKey() { if (KEY) return KEY; var rec = store.get('navlog:recent') ||
 async function viewPdf() {
   var rec = null, pk = pdfKey();
   try { rec = pk ? await pdfdb.get(pk) : null; } catch (e) {}
-  pv.hidden = false; var body = $('#pvb');
-  if (!rec) { $('#pvt').textContent = 'PDF'; body.innerHTML = '<div class="pvm">The saved PDF is no longer on this device. Load it again on the Preflight tab.</div>'; return; }
-  $('#pvt').textContent = rec.name || 'Flight plan';
+  pv.hidden = false; var body = pv.querySelector('#pvb');
+  if (!rec) { pv.querySelector('#pvt').textContent = 'PDF'; body.innerHTML = '<div class="pvm">The saved PDF is no longer on this device. Load it again on the Preflight tab.</div>'; return; }
+  pv.querySelector('#pvt').textContent = rec.name || 'Flight plan';
   body.innerHTML = '<div class="pvm">Opening…</div>';
   try {
     await ensureLibs(); pvZoom = 1;
@@ -1006,7 +1006,7 @@ async function viewPdf() {
 }
 pv.addEventListener('click', function (e) {
   var id = e.target && e.target.id;
-  if (id === 'pvc') { window.dispatchEvent(new Event('navlogpdfclosed')); pv.hidden = true; pvToken++; if (pvIO) { pvIO.disconnect(); pvIO = null; } pvDoc = null; $('#pvb').innerHTML = ''; }
+  if (id === 'pvc') { window.dispatchEvent(new Event('navlogpdfclosed')); pv.hidden = true; pvToken++; if (pvIO) { pvIO.disconnect(); pvIO = null; } pvDoc = null; pv.querySelector('#pvb').innerHTML = ''; }
   else if (id === 'pvz') { if (!pvDoc) return; setZoom(1); }
   else if (id === 'pvp') { if (!pvDoc) return; setZoom(pvZoom * 1.4); }
   else if (id === 'pvm') { if (!pvDoc) return; setZoom(pvZoom / 1.4); }
