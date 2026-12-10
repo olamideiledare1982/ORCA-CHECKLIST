@@ -438,6 +438,8 @@
         logs.push(cur); lastEvent = null; continue;
       }
       if (/^LDG INFO/.test(T)) { flushWp(); navEnd = true; continue; }
+      /* Some releases print no LDG INFO line before the analysis pages, so the headings that start the tail sections also end the nav log. */
+      if (/^(ETOPS (ENTRY|EXIT) AIRPORT\b|EARLIEST\/LATEST ARRIVAL|CRITICAL TERRAIN SCENARIO|DISPATCHER REMARKS \(continued)/i.test(T)) { flushWp(); navEnd = true; tail.push(line); continue; }
 
       // waypoint row 1
       var cols = pageCols[line.page] || { arwy: 32.4, pos: 75.6 };
