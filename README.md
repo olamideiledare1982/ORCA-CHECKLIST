@@ -36,3 +36,5 @@ Item order within a section should stay stable, or saved checks will shift to di
 - `sw.js`: service worker (offline cache)
 - `manifest.webmanifest`: install metadata
 - `icons/`: app icons
+- `navlog-calc.js`: Nav Log time and fuel maths (no DOM)
+- `tests/navlog-calc.test.js`: tests for the maths, run with `node tests/navlog-calc.test.js`
