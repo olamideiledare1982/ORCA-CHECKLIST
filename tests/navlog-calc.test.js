@@ -99,15 +99,15 @@ t('fixList: fix names only, in order, no T/C or T/D, no repeats', () => {
   eq(C.fixList(w), 'KLAX EVOSE DINTY PHNL'); eq(C.fixList([]), '');
 });
 
-t('latLon: hemisphere letter in front, degrees and minutes, minutes rounded', () => {
-  eq(C.latLon('N5200.0', 'W05000.0'), 'N5200 W05000'); eq(C.latLon('N5430.0', 'W02000.0'), 'N5430 W02000');
-  eq(C.latLon('S3359.6', 'E15112.4'), 'S3400 E15112'); eq(C.latLon('N5959.5', 'W00059.5'), 'N6000 W00100');
+t('latLon: 7-character N50W030 for whole degrees, 15-character N5430.0W02000.0 otherwise', () => {
+  eq(C.latLon('N5200.0', 'W05000.0'), 'N52W050'); eq(C.latLon('N5000.0', 'W03000.0'), 'N50W030'); eq(C.latLon('S3300.0', 'E01000.0'), 'S33E010');
+  eq(C.latLon('N5430.0', 'W02000.0'), 'N5430.0W02000.0'); eq(C.latLon('N5200.0', 'W04930.5'), 'N5200.0W04930.5'); eq(C.latLon('S3359.6', 'E15112.4'), 'S3359.6E15112.4');
   eq(C.latLon('N52', 'W050'), ''); eq(C.latLon(null, null), '');
 });
 t('fixList: position points are copied as lat/long, named points by name', () => {
   const w = [{ ident: 'KIAD' }, { ident: 'TUDEP' }, { ident: '5250N', latStr: 'N5200.0', lonStr: 'W05000.0' },
     { ident: 'H5420', latStr: 'N5430.0', lonStr: 'W02000.0' }, { ident: '512406N0002', latStr: 'N5124.1', lonStr: 'W00027.6' }, { ident: '5440N' }, { ident: 'EGLL' }];
-  eq(C.fixList(w), 'KIAD TUDEP N5200 W05000 N5430 W02000 N5124 W00028 5440N EGLL');
+  eq(C.fixList(w), 'KIAD TUDEP N52W050 N5430.0W02000.0 N5124.1W00027.6 5440N EGLL');
 });
 
 console.log('\n' + n + ' tests passed');
