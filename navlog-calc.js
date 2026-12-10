@@ -51,12 +51,27 @@ C.rsvBase = function (G) {
   var m = /^(\d+):(\d+)$/.exec(far.time || '');
   return { dest: L[0].label, farRow: far, altRow: alts[0] || null, altN: alts.length, farLb: far.fuel, farMin: m ? (+m[1]) * 60 + (+m[2]) : 0, alt: alts[0] ? alts[0].label : '', altLb: alts[0] ? alts[0].fuel : 0 };
 };
-/* just the fix names in order, space separated, for pasting into a route field; T/C and T/D points are left out */
+/* a position as ICAO degrees+minutes, e.g. N5200.0 W05000.0 -> 5200N05000W (minutes rounded to whole) */
+C.latLon = function (latStr, lonStr) {
+  var a = /^([NS])(\d{2})(\d{2})(?:\.(\d))?$/.exec(latStr || ''), o = /^([EW])(\d{3})(\d{2})(?:\.(\d))?$/.exec(lonStr || '');
+  if (!a || !o) return '';
+  function part(d, m, t, w) {
+    d = +d; m = +m + (t && +t >= 5 ? 1 : 0);
+    if (m >= 60) { m -= 60; d += 1; }
+    return C.pad(d, w) + C.pad(m);
+  }
+  return part(a[2], a[3], a[4], 2) + a[1] + part(o[2], o[3], o[4], 3) + o[1];
+};
+/* a fix that is a position rather than a named point: 5250N, H5420, 512406N0002 */
+C.isPosFix = function (id) { return /^\d/.test(id) || /\d{4}/.test(id); };
+/* just the fixes in order, space separated, for pasting into a route field. Named points are copied by name,
+   latitude/longitude points as their position. T/C and T/D points are left out. */
 C.fixList = function (W) {
   var out = [];
   W.forEach(function (w) {
     var id = String(w.ident || '').trim();
     if (!id || w.pseudo || /^\(.*\)$/.test(id)) return;
+    if (C.isPosFix(id)) id = C.latLon(w.latStr, w.lonStr) || id;
     if (out[out.length - 1] !== id) out.push(id);
   });
   return out.join(' ');

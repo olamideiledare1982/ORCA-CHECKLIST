@@ -286,7 +286,7 @@ function renderNav(v) {
     '<span class="tog' + (ST.hidePseudo ? ' on' : '') + '" data-opt="hidePseudo">Hide T/C · T/D</span>' +
     '<span class="tog' + (ST.hidePassed ? ' on' : '') + '" data-opt="hidePassed">Hide passed</span>' +
     '<button class="btn small" id="jumpNext">↓ Next waypoint</button>' +
-    '<button class="btn small" data-copy="fixes" title="Copy the fix names, space separated, without T/C and T/D">Copy fixes</button></div>';
+    '<button class="btn small" data-copy="fixes" title="Copy the fixes, space separated: names for named points, lat/long for position points, no T/C or T/D">Copy fixes</button></div>';
   html += mflLog(F.navlogs[0]) + '</div></div></div>';
   cardKey = '';
   v.innerHTML = html;

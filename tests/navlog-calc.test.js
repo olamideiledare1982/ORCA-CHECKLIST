@@ -99,4 +99,15 @@ t('fixList: fix names only, in order, no T/C or T/D, no repeats', () => {
   eq(C.fixList(w), 'KLAX EVOSE DINTY PHNL'); eq(C.fixList([]), '');
 });
 
+t('latLon: ICAO degrees and minutes, minutes rounded', () => {
+  eq(C.latLon('N5200.0', 'W05000.0'), '5200N05000W'); eq(C.latLon('N5430.0', 'W02000.0'), '5430N02000W');
+  eq(C.latLon('S3359.6', 'E15112.4'), '3400S15112E'); eq(C.latLon('N5959.5', 'W00059.5'), '6000N00100W');
+  eq(C.latLon('N52', 'W050'), ''); eq(C.latLon(null, null), '');
+});
+t('fixList: position points are copied as lat/long, named points by name', () => {
+  const w = [{ ident: 'KIAD' }, { ident: 'TUDEP' }, { ident: '5250N', latStr: 'N5200.0', lonStr: 'W05000.0' },
+    { ident: 'H5420', latStr: 'N5430.0', lonStr: 'W02000.0' }, { ident: '512406N0002', latStr: 'N5124.1', lonStr: 'W00027.6' }, { ident: '5440N' }, { ident: 'EGLL' }];
+  eq(C.fixList(w), 'KIAD TUDEP 5200N05000W 5430N02000W 5124N00028W 5440N EGLL');
+});
+
 console.log('\n' + n + ' tests passed');
