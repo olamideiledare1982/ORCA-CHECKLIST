@@ -94,4 +94,9 @@ t('rsvBase: no alternates, and no FAR row', () => {
   eq(C.rsvBase({ ladder: [{ label: 'KLAX/LAX', fuel: 1 }] }), null); eq(C.rsvBase(null), null);
 });
 
+t('fixList: fix names only, in order, no T/C or T/D, no repeats', () => {
+  const w = [{ ident: 'KLAX' }, { ident: 'EVOSE' }, { ident: '(T/C)', pseudo: 'T/C' }, { ident: 'DINTY' }, { ident: 'DINTY' }, { ident: '' }, { ident: '(T/D)' }, { ident: 'PHNL' }];
+  eq(C.fixList(w), 'KLAX EVOSE DINTY PHNL'); eq(C.fixList([]), '');
+});
+
 console.log('\n' + n + ' tests passed');

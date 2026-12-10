@@ -51,5 +51,15 @@ C.rsvBase = function (G) {
   var m = /^(\d+):(\d+)$/.exec(far.time || '');
   return { dest: L[0].label, farRow: far, altRow: alts[0] || null, altN: alts.length, farLb: far.fuel, farMin: m ? (+m[1]) * 60 + (+m[2]) : 0, alt: alts[0] ? alts[0].label : '', altLb: alts[0] ? alts[0].fuel : 0 };
 };
+/* just the fix names in order, space separated, for pasting into a route field; T/C and T/D points are left out */
+C.fixList = function (W) {
+  var out = [];
+  W.forEach(function (w) {
+    var id = String(w.ident || '').trim();
+    if (!id || w.pseudo || /^\(.*\)$/.test(id)) return;
+    if (out[out.length - 1] !== id) out.push(id);
+  });
+  return out.join(' ');
+};
 if (typeof module !== 'undefined' && module.exports) module.exports = C; else root.NavLogCalc = C;
 })(typeof window !== 'undefined' ? window : this);

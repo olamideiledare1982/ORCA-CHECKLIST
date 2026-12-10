@@ -285,7 +285,8 @@ function renderNav(v) {
     '<button class="btn small" id="offNow">Now</button><button class="btn small" id="offPlan" title="Reset to the release time">Plan ' + esc(h.offZ) + 'Z</button>' +
     '<span class="tog' + (ST.hidePseudo ? ' on' : '') + '" data-opt="hidePseudo">Hide T/C · T/D</span>' +
     '<span class="tog' + (ST.hidePassed ? ' on' : '') + '" data-opt="hidePassed">Hide passed</span>' +
-    '<button class="btn small" id="jumpNext">↓ Next waypoint</button></div>';
+    '<button class="btn small" id="jumpNext">↓ Next waypoint</button>' +
+    '<button class="btn small" data-copy="fixes" title="Copy the fix names, space separated, without T/C and T/D">Copy fixes</button></div>';
   html += mflLog(F.navlogs[0]) + '</div></div></div>';
   cardKey = '';
   v.innerHTML = html;
@@ -752,7 +753,7 @@ root.addEventListener('click', function (e) {
     return;
   }
   if (t.dataset.recent) { openRecent(t.dataset.recent); return; }
-  if (t.dataset.copy) { copyText(t.dataset.copy === 'route' ? F.atc.route : F.atc.field18, t); return; }
+  if (t.dataset.copy) { copyText(t.dataset.copy === 'fixes' ? C.fixList(W) : t.dataset.copy === 'route' ? F.atc.route : F.atc.field18, t); return; }
   switch (t.id) {
     case 'btnView': viewPdf(); break;
     case 'clearRecent': if (confirm('Clear all recent flights on this device? This removes their saved entries and PDFs.')) {
