@@ -3,7 +3,7 @@
 "use strict";
 var FP = window.FP;
 var mkCard = FP.mkCard, lsJSON = FP.lsJSON, LADDER_KEY = FP.LADDER_KEY, el = FP.el, inp = FP.inp, addStale = FP.addStale, resetters = FP.resetters, lsDel = FP.lsDel, lsSet = FP.lsSet, setEdited = FP.setEdited, refreshStale = FP.refreshStale, viewFuel = FP.viewFuel, BINGO_KEY = FP.BINGO_KEY, field = FP.field, tile = FP.tile, lsGet = FP.lsGet;
-  // ═══════════ FUEL: LADDER + BINGO ═══════════
+  // ═══════════ FUEL LADDER (page) + BINGO (drawn on the Inflight page) ═══════════
   function kNum(x){
     x = String(x).trim().replace(",", ".");
     return /^(\d+(\.\d*)?|\.\d+)$/.test(x) ? parseFloat(x) : null;
@@ -96,25 +96,8 @@ var mkCard = FP.mkCard, lsJSON = FP.lsJSON, LADDER_KEY = FP.LADDER_KEY, el = FP.
       show(); persist();
     };
     show(); setEdited(edited, t);
-    viewFuel.appendChild(C.wrap);
-  })();
-
-  // Fuel page: buttons switch between the fuel ladder and the Bingo calculator.
-  (function(){
-    var wraps = [].slice.call(viewFuel.children).filter(function(n){ return n.classList.contains("wrap"); });
-    if(wraps.length < 2) return;
-    var PG_KEY = "orca_fuelpg", pg = lsGet(PG_KEY) === "bingo" ? 1 : 0;
-    var seg = el("div", "preseg full");
-    var bL = el("button", "btn big", "Fuel Ladder"), bB = el("button", "btn big", "Bingo");
-    seg.appendChild(bL); seg.appendChild(bB);
-    viewFuel.insertBefore(seg, wraps[0]);
-    function draw(){
-      wraps[0].hidden = pg !== 0; wraps[1].hidden = pg !== 1;
-      bL.setAttribute("aria-pressed", pg === 0 ? "true" : "false"); bB.setAttribute("aria-pressed", pg === 1 ? "true" : "false");
-    }
-    bL.addEventListener("click", function(){ pg = 0; lsSet(PG_KEY, "ladder"); draw(); });
-    bB.addEventListener("click", function(){ pg = 1; lsSet(PG_KEY, "bingo"); draw(); });
-    draw();
+    // Bingo lives on the Inflight page, after Time Remaining and the FMC EO card (before HF).
+    var vi = FP.viewIn; vi.insertBefore(C.wrap, vi.children[2] || null);
   })();
 
 })();

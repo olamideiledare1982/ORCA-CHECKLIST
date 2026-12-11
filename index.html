@@ -395,7 +395,7 @@
 <nav class="mainnav" role="tablist" aria-label="Section">
   <button class="tab" role="tab" id="nav-pre" aria-selected="true">Preflight<small>PDF &middot; flight &middot; FMS</small></button>
   <button class="tab" role="tab" id="nav-nav" aria-selected="false">Nav Log<small>fix by fix</small></button>
-  <button class="tab" role="tab" id="nav-fuel" aria-selected="false">Fuel<small>bingo</small></button>
+  <button class="tab" role="tab" id="nav-fuel" aria-selected="false">Fuel<small>ladder</small></button>
   <button class="tab" role="tab" id="nav-new" aria-selected="false">ETOPS<small>alt &middot; CPs</small></button>
   <button class="tab" role="tab" id="nav-in" aria-selected="false">Inflight<small>cruise</small></button>
 </nav>
@@ -866,9 +866,9 @@
   var G = [
     ["Preflight", "nav-pre", [["Flight","PDF, times, brief cards, dispatch, MEL, remarks"],["Differences","757/767 card"]]],
     ["Nav Log", "nav-nav", [["Nav Log","nav"],["Fuel","fuel"],["Route","route"],["ETOPS","etops"]]],
-    ["Fuel", "nav-fuel", [["Fuel Ladder",""],["Bingo",""]]],
+    ["Fuel", "nav-fuel", [["Fuel Ladder",""]]],
     ["ETOPS", "nav-new", [["Fuel Analysis",""],["ETOPS Rings",""],["ORCA Checklist",""]]],
-    ["Inflight", "nav-in", [["Time Remaining",""],["HF Frequencies",""]]]
+    ["Inflight", "nav-in", [["Time Remaining",""],["Bingo Fuel",""],["HF Frequencies",""]]]
   ];
   var VIEW = { "nav-pre": "view-pre", "nav-nav": "view-nav", "nav-fuel": "view-fuel", "nav-new": "view-new", "nav-in": "view-in" };
   var ov = document.createElement("div"); ov.id = "idxov"; ov.hidden = true; document.body.appendChild(ov);
