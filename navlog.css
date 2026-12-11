@@ -297,3 +297,4 @@ tr.used td{color:var(--accent);font-weight:600}
 td.gov,th.gov{background:var(--warn-bg,rgba(240,170,40,.16))}
 .cpc table.cptab td,.cpc table.cptab th{font-size:12px;padding:4px 3px}
 .cpc table.cptab th{white-space:nowrap}
+.cpc table.cptab th .ai{font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);margin-top:2px}.cpc table.cptab th .ai b{color:var(--fg,inherit);font-weight:600}

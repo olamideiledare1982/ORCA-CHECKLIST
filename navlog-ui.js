@@ -622,13 +622,21 @@ function cpCard(c) {
   });
   var gov = -1, req = c.fuelReq;
   function colHead() {
-    var h1 = '<tr><th></th>' + c.alts.map(function (a) { return '<th colspan="2" style="text-align:center">' + esc(a.split('/').pop()) + '</th>'; }).join('') + '</tr>';
+    var h1 = '<tr><th></th>' + c.alts.map(function (a, k) {
+      var sub = altInfo.map(function (r) { return '<div class="ai">' + esc(r.tag) + ' <b>' + esc(r.values[k]) + '</b></div>'; }).join('');
+      return '<th colspan="2" style="text-align:center">' + esc(a.split('/').pop()) + sub + '</th>';
+    }).join('') + '</tr>';
     var h2 = '<tr><th></th>' + c.alts.map(function (a, k) { return '<th class="r' + (gov === k * 2 ? ' gov' : '') + '">2 eng</th><th class="r' + (gov === k * 2 + 1 ? ' gov' : '') + '">1 eng</th>'; }).join('') + '</tr>';
     return h1 + h2;
   }
   function na(i) { return !!tot && tot.length === nCol && tot[i] === 0; }   // column the OFP did not compute (e.g. 2-eng at an exit CP)
   function cells(vals, fn) { return vals.map(function (x, i) { return '<td class="r' + (i === gov ? ' gov' : '') + '">' + (na(i) ? '–' : fn(x, i)) + '</td>'; }).join(''); }
-  var body = infoRows.map(function (r) {
+  var altInfo = [], looseInfo = [];   // distance / wind / OAT belong to the alternate, so they go in its header
+  infoRows.forEach(function (r) {
+    var tag = /^DIST/.test(r.label) ? 'NM' : /WIND/.test(r.label) ? 'Wind' : /OAT/.test(r.label) ? 'OAT' : null;
+    if (tag && r.values.length === nAlt) altInfo.push({ tag: tag, values: r.values }); else looseInfo.push(r);
+  });
+  var body = looseInfo.map(function (r) {
     if (r.values.length !== nCol) return '<tr><td>' + esc(r.label) + '</td>' + r.values.map(function (x) { return '<td class="r" style="text-align:center" colspan="' + (nCol / r.values.length) + '">' + esc(x) + '</td>'; }).join('') + '</tr>';
     return '<tr><td>' + esc(r.label) + '</td>' + cells(r.values, function (x) { return esc(x); }) + '</tr>';
   }).join('');
