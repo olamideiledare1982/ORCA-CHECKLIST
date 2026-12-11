@@ -646,14 +646,15 @@ function cpCard(c) {
     return '<tr' + (strong ? ' class="hl"' : '') + '><td>' + esc(r.label.replace(/^DESCENT\/CRZ FL100\/APPR\S*/, 'Desc / cruise / appr').replace(/^HOLDING 15 MINS.*/, 'Hold 15 min')) + '</td>' +
       cells(r.values, function (x) { var n = cpNum(x); return n == null ? esc(x) : (n === 0 && !strong ? '–' : fk(n)); }) + '</tr>';
   }).join('');
-  var tm = [];
-  if (c.t2) tm.push('2 eng ' + fmtHM(c.t2)); if (c.t1) tm.push('1 eng ' + fmtHM(c.t1));
+  var tm = '';   // time to the alternate, with the speed / altitude the OFP flew to get it
+  if (c.t2) tm += '<tr><td style="padding-left:14px">2 eng</td><td class="r mono">' + fmtHM(c.t2) + ' · ' + esc(c.prof2 || '') + '</td></tr>';
+  if (c.t1) tm += '<tr><td style="padding-left:14px">1 eng</td><td class="r mono">' + fmtHM(c.t1) + ' · ' + esc(c.prof1 || '') + '</td></tr>';
   var kind = c.kind ? ' · ETOPS ' + esc(c.kind) : '';
   return '<div class="card cpc" data-cp="' + c.n + '"><h3>CP-' + c.n + kind + (ev ? ' · ET ' + esc(ev.et) : '') + (req != null ? ' · ' + thou(req) : '') + '</h3>' +
     '<div class="mono" style="font-size:12px;margin-bottom:6px">' + esc(c.latStr) + ' ' + esc(c.lonStr) + '</div>' +
     '<table class="kv"><tr><td>Fuel remaining (plan)</td><td class="r mono"><b>' + thou(c.fuelRem) + '</b></td></tr>' +
     '<tr><td>Fuel required</td><td class="r mono"><b>' + thou(req) + '</b></td></tr>' +
-    (tm.length ? '<tr><td>Time from CP to alternate</td><td class="r mono">' + tm.join(' · ') + '</td></tr>' : '') + '</table>' +
+    (tm ? '<tr><td colspan="2">Time from CP to alternate <span style="color:var(--muted);font-size:11px">(KIAS / Mach / altitude)</span></td></tr>' + tm : '') + '</table>' +
     '<details class="cpd"><summary>Fuel by alternate</summary><div style="overflow-x:auto"><table class="kv cptab" style="margin-top:8px"><colgroup></colgroup>' + colHead() + body + '</table></div>' +
     '<p style="color:var(--muted);font-size:12px;margin:6px 0 0">Fuel in k lb, as printed on the OFP. Highlighted column is the highest total required.</p></details></div>';
 }
