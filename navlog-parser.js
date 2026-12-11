@@ -192,10 +192,13 @@
       h.windFrom = r[1]; h.windTo = r[2]; h.ete = r[3]; h.onTimeDelta = r[4]; h.onTimeFlag = r[5];
       h.variant = r[6]; h.routing = r[7]; h.release = r[8];
     }
-    r = /^RLSD\s+(\S+)\s+TO\s+([A-Z0-9]{4})\/([A-Z0-9]{3})\s+(\S+)\s+(.+?)\s+(\d{3}-\d{3}-\d{4})\s*$/.exec(textAt(3));
+    r = /^RLSD\s+(\S+)\s+TO\s+([A-Z0-9]{4})\/([A-Z0-9]{3})\b\s*(.*)$/.exec(textAt(3));
     if (r) {
       h.releasedRules = r[1]; h.releasedTo = r[2] + '/' + r[3];
-      h.dispatchSector = r[4]; h.dispatcher = r[5]; h.dispatcherPhone = r[6];
+      var rest = r[4].trim(), ph = /\s*(\d{3}-\d{3}-\d{4})\s*$/.exec(rest);   // phone may be glued to the name (BROWN847-700-3383)
+      if (ph) { h.dispatcherPhone = ph[1]; rest = rest.slice(0, ph.index).trim(); }
+      var sm = /^(\S+)\s+(.+)$/.exec(rest);
+      if (sm) { h.dispatchSector = sm[1]; h.dispatcher = sm[2]; } else if (rest) h.dispatchSector = rest;
     }
     idx = 4;
     function collectUntil(re) {
