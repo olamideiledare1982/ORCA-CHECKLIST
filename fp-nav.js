@@ -108,29 +108,26 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
   });
 
   (function(){
-    var PG_KEY = "orca_etops_pg", pg = lsGet(PG_KEY) === "rings" ? "rings" : "fuel";
-    var bF = el("button", "btn big", "Fuel Analysis"), bR = el("button", "btn big", "ETOPS Rings");
+    // The typed "Fuel Analysis" page is no longer shown (the Nav Log ETOPS tab covers it); its code stays, hidden.
+    var PG_KEY = "orca_etops_pg", pg = "rings";
+    var bR = el("button", "btn big", "ETOPS Rings");
     var bO = el("button", "btn big", "ORCA Checklist"); bO.setAttribute("aria-pressed", "false");
-    etpNav.appendChild(bF); etpNav.appendChild(bR); etpNav.appendChild(bO);
-    // The same three buttons sit at the top of the ORCA checklist so you can get back.
+    etpNav.appendChild(bR); etpNav.appendChild(bO);
+    // The same two buttons sit at the top of the ORCA checklist so you can get back.
     var oNav = el("div", "etpnav"); oNav.style.cssText = "padding:8px 10px 0";
-    var oF = el("button", "btn big", "Fuel Analysis"), oR = el("button", "btn big", "ETOPS Rings"), oO = el("button", "btn big", "ORCA Checklist");
-    oO.setAttribute("aria-pressed", "true"); oF.setAttribute("aria-pressed", "false"); oR.setAttribute("aria-pressed", "false");
-    oNav.appendChild(oF); oNav.appendChild(oR); oNav.appendChild(oO);
+    var oR = el("button", "btn big", "ETOPS Rings"), oO = el("button", "btn big", "ORCA Checklist");
+    oO.setAttribute("aria-pressed", "true"); oR.setAttribute("aria-pressed", "false");
+    oNav.appendChild(oR); oNav.appendChild(oO);
     var vo = $("view-orca"); vo.insertBefore(oNav, vo.firstChild);
     viewNew.appendChild(etpNav); viewNew.appendChild(etpFuel); viewNew.appendChild(etpRings);
     function showPg(p, save){
       pg = p;
-      etpFuel.hidden = (p !== "fuel"); etpRings.hidden = (p !== "rings");
-      bF.classList.toggle("on", p === "fuel"); bR.classList.toggle("on", p === "rings");
-      bF.setAttribute("aria-pressed", p === "fuel" ? "true" : "false");
-      bR.setAttribute("aria-pressed", p === "rings" ? "true" : "false");
+      etpFuel.hidden = true; etpRings.hidden = false;
+      bR.classList.add("on"); bR.setAttribute("aria-pressed", "true");
       if(save) lsSet(PG_KEY, p);
     }
-    bF.addEventListener("click", function(){ showPg("fuel", true); });
     bR.addEventListener("click", function(){ showPg("rings", true); });
     bO.addEventListener("click", function(){ showView("orca", true); });
-    oF.addEventListener("click", function(){ showPg("fuel", true); showView("new", true); });
     oR.addEventListener("click", function(){ showPg("rings", true); showView("new", true); });
     showPg(pg, false);
   })();
