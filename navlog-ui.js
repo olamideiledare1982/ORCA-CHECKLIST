@@ -621,6 +621,7 @@ function cpCard(c) {
     if (/TOTAL/.test(r.label)) tot = r.values.map(cpNum);
   });
   var gov = -1, req = c.fuelReq;
+  if (tot && tot.length === nCol) tot.forEach(function (t, i) { if (t != null && (gov < 0 || t > tot[gov])) gov = i; });   // most restrictive column
   function colHead() {
     var h1 = '<tr><th></th>' + c.alts.map(function (a, k) {
       var sub = altInfo.map(function (r) { return '<div class="ai">' + esc(r.tag) + ' <b>' + esc(r.values[k]) + '</b></div>'; }).join('');
@@ -648,13 +649,13 @@ function cpCard(c) {
   var tm = [];
   if (c.t2) tm.push('2 eng ' + fmtHM(c.t2)); if (c.t1) tm.push('1 eng ' + fmtHM(c.t1));
   var kind = c.kind ? ' · ETOPS ' + esc(c.kind) : '';
-  return '<div class="card cpc" data-cp="' + c.n + '"><h3>CP-' + c.n + kind + (ev ? ' · ET ' + esc(ev.et) : '') + '</h3>' +
+  return '<div class="card cpc" data-cp="' + c.n + '"><h3>CP-' + c.n + kind + (ev ? ' · ET ' + esc(ev.et) : '') + (req != null ? ' · ' + thou(req) : '') + '</h3>' +
     '<div class="mono" style="font-size:12px;margin-bottom:6px">' + esc(c.latStr) + ' ' + esc(c.lonStr) + '</div>' +
     '<table class="kv"><tr><td>Fuel remaining (plan)</td><td class="r mono"><b>' + thou(c.fuelRem) + '</b></td></tr>' +
     '<tr><td>Fuel required</td><td class="r mono"><b>' + thou(req) + '</b></td></tr>' +
     (tm.length ? '<tr><td>Time from CP to alternate</td><td class="r mono">' + tm.join(' · ') + '</td></tr>' : '') + '</table>' +
     '<div style="overflow-x:auto"><table class="kv cptab" style="margin-top:8px"><colgroup></colgroup>' + colHead() + body + '</table></div>' +
-    '<p style="color:var(--muted);font-size:12px;margin:6px 0 0">Fuel in k lb, as printed on the OFP.</p></div>';
+    '<p style="color:var(--muted);font-size:12px;margin:6px 0 0">Fuel in k lb, as printed on the OFP. Highlighted column is the highest total required.</p></div>';
 }
 
 function renderEtops(v) {
