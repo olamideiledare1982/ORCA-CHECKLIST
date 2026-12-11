@@ -654,8 +654,8 @@ function cpCard(c) {
     '<table class="kv"><tr><td>Fuel remaining (plan)</td><td class="r mono"><b>' + thou(c.fuelRem) + '</b></td></tr>' +
     '<tr><td>Fuel required</td><td class="r mono"><b>' + thou(req) + '</b></td></tr>' +
     (tm.length ? '<tr><td>Time from CP to alternate</td><td class="r mono">' + tm.join(' · ') + '</td></tr>' : '') + '</table>' +
-    '<div style="overflow-x:auto"><table class="kv cptab" style="margin-top:8px"><colgroup></colgroup>' + colHead() + body + '</table></div>' +
-    '<p style="color:var(--muted);font-size:12px;margin:6px 0 0">Fuel in k lb, as printed on the OFP. Highlighted column is the highest total required.</p></div>';
+    '<details class="cpd"><summary>Fuel by alternate</summary><div style="overflow-x:auto"><table class="kv cptab" style="margin-top:8px"><colgroup></colgroup>' + colHead() + body + '</table></div>' +
+    '<p style="color:var(--muted);font-size:12px;margin:6px 0 0">Fuel in k lb, as printed on the OFP. Highlighted column is the highest total required.</p></details></div>';
 }
 
 function renderEtops(v) {

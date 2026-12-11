@@ -299,3 +299,8 @@ td.gov,th.gov{background:var(--warn-bg,rgba(240,170,40,.16))}
 .cpc table.cptab th{white-space:nowrap}
 .cpc table.cptab th .ai{font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);margin-top:2px}.cpc table.cptab th .ai b{color:var(--fg,inherit);font-weight:600}
 .cpc tr.hl td.gov{background:rgba(240,170,40,.32)}
+.cpd{margin-top:10px;border-top:1px solid var(--line)}
+.cpd>summary{cursor:pointer;list-style:none;padding:10px 2px 4px;font-weight:600;font-size:13px;color:var(--accent);display:flex;justify-content:space-between}
+.cpd>summary::-webkit-details-marker{display:none}
+.cpd>summary::after{content:'\25BE'}
+.cpd[open]>summary::after{content:'\25B4'}
