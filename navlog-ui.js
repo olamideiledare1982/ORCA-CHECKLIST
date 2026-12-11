@@ -611,7 +611,6 @@ function profileSvg() {
 /* One critical point: OFP fuel table in k lb, margin per column, governing case, optional FOB check. */
 function cpNum(x) { return /^\d+$/.test(x) ? parseInt(x, 10) : null; }
 function cpCard(c) {
-  var ev = F.navlogs[0].events.filter(function (e) { return e.type === 'cp' && e.n === c.n; })[0];
   var nAlt = c.alts.length, nCol = nAlt * 2;
   var tot = null, fuelRows = [], infoRows = [], seenHdr = false;
   c.rows.forEach(function (r) {
@@ -650,7 +649,7 @@ function cpCard(c) {
   if (c.t2) tm += '<tr><td style="padding-left:14px">2 eng</td><td class="r mono">' + fmtHM(c.t2) + ' · ' + esc(c.prof2 || '') + '</td></tr>';
   if (c.t1) tm += '<tr><td style="padding-left:14px">1 eng</td><td class="r mono">' + fmtHM(c.t1) + ' · ' + esc(c.prof1 || '') + '</td></tr>';
   var kind = c.kind ? ' · ETOPS ' + esc(c.kind) : '';
-  return '<div class="card cpc" data-cp="' + c.n + '"><h3>CP-' + c.n + kind + (ev ? ' · ET ' + esc(ev.et) : '') + (req != null ? ' · ' + thou(req) : '') + '</h3>' +
+  return '<div class="card cpc" data-cp="' + c.n + '"><h3>CP-' + c.n + kind + (req != null ? ' · ' + thou(req) : '') + '</h3>' +
     '<div class="mono" style="font-size:12px;margin-bottom:6px">' + esc(c.latStr) + ' ' + esc(c.lonStr) + '</div>' +
     '<table class="kv"><tr><td>Fuel remaining (plan)</td><td class="r mono"><b>' + thou(c.fuelRem) + '</b></td></tr>' +
     '<tr><td>Fuel required</td><td class="r mono"><b>' + thou(req) + '</b></td></tr>' +
