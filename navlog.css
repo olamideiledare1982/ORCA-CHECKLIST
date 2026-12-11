@@ -294,3 +294,6 @@ tr.used td{color:var(--accent);font-weight:600}
 .lcl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
 .lcl label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .lcl input.t4{width:64px}
+td.gov,th.gov{background:var(--warn-bg,rgba(240,170,40,.16))}
+.cpc table.cptab td,.cpc table.cptab th{font-size:12px;padding:4px 3px}
+.cpc table.cptab th{white-space:nowrap}

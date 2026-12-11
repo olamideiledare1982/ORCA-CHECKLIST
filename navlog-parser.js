@@ -580,16 +580,21 @@
       if ((q = /^ETOPS EXIT AIRPORT\s+(\S+)/.exec(T))) { etops.exitAirport = q[1]; mode = 'etops'; continue; }
       if (/^EARLIEST\/LATEST ARRIVAL/.test(T)) { mode = 'etops'; continue; }
       if ((q = /^(\S+\/\S+)\s+(SUITABLE|UNSUITABLE|\S+)\s+(\d{4})Z\/(\d{4})Z$/.exec(T))) { etops.windows.push({ apt: q[1], status: q[2], from: q[3], to: q[4] }); continue; }
-      if ((q = /^CP-(\d+)\s+(\S+)\s+(\S+)$/.exec(T)) && RE_COORD_LAT.test(q[2])) {
-        curCP = { n: +q[1], latStr: q[2], lonStr: q[3], alts: [], rows: [], times: [] };
+      if ((q = /^(?:ETOPS (ENTRY|EXIT)\s+)?CP-(\d+)\s+(\S+)\s+(\S+)$/.exec(T)) && RE_COORD_LAT.test(q[3])) {
+        curCP = { n: +q[2], kind: q[1] ? q[1].toLowerCase() : '', latStr: q[3], lonStr: q[4], alts: [], rows: [], times: [] };
         etops.cps.push(curCP); mode = 'cp'; continue;
       }
       if (mode === 'terrain') { out.terrain.push(T); continue; }
       if (mode === 'remarks') { out.remarksContinued.push(T); continue; }
       if (mode === 'cp' && curCP) {
         if ((q = /^FUEL REMAINING\s+(\d+)\s+FUEL REQD\s+(\d+)/.exec(T))) { curCP.fuelRem = +q[1]; curCP.fuelReq = +q[2]; continue; }
-        if (/^[12]ENG TIME FROM CP/.test(T)) { curCP.times.push(T); continue; }
-        if (/^CP-\S+\/\S+(\s+CP-\S+\/\S+)*$/.test(T)) { curCP.alts = T.split(/\s+/).map(function (a) { return a.replace(/^CP-/, ''); }); continue; }
+        if (/^[12]ENG TIME FROM CP/.test(T)) {
+          curCP.times.push(T);
+          var tm = /^([12])ENG TIME FROM CP TO ALTN AT (\S+) IS (\d+) MINS/.exec(T);
+          if (tm && +tm[3] > 0) { curCP['t' + tm[1]] = +tm[3]; curCP['prof' + tm[1]] = tm[2]; }
+          continue;
+        }
+        if (/^(?:ETOPS (?:ENTRY|EXIT)\s+)?CP-\S+\/\S+(\s+CP-\S+\/\S+)*$/.test(T)) { curCP.alts = T.replace(/^ETOPS (?:ENTRY|EXIT)\s+/, '').split(/\s+/).map(function (a) { return a.replace(/^CP-/, ''); }); continue; }
         if (/^FUEL\s+2ENG/.test(T)) { curCP.rows.push({ label: 'FUEL', header: T.replace(/^FUEL\s+/, '').split(/\s+/) }); continue; }
         var tk = T.split(/\s+/), j = tk.length;
         while (j > 0 && /^[MP]?\d+$/.test(tk[j - 1])) j--;

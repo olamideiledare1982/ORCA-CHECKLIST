@@ -608,6 +608,55 @@ function profileSvg() {
 }
 
 /* ======================= ETOPS ======================= */
+/* One critical point: OFP fuel table in k lb, margin per column, governing case, optional FOB check. */
+function cpNum(x) { return /^\d+$/.test(x) ? parseInt(x, 10) : null; }
+function cpCard(c) {
+  var ev = F.navlogs[0].events.filter(function (e) { return e.type === 'cp' && e.n === c.n; })[0];
+  var nAlt = c.alts.length, nCol = nAlt * 2;
+  var tot = null, fuelRows = [], infoRows = [], seenHdr = false;
+  c.rows.forEach(function (r) {
+    if (r.header) { seenHdr = true; return; }
+    if (!seenHdr) { infoRows.push(r); return; }
+    fuelRows.push(r);
+    if (/TOTAL/.test(r.label)) tot = r.values.map(cpNum);
+  });
+  var gov = -1;
+  if (tot && tot.length === nCol) tot.forEach(function (t, i) { if (t != null && (gov < 0 || t > tot[gov])) gov = i; });
+  var req = gov >= 0 ? tot[gov] : c.fuelReq;
+  function colHead() {
+    var h1 = '<tr><th></th>' + c.alts.map(function (a) { return '<th colspan="2" style="text-align:center">' + esc(a.split('/').pop()) + '</th>'; }).join('') + '</tr>';
+    var h2 = '<tr><th></th>' + c.alts.map(function (a, k) { return '<th class="r' + (gov === k * 2 ? ' gov' : '') + '">2 eng</th><th class="r' + (gov === k * 2 + 1 ? ' gov' : '') + '">1 eng</th>'; }).join('') + '</tr>';
+    return h1 + h2;
+  }
+  function na(i) { return !!tot && tot.length === nCol && tot[i] === 0; }   // column the OFP did not compute (e.g. 2-eng at an exit CP)
+  function cells(vals, fn) { return vals.map(function (x, i) { return '<td class="r' + (i === gov ? ' gov' : '') + '">' + (na(i) ? '–' : fn(x, i)) + '</td>'; }).join(''); }
+  var body = infoRows.map(function (r) {
+    if (r.values.length !== nCol) return '<tr><td>' + esc(r.label) + '</td>' + r.values.map(function (x) { return '<td class="r" style="text-align:center" colspan="' + (nCol / r.values.length) + '">' + esc(x) + '</td>'; }).join('') + '</tr>';
+    return '<tr><td>' + esc(r.label) + '</td>' + cells(r.values, function (x) { return esc(x); }) + '</tr>';
+  }).join('');
+  body += fuelRows.map(function (r) {
+    var strong = /TOTAL/.test(r.label);
+    return '<tr' + (strong ? ' class="hl"' : '') + '><td>' + esc(r.label.replace(/^DESCENT\/CRZ FL100\/APPR\S*/, 'Desc / cruise / appr').replace(/^HOLDING 15 MINS.*/, 'Hold 15 min')) + '</td>' +
+      cells(r.values, function (x) { var n = cpNum(x); return n == null ? esc(x) : (n === 0 && !strong ? '–' : fk(n)); }) + '</tr>';
+  }).join('');
+  if (tot && tot.length === nCol) body += '<tr class="hl"><td>Margin vs remaining</td>' + cells(tot, function (t) { return t == null ? '' : '<b class="' + (c.fuelRem - t < 0 ? 'bad' : 'good') + '">' + sgnk(c.fuelRem - t) + '</b>'; }) + '</tr>';
+  var tm = [];
+  if (c.t2) tm.push('2 eng ' + fmtHM(c.t2)); if (c.t1) tm.push('1 eng ' + fmtHM(c.t1));
+  var margin = c.fuelRem != null && req != null ? c.fuelRem - req : null;
+  var govTxt = gov >= 0 ? esc(c.alts[Math.floor(gov / 2)].split('/').pop()) + ' · ' + (gov % 2 ? '1' : '2') + ' eng' : '–';
+  var kind = c.kind ? ' · ETOPS ' + esc(c.kind) : '';
+  return '<div class="card cpc" data-cp="' + c.n + '"><h3>CP-' + c.n + kind + (ev ? ' · ET ' + esc(ev.et) : '') + '</h3>' +
+    '<div class="mono" style="font-size:12px;margin-bottom:6px">' + esc(c.latStr) + ' ' + esc(c.lonStr) + '</div>' +
+    '<table class="kv"><tr><td>Fuel remaining (plan)</td><td class="r mono"><b>' + thou(c.fuelRem) + '</b></td></tr>' +
+    '<tr><td>Fuel required</td><td class="r mono"><b>' + thou(req) + '</b></td></tr>' +
+    '<tr class="hl"><td>Margin</td><td class="r mono">' + (margin == null ? '–' : '<b class="' + (margin < 0 ? 'bad' : 'good') + '">' + sgnk(margin) + '</b>') + '</td></tr>' +
+    '<tr><td>Governing case</td><td class="r mono">' + govTxt + '</td></tr>' +
+    (tm.length ? '<tr><td>Time from CP to alternate</td><td class="r mono">' + tm.join(' · ') + '</td></tr>' : '') + '</table>' +
+    '<div class="ctl" style="margin:10px 0 0"><label>Actual fuel at CP (k lb) <input type="text" class="t4 cpfob" style="width:90px" inputmode="decimal" data-cp="' + c.n + '" value="' + esc((ST.cpFuel || {})[c.n] || '') + '"></label><span class="mono cpres"></span></div>' +
+    '<div style="overflow-x:auto"><table class="kv cptab" style="margin-top:8px"><colgroup></colgroup>' + colHead() + body + '</table></div>' +
+    '<p style="color:var(--muted);font-size:12px;margin:6px 0 0">Fuel in k lb. Highlighted column governs. Figures are the OFP\'s own; the app only converts, compares and totals.</p></div>';
+}
+
 function renderEtops(v) {
   var E = F.etopsAnalysis, h = F.header, o = '<div class="grid">';
   o += '<div class="card"><h3>ETOPS</h3><table class="kv">' +
@@ -625,26 +674,22 @@ function renderEtops(v) {
   o += '</div>';
   if (E && E.cps.length) {
     o += '<div class="sec">Critical points</div><div class="cps">';
-    E.cps.forEach(function (c) {
-      var ev = F.navlogs[0].events.filter(function (e) { return e.type === 'cp' && e.n === c.n; })[0];
-      var heads = '<tr><th></th>' + c.alts.map(function (a) { return '<th class="r" colspan="2">' + esc(a) + '</th>'; }).join('') + '</tr>';
-      var fh = c.rows.filter(function (r) { return r.header; })[0];
-      var body = c.rows.map(function (r) {
-        if (r.header) return '<tr><th>FUEL (lb)</th>' + r.header.map(function (x) { return '<th class="r">' + esc(x) + '</th>'; }).join('') + '</tr>';
-        var cells;
-        if (r.values.length === c.alts.length * 2) cells = r.values.map(function (x) { return '<td class="r">' + esc(x.replace(/^0+(?=\d)/, '')) + '</td>'; }).join('');
-        else cells = r.values.map(function (x) { return '<td class="r" colspan="2">' + esc(/^\d+$/.test(x) ? x.replace(/^0+(?=\d)/, '') : x) + '</td>'; }).join('');
-        var strong = /TOTAL/.test(r.label);
-        return '<tr' + (strong ? ' class="hl"' : '') + '><td>' + esc(r.label) + '</td>' + cells + '</tr>';
-      }).join('');
-      o += '<div class="card"><h3>CP-' + c.n + (ev ? ' · ET ' + esc(ev.et) : '') + ' · ' + esc(c.latStr) + ' ' + esc(c.lonStr) + '</h3>' +
-        '<div class="mono" style="margin-bottom:6px">Fuel remaining <b>' + thou(c.fuelRem) + '</b> · required <b>' + thou(c.fuelReq) + '</b></div>' +
-        '<div class="lines">' + c.times.map(function (t) { return '<div class="mono" style="font-size:12px">' + esc(t) + '</div>'; }).join('') + '</div>' +
-        '<table class="kv" style="margin-top:8px">' + heads + body + '</table></div>';
-    });
+    E.cps.forEach(function (c) { o += cpCard(c); });
     o += '</div>';
   }
   v.innerHTML = o;
+  $$('.cpfob', v).forEach(function (inp) {
+    var c = E && E.cps.filter(function (x) { return x.n === +inp.dataset.cp; })[0], res = inp.closest('.ctl').querySelector('.cpres');
+    var tt = c && c.rows.filter(function (r) { return /TOTAL/.test(r.label); })[0], req = tt ? Math.max.apply(null, tt.values.map(cpNum).filter(function (x) { return x != null; })) : (c ? c.fuelReq : null);
+    function upd() {
+      var n = fuelIn(inp.value);
+      if (n == null || req == null) { res.textContent = ''; return; }
+      var d = Math.round(n - req);
+      res.innerHTML = 'vs required ' + thou(req) + ': <b class="' + (d < 0 ? 'bad' : 'good') + '">' + sgnk(d) + '</b>';
+    }
+    inp.addEventListener('input', function () { ST.cpFuel = ST.cpFuel || {}; ST.cpFuel[inp.dataset.cp] = inp.value; saveState(); upd(); });
+    upd();
+  });
 }
 
 /* ======================= ALTERNATE ======================= */
