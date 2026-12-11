@@ -1124,7 +1124,12 @@ api.reset = function () {
 };
 api.load = function (p) { p.navlogs.forEach(function (l, n) { l._n = n; }); TAB = 'nav'; setFlight(p, false); };
 api.loadFile = loadPdf;
-showEmpty();
+/* on launch, reopen the most recent saved flight (iOS relaunches the app after it sleeps); fall back to the empty screen */
+(function () {
+  var rec = store.get('navlog:recent') || [], f = rec.length ? store.get('navlog:f:' + rec[0].key) : null;
+  if (f && f.navlogs && f.header) { try { openRecent(rec[0].key); return; } catch (e) {} }
+  showEmpty();
+})();
 };
 window.NavLog = api;
 })();
