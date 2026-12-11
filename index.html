@@ -905,8 +905,9 @@
     h += '<p class="sub" style="margin-top:18px"><a href="selftest.html" style="color:var(--ual)">Self-test: check flight plan PDFs</a></p>';
     if(!navTab("nav")) h += '<p class="sub" style="margin-top:12px">Nav Log pages are available once a flight plan PDF is loaded.</p>';
     h += '<p class="sub" id="idxVer" style="margin-top:6px">Version: checking…</p>';
-    h += '<div class="row" style="margin-top:8px"><button class="it" id="idxChk">Check for update</button><button class="it" id="idxFix">Repair app<small>clears the app cache and reloads; your saved entries stay</small></button></div><p class="sub" id="idxMsg" style="margin-top:6px"></p>';
+    h += '<div class="row" style="margin-top:8px"><button class="it" id="idxChk">Check for update</button><button class="it" id="idxFix">Repair app<small>clears the app cache and reloads; your saved entries stay</small></button></div><div class="row" style="margin-top:8px"><button class="it" id="idxWipe">Clear ALL data on this device<small>deletes every entry, saved flight plans and settings; cannot be undone</small></button></div><p class="sub" id="idxSto" style="margin-top:8px"></p><p class="sub" id="idxMsg" style="margin-top:6px"></p>';
     ov.innerHTML = h + '</div>';
+    try{ if(window.orcaStorageStatus) window.orcaStorageStatus(function(t){ var e = document.getElementById("idxSto"); if(e) e.textContent = t; }); }catch(e){}
     try{
       caches.keys().then(function(ks){
         var v = ks.filter(function(k){ return /^orca-v\d+$/.test(k); }).map(function(k){ return +k.slice(6); }).sort(function(x, y){ return y - x; })[0];
@@ -927,6 +928,7 @@
       }).catch(function(){ msg.textContent = "Could not check (no signal?)."; });
       return;
     }
+    if(bt && bt.id === "idxWipe"){ if(window.orcaWipeAll) window.orcaWipeAll(); return; }
     if(bt && bt.id === "idxFix"){
       msg.textContent = "Repairing…";
       navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); })
