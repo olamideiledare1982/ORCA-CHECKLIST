@@ -267,7 +267,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     apSel.addEventListener("change", dView); window.addEventListener("apsync", dView);
     dView();
     D.wrap.classList.add("full"); viewPre.appendChild(D.wrap);
-    viewPre.appendChild(FP.etpRings);   // ETOPS Rings card: shown with Differences
+    D.body.appendChild(FP.etpRings);   // ETOPS Rings: last item inside the Differences card (order to be revisited)
 
     window.preRenderRoute = function(){ render(); };
     function render(){
@@ -282,7 +282,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       
       fmsBtn.setAttribute("aria-pressed", open && !diffOn ? "true" : "false"); flightBtn.setAttribute("aria-pressed", !open && !diffOn ? "true" : "false");
       diffBtn.setAttribute("aria-pressed", diffOn ? "true" : "false");
-      F.wrap.hidden = !open || diffOn; C.wrap.hidden = open || diffOn; preBrief.hidden = open || diffOn; D.wrap.hidden = !diffOn; FP.etpRings.hidden = !diffOn;
+      F.wrap.hidden = !open || diffOn; C.wrap.hidden = open || diffOn; preBrief.hidden = open || diffOn; D.wrap.hidden = !diffOn;
     }
     function saveRoute(){
       var any = Object.keys(r).some(function(k){ return r[k].trim(); });
