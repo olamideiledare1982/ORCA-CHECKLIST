@@ -109,27 +109,12 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
 
   (function(){
     // The typed "Fuel Analysis" page is no longer shown (the Nav Log ETOPS tab covers it); its code stays, hidden.
-    var PG_KEY = "orca_etops_pg", pg = "rings";
-    var bR = el("button", "btn big", "ETOPS Rings");
+    // The ETOPS Rings card now lives on the Preflight page under Differences (fp-preflight.js).
     var bO = el("button", "btn big", "ORCA Checklist"); bO.setAttribute("aria-pressed", "false");
-    etpNav.appendChild(bR); etpNav.appendChild(bO);
-    // The same two buttons sit at the top of the ORCA checklist so you can get back.
-    var oNav = el("div", "etpnav"); oNav.style.cssText = "padding:8px 10px 0";
-    var oR = el("button", "btn big", "ETOPS Rings"), oO = el("button", "btn big", "ORCA Checklist");
-    oO.setAttribute("aria-pressed", "true"); oR.setAttribute("aria-pressed", "false");
-    oNav.appendChild(oR); oNav.appendChild(oO);
-    var vo = $("view-orca"); vo.insertBefore(oNav, vo.firstChild);
-    viewNew.appendChild(etpNav); viewNew.appendChild(etpFuel); viewNew.appendChild(etpRings);
-    function showPg(p, save){
-      pg = p;
-      etpFuel.hidden = true; etpRings.hidden = false;
-      bR.classList.add("on"); bR.setAttribute("aria-pressed", "true");
-      if(save) lsSet(PG_KEY, p);
-    }
-    bR.addEventListener("click", function(){ showPg("rings", true); });
+    etpNav.appendChild(bO);
+    viewNew.appendChild(etpNav); viewNew.appendChild(etpFuel);
+    etpFuel.hidden = true;
     bO.addEventListener("click", function(){ showView("orca", true); });
-    oR.addEventListener("click", function(){ showPg("rings", true); showView("new", true); });
-    showPg(pg, false);
   })();
 
   var start = lsGet(NAV_KEY);
