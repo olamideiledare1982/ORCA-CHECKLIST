@@ -19,7 +19,7 @@ var mkCard = FP.mkCard, lsJSON = FP.lsJSON, LADDER_KEY = FP.LADDER_KEY, el = FP.
     C.card.style.cssText = "background:none;border:0";
     C.body.style.padding = "0";
     C.body.appendChild(host);
-    viewFuel.appendChild(C.wrap);
+    // Not shown on the Calc tab (same table as the Preflight fuel card); host kept so the Nav Log module can still draw into it.
     window.mountFuelLadder = function(){ try{ if(window.NavLog && window.NavLog.mountLadder) window.NavLog.mountLadder(host); }catch(e){} };
     window.mountFuelLadder();
   })();
@@ -97,7 +97,7 @@ var mkCard = FP.mkCard, lsJSON = FP.lsJSON, LADDER_KEY = FP.LADDER_KEY, el = FP.
     };
     show(); setEdited(edited, t);
     // Bingo lives on the Inflight page, after Time Remaining and the FMC EO card (before HF).
-    var vi = FP.viewIn; vi.insertBefore(C.wrap, vi.children[2] || null);
+    FP.calcCards.bingo = C.wrap;
   })();
 
 })();

@@ -138,5 +138,6 @@ var FP = window.FP = {};
   });
 
 
+FP.calcCards = {};
 FP.el = el; FP.viewPre = viewPre; FP.lsJSON = lsJSON; FP.pad2 = pad2; FP.mkCard = mkCard; FP.lsGet = lsGet; FP.inp = inp; FP.flt = flt; FP.field = field; FP.AOA_KEY = AOA_KEY; FP.FM = FM; FP.sel = sel; FP.lsSet = lsSet; FP.tile = tile; FP.addStale = addStale; FP.lsDel = lsDel; FP.setEdited = setEdited; FP.refreshStale = refreshStale; FP.resetters = resetters; FP.etpRings = etpRings; FP.FUEL_KEY = FUEL_KEY; FP.etpFuel = etpFuel; FP.viewIn = viewIn; FP.EO_KEY = EO_KEY; FP.HF_KEY = HF_KEY; FP.LADDER_KEY = LADDER_KEY; FP.viewFuel = viewFuel; FP.BINGO_KEY = BINGO_KEY; FP.$ = $; FP.viewNew = viewNew; FP.NAV_KEY = NAV_KEY; FP.etpNav = etpNav;
 })();

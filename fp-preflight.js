@@ -149,6 +149,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       lsSet(AOA_KEY, JSON.stringify(o));
       window.dispatchEvent(new Event("apsync"));
     });
+    window.addEventListener("apsync", function(){ var a = (lsJSON(AOA_KEY) || {}).ap; if(a && a !== apSel.value && FM.airplanes.some(function(x){ return x.id === a; })) apSel.value = a; });
     var rowA = el("div", "row3f"); rowA.appendChild(field("Flight number", fltIn)); rowA.appendChild(field("DEP", depIn)); rowA.appendChild(field("ARR", arrIn));
     C.body.appendChild(rowA);
     var rowB = el("div", "row4");

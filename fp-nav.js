@@ -5,7 +5,7 @@ var FP = window.FP;
 var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, viewNew = FP.viewNew, lsJSON = FP.lsJSON, AOA_KEY = FP.AOA_KEY, flt = FP.flt, FM = FP.FM, refreshStale = FP.refreshStale, lsSet = FP.lsSet, NAV_KEY = FP.NAV_KEY, lsGet = FP.lsGet, lsDel = FP.lsDel, resetters = FP.resetters, el = FP.el, PLAN_KEY = FP.PLAN_KEY, flightRef = FP.flightRef, ofpSt = FP.ofpSt, etpNav = FP.etpNav, etpFuel = FP.etpFuel, etpRings = FP.etpRings;
   // ═══════════ NAVIGATION ═══════════
   var views = { orca: $("view-orca"), pre: viewPre, nav: $("view-nav"), "in": viewIn, fuel: viewFuel, "new": viewNew };
-  var btns = { pre: $("nav-pre"), nav: $("nav-nav"), "in": $("nav-in"), fuel: $("nav-fuel"), "new": $("nav-new") };
+  var btns = { pre: $("nav-pre"), nav: $("nav-nav"), fuel: $("nav-fuel"), "new": $("nav-new") };
 
   // The Nav Log is built into this page (navlog-ui.js, in its own shadow root so styles never mix).
   var navHost = $("view-nav"), navMounted = false;
@@ -32,7 +32,7 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
   var foot = $("foot"), ref = $("ref");
   var footOrca = foot.textContent;
   var footNew = "Reference aid only. The Flight Manual and OFP govern.";
-  var REF = { pre: "PREFLIGHT", nav: "NAV LOG", "in": "INFLIGHT", fuel: "FUEL", "new": "ETOPS" };
+  var REF = { pre: "PREFLIGHT", nav: "NAV LOG", fuel: "CALC", "new": "ORCA" };
 
   function showView(v, persist){
     Object.keys(views).forEach(function(k){
@@ -118,6 +118,7 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
   })();
 
   var start = lsGet(NAV_KEY);
+  if(start === "in") start = "fuel";
   if(!views[start]) start = "pre";
   showView(start, false);
 })();

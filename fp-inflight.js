@@ -70,7 +70,7 @@ var mkCard = FP.mkCard, inp = FP.inp, el = FP.el, field = FP.field, tile = FP.ti
     document.addEventListener("visibilitychange", function(){ if(!document.hidden && timer) tick(); });
     compute();
     resetters.push(function(){ stopLive(); land.value = ""; cur.value = ""; compute(); });
-    viewIn.appendChild(C.wrap);
+    FP.calcCards.time = C.wrap;
   })();
 
   // ═══════════ 4) FMC EO SPD / ALT (emergency reference, no heading) ═══════════
@@ -116,6 +116,7 @@ var mkCard = FP.mkCard, inp = FP.inp, el = FP.el, field = FP.field, tile = FP.ti
       s = ""; a = ""; sIn.value = ""; aIn.value = ""; show();
       lsDel(EO_KEY); t = 0; setEdited(edited, 0); refreshStale();
     });
+    C.wrap.hidden = true; // replaced by the driftdown boxes on the Calc tab; code kept
     viewIn.appendChild(C.wrap);
   })();
 

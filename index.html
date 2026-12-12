@@ -52,6 +52,38 @@
     background:none;border:1px solid var(--border2);border-radius:4px;padding:8px 14px;min-height:36px}
   .btn:active{color:#fff;border-color:var(--blue);background:rgba(0,119,200,.12)}
 
+
+  /* Calc tab */
+  .clist{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .crow{background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden;flex:none}
+  .crh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--head);color:var(--text);border:0;padding:12px 12px;min-height:52px;text-align:left}
+  .crt{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .crn{font-size:15px;font-weight:700;color:#fff}
+  .crs{font-size:11px;color:var(--dim)}
+  .crx{font-size:22px;color:var(--dim);transition:transform .15s}
+  .crh[aria-expanded="true"] .crx{transform:rotate(90deg)}
+  .crh[aria-expanded="true"]{border-bottom:1px solid var(--border)}
+  .crb[hidden]{display:none}
+  .crb .wrap{margin:0}.crb .card{border:0;border-radius:0;background:none}
+  .cbody{padding:10px;display:flex;flex-direction:column;gap:10px}
+  .cchips,.cseg{display:flex;gap:6px}
+  .cchip,.csegb{flex:1;min-height:40px;font:700 13px var(--mono);color:var(--dim);background:var(--bg);border:1px solid var(--border2);border-radius:6px}
+  .cchip[aria-pressed="true"],.csegb[aria-pressed="true"]{color:#fff;background:var(--head);border-color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
+  .cseg2{display:flex;align-items:center;gap:8px}.cseg2[hidden]{display:none}.cseg2 .cseg{flex:1}
+  .clab{font:700 10px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .ccheck{display:flex;align-items:center;gap:10px;min-height:36px;font-size:13px}
+  .ccheck input{width:22px;height:22px}
+  .cout{display:flex;flex-direction:column;gap:6px}
+  .brow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border2);border-radius:6px;background:var(--head)}
+  .brow.base{background:rgba(0,119,200,.14);border-color:rgba(0,119,200,.55)}
+  .bl{display:flex;flex-direction:column;min-width:0}.bn{font-weight:700;color:#fff;font-size:14px}.bf{font:10px var(--mono);color:var(--dim)}
+  .bv{font-size:26px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+  .ddgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ddbox{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .ddin{font-size:22px;font-weight:800;text-align:center;color:var(--dim)}
+  .ddin.red{color:var(--dng-fg);border-color:var(--dng-bd);background:var(--dng-bg)}
+  .ddtbl{width:100%;height:36px;font:700 10px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--text);background:none;border:1px solid var(--border2);border-radius:6px}
+
   .layout{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}
   .layout[hidden]{display:none}
   .col{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -395,12 +427,12 @@
 <nav class="mainnav" role="tablist" aria-label="Section">
   <button class="tab" role="tab" id="nav-pre" aria-selected="true">Preflight<small>PDF &middot; flight &middot; FMS</small></button>
   <button class="tab" role="tab" id="nav-nav" aria-selected="false">Nav Log<small>fix by fix</small></button>
-  <button class="tab" role="tab" id="nav-fuel" aria-selected="false">Fuel<small>ladder</small></button>
+  <button class="tab" role="tab" id="nav-fuel" aria-selected="false">Calc<small>speeds &middot; fuel</small></button>
   <button class="tab" role="tab" id="nav-new" aria-selected="false">ORCA<small>checklist</small></button>
-  <button class="tab" role="tab" id="nav-in" aria-selected="false">Inflight<small>cruise</small></button>
 </nav>
 
 <script src="navlog-calc.js"></script>
+<script src="fm-calc.js"></script>
 <script src="navlog-ui.js"></script>
 <script>
 (function(){
@@ -859,6 +891,7 @@
 <script src="fp-etops.js"></script>
 <script src="fp-inflight.js"></script>
 <script src="fp-fuel.js"></script>
+<script src="fp-calc.js"></script>
 <script src="fp-nav.js"></script>
 
 <script>
@@ -866,11 +899,10 @@
   var G = [
     ["Preflight", "nav-pre", [["Flight","PDF, times, brief cards, dispatch, MEL, remarks"],["Differences","757/767 card, max holding speeds, ETOPS rings"]]],
     ["Nav Log", "nav-nav", [["Nav Log","nav"],["Fuel","fuel"],["Route","route"],["ETOPS","etops"]]],
-    ["Fuel", "nav-fuel", [["Fuel Ladder",""]]],
-    ["ORCA", "nav-new", [["ORCA Checklist",""]]],
-    ["Inflight", "nav-in", [["Time Remaining",""],["Bingo Fuel",""]]]
+    ["Calc", "nav-fuel", [["Bug speeds",""],["Time remaining",""],["Engine out driftdown",""],["Holding speed",""],["Bingo fuel",""]]],
+    ["ORCA", "nav-new", [["ORCA Checklist",""]]]
   ];
-  var VIEW = { "nav-pre": "view-pre", "nav-nav": "view-nav", "nav-fuel": "view-fuel", "nav-new": "view-new", "nav-in": "view-in" };
+  var VIEW = { "nav-pre": "view-pre", "nav-nav": "view-nav", "nav-fuel": "view-fuel", "nav-new": "view-new" };
   var ov = document.createElement("div"); ov.id = "idxov"; ov.hidden = true; document.body.appendChild(ov);
   function navRoot(){ var h = document.getElementById("view-nav"); return h && h.shadowRoot; }
   function navTab(k){ var r = navRoot(); return r && r.querySelector('#tabs button[data-tab="' + k + '"]'); }
@@ -882,9 +914,15 @@
     setTimeout(function(){
       var view = document.getElementById(VIEW[tabId]);
       if(tabId === "nav-nav"){ var b = navTab(key); if(b) b.click(); return; }
-      if(tabId === "nav-in"){
-        var all = view.querySelectorAll("*"), t = label.toLowerCase();
-        for(var i = 0; i < all.length; i++){ if(all[i].children.length === 0 && all[i].textContent.trim().toLowerCase() === t){ all[i].scrollIntoView({ block: "start" }); break; } }
+      if(tabId === "nav-fuel"){
+        var hs = view.querySelectorAll(".crh"), t = label.toLowerCase();
+        for(var i = 0; i < hs.length; i++){
+          var n = hs[i].querySelector(".crn");
+          if(n && n.textContent.trim().toLowerCase() === t){
+            if(hs[i].getAttribute("aria-expanded") !== "true") hs[i].click();
+            hs[i].scrollIntoView({ block: "start" }); break;
+          }
+        }
         return;
       }
       var bs = view.querySelectorAll("button"), tl = label.toLowerCase();

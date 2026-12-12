@@ -82,7 +82,7 @@ function setFlight(parsed, persist) {
     try {
       var okc = F.checks.filter(function (c) { return c.ok; }).length;
       renderPre();
-      window.dispatchEvent(new CustomEvent('navlogloaded', { detail: { h: F.header, fms: { weights: F.fms && F.fms.weights, cruiseFL: F.fms && F.fms.cruiseFL }, routing: { dist: F.routing && F.routing.dist, ci: F.routing && F.routing.ci, perf: F.routing && F.routing.perf }, checks: [okc, F.checks.length], etops: F.etopsAnalysis || null, ladder: F.ladder || [], lastFuel: W.length ? W[W.length - 1].fuel : null, redispatch: !!F.redispatch } }));
+      window.dispatchEvent(new CustomEvent('navlogloaded', { detail: { h: F.header, fms: { weights: F.fms && F.fms.weights, cruiseFL: F.fms && F.fms.cruiseFL, isaDev: F.fms && F.fms.isaDev }, routing: { dist: F.routing && F.routing.dist, ci: F.routing && F.routing.ci, perf: F.routing && F.routing.perf }, checks: [okc, F.checks.length], etops: F.etopsAnalysis || null, ladder: F.ladder || [], lastFuel: W.length ? W[W.length - 1].fuel : null, redispatch: !!F.redispatch } }));
     } catch (e) {}
   }
   computeSuspects();
