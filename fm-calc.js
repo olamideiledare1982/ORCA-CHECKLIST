@@ -73,6 +73,24 @@ FM.vref = function (type, flaps, wtK) {
   return null;
 };
 
+/* Driftdown speed / level-off altitude tables (FM 7.30, Non-Normal; 100 ft/min residual rate of climb, includes APU fuel burn).
+   Rows: [start driftdown weight (1000 lb), optimum driftdown speed (KIAS), level-off altitude (ft) at ISA+10 and below, ISA+15, ISA+20]. */
+FM.DRIFT = {
+  '752': { sec: '7.30.13', pdf: 1301, rows: [[260,256,20600,19500,18200],[240,247,22900,21900,20800],[220,236,25200,24400,23300],[200,226,27600,26800,26000],[180,215,30200,29500,28700],[160,203,33100,32300,31600],[140,192,36200,35500,34800],[120,182,39100,38500,37900]] },
+  '753': { sec: '7.30.35', pdf: 1323, rows: [[270,261,18500,17200,15700],[250,252,20900,19800,18500],[230,242,23200,22200,21100],[210,232,25600,24700,23800],[190,221,28100,27300,26500],[170,209,30800,30100,29300],[150,197,33900,33100,32400]] },
+  '763': { sec: '7.30.56', pdf: 1344, rows: [[420,278,19700,18800,18000],[400,271,20900,20000,19200],[380,265,22000,21400,20500],[360,258,23300,22800,21900],[340,251,24600,24200,23300],[320,244,25900,25600,24800],[300,236,27300,27100,26300],[280,228,28700,28600,27900],[260,220,30300,30200,29500],[240,212,31900,31900,31200],[220,203,33700,33600,33000]] },
+  '764': { sec: '7.30.80', pdf: 1368, rows: [[460,271,16600,15500,13800],[440,265,18000,17100,15500],[420,260,19400,18600,17200],[400,254,20600,20000,18800],[380,247,21700,21100,20300],[360,241,22900,22300,21400],[340,235,24200,23500,22600],[320,228,25500,24800,23900],[300,221,27100,26500,25500],[280,213,28700,28400,27700],[260,207,30300,30200,29800],[240,201,31900,31800,31500],[220,196,33500,33500,33300]] }
+};
+
+/* ISA deviation as the OFP prints it in the FMS INIT LOAD header, "(P08)" or "P08" -> 8, "(M04)" -> -4, "M00" -> 0.
+   P = plus, M = minus (FOM 4.80.10). null if it is not that shape. */
+FM.isaFromOfp = function (s) {
+  var m = /^\(?\s*([PM])\s*(\d{1,2})\s*\)?$/i.exec(String(s == null ? '' : s).trim());
+  if (!m) return null;
+  var v = parseInt(m[2], 10);
+  return v === 0 ? 0 : (m[1].toUpperCase() === 'M' ? -v : v);
+};
+
 /* whole knots, nearest, .5 up */
 FM.kt = function (x) { return Math.floor(x + 0.5); };
 
@@ -100,6 +118,24 @@ FM.bugs = function (type, mode, wtK, opts) {
   rows.push({ key: 'f1', label: 'Flaps 1', formula: 'VREF 30 + ' + FM.ADD.f1, kt: FM.kt(v30 + FM.ADD.f1) });
   rows.push({ key: 'cms', label: 'CMS', formula: 'VREF 30 + ' + FM.ADD.cms, kt: FM.kt(v30 + FM.ADD.cms) });
   return { ok: true, vref30: v30, rows: rows };
+};
+
+/* Driftdown at a start weight (1000 lb) and ISA deviation (deg C). Weight and temperature are linearly interpolated.
+   ISA +10 and colder all use the printed "ISA +10 and below" column; warmer than ISA +20 is not in the table.
+   Returns { ok:true, kias, altFt, sec } (kias whole knots, altFt to the nearest 100 ft)
+   or { ok:false, error:'type'|'weight'|'isa'|'range'|'hot' }. */
+FM.driftdown = function (type, wtK, isa) {
+  var d = FM.DRIFT[type]; if (!d) return { ok: false, error: 'type' };
+  if (typeof wtK !== 'number' || isNaN(wtK)) return { ok: false, error: 'weight' };
+  if (typeof isa !== 'number' || isNaN(isa)) return { ok: false, error: 'isa' };
+  var r = d.rows;
+  if (wtK > r[0][0] || wtK < r[r.length - 1][0]) return { ok: false, error: 'range' };
+  if (isa > 20) return { ok: false, error: 'hot' };
+  var i = 0; while (!(wtK <= r[i][0] && wtK >= r[i + 1][0])) i++;
+  var f = (r[i][0] - wtK) / (r[i][0] - r[i + 1][0]);
+  var col = function (c) { return r[i][c] + f * (r[i + 1][c] - r[i][c]); };
+  var alt = isa <= 10 ? col(2) : isa <= 15 ? col(2) + (isa - 10) / 5 * (col(3) - col(2)) : col(3) + (isa - 15) / 5 * (col(4) - col(3));
+  return { ok: true, kias: FM.kt(col(1)), altFt: Math.floor(alt / 100 + 0.5) * 100, sec: d.sec };
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = FM; else root.FMCalc = FM;

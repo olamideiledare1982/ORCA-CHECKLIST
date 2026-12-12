@@ -73,4 +73,45 @@ t('bugs reports why it cannot answer', () => {
   deep(FM.bugs('762', 'takeoff', 200), { ok: false, error: 'type' });
 });
 
+t('isaFromOfp reads the OFP header deviation (P = plus, M = minus)', () => {
+  eq(FM.isaFromOfp('(P08)'), 8); eq(FM.isaFromOfp('P08'), 8); eq(FM.isaFromOfp('(M04)'), -4); eq(FM.isaFromOfp('M00'), 0);
+  eq(FM.isaFromOfp('P11'), 11); eq(Object.is(FM.isaFromOfp('M00'), -0), false);
+  eq(FM.isaFromOfp(''), null); eq(FM.isaFromOfp(null), null); eq(FM.isaFromOfp('X08'), null); eq(FM.isaFromOfp('M34 P08'), null);
+});
+t('driftdown returns the printed row at a table weight', () => {
+  deep(FM.driftdown('752', 200, 10), { ok: true, kias: 226, altFt: 27600, sec: '7.30.13' });
+  eq(FM.driftdown('752', 200, 15).altFt, 26800); eq(FM.driftdown('752', 200, 20).altFt, 26000);
+  eq(FM.driftdown('763', 420, 10).kias, 278); eq(FM.driftdown('763', 220, 20).altFt, 33000);
+  eq(FM.driftdown('764', 460, 20).altFt, 13800); eq(FM.driftdown('753', 150, 10).kias, 197);
+});
+t('driftdown: ISA +10 and colder use the same column, so cold days never raise it', () => {
+  eq(FM.driftdown('752', 200, 10).altFt, FM.driftdown('752', 200, 0).altFt);
+  eq(FM.driftdown('752', 200, -25).altFt, 27600);
+});
+t('driftdown interpolates weight and temperature', () => {
+  /* 752 at 198: speed 226 - .1*11 = 224.9; altitude at ISA+10 27860, at +15 27070; ISA+12 = 27860 - .4*790 = 27544 */
+  const r = FM.driftdown('752', 198, 12);
+  eq(r.kias, 225); eq(r.altFt, 27500);
+  eq(FM.driftdown('752', 190, 10).altFt, 28900);   /* halfway 27600..30200 = 28900 */
+  eq(FM.driftdown('752', 200, 12.5).altFt, 27200);   /* halfway 27600..26800 */
+});
+t('driftdown does not extrapolate and says why', () => {
+  deep(FM.driftdown('752', 119, 10), { ok: false, error: 'range' });
+  deep(FM.driftdown('752', 261, 10), { ok: false, error: 'range' });
+  deep(FM.driftdown('752', 200, 21), { ok: false, error: 'hot' });
+  deep(FM.driftdown('752', 200, NaN), { ok: false, error: 'isa' });
+  deep(FM.driftdown('752', NaN, 10), { ok: false, error: 'weight' });
+  deep(FM.driftdown('762', 200, 10), { ok: false, error: 'type' });
+});
+t('driftdown tables are strictly descending in weight and monotonic', () => {
+  FM.TYPES.forEach((ty) => {
+    const r = FM.DRIFT[ty].rows;
+    for (let i = 0; i < r.length - 1; i++) {
+      assert.ok(r[i][0] > r[i + 1][0]); assert.ok(r[i][1] > r[i + 1][1]);
+      for (let c = 2; c <= 4; c++) assert.ok(r[i][c] < r[i + 1][c], ty + ' col' + c + ' row' + i);
+    }
+    r.forEach((x) => { assert.ok(x[2] >= x[3] && x[3] >= x[4], ty + ' hotter is lower'); });
+  });
+});
+
 console.log('\n' + n + ' passed');
