@@ -211,6 +211,13 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     var FLARE = '<div style="overflow-x:auto;margin-top:14px"><table class="dtab"><colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup><thead><tr><th>Flare height</th><th colspan="3">All types: 757 and 767</th></tr></thead><tbody>' +
       '<tr><th class="rl">Vertical speed (fpm)</th><td>600</td><td>750</td><td>900</td></tr>' +
       '<tr><th class="rl">Flare height (ft)</th><td>20</td><td>25</td><td>30</td></tr></tbody></table></div>';
+    var HOLDH = '<div style="overflow-x:auto;margin-top:14px"><table class="dtab"><colgroup><col style="width:46%"><col style="width:27%"><col style="width:27%"></colgroup><thead><tr><th>Max holding (KIAS)</th><th>FAA</th><th>ICAO</th></tr></thead><tbody>' +
+      '<tr><th class="rl">Through 6,000</th><td>200</td><td>230</td></tr>' +
+      '<tr><th class="rl">6,001 to 14,000</th><td>230</td><td>230</td></tr>' +
+      '<tr><th class="rl">14,001 to 20,000</th><td>265</td><td>240</td></tr>' +
+      '<tr><th class="rl">20,001 to 34,000</th><td>265</td><td>265</td></tr>' +
+      '<tr><th class="rl">Above 34,000</th><td>265</td><td>.83 M</td></tr></tbody></table></div>' +
+      '<div class="dnote">Max holding speeds are the same for all types. FAA is the FOM "Domestic" column. FOM Quick Reference Guide 10.9 (23 OCT 26). The FOM governs.</div>';
     var dh = '<div style="overflow-x:auto"><table class="dtab"><colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup><thead><tr><th></th><th>752</th><th>753</th><th>763</th><th>764</th></tr></thead><tbody>' +
       '<tr><th class="rl">Min FAs</th><td>4</td><td>5</td><td>5</td><td>6</td></tr>' +
       '<tr><th class="rl">Dom Oil</th><td colspan="2">16 qt</td><td rowspan="2">15 qt</td><td>16 qt</td></tr>' +
@@ -229,7 +236,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       '<tr><th class="rl">Wingspan</th><td colspan="2">135 ft<small>41.1 m</small></td><td>167 ft<small>50.9 m</small></td><td>171 ft<small>52.0 m</small></td></tr>' +
       '<tr><th class="rl">180&deg; Turn</th><td>120 ft<small>36.6 m</small></td><td>141 ft<small>43.0 m</small></td><td>146 ft<small>44.6 m</small></td><td>165 ft<small>50.3 m</small></td></tr>' +
       '</tbody></table></div>' + FLARE +
-      '<div class="dnote">Reference copy of the 757/767 Differences card (19 SEP 25, 756DIFF). Max limit weights in thousands of pounds. The card and the Flight Manual govern.</div>';
+      '<div class="dnote">Reference copy of the 757/767 Differences card (19 SEP 25, 756DIFF). Max limit weights in thousands of pounds. The card and the Flight Manual govern.</div>' + HOLDH;
     var DT = { "752": { n: "757-200", fa: "4", dom: "16 qt", et: "18 qt", gs: "25% N3, 10% N2, EGT&lt;100<sup>1</sup><small>(&ge;15% N3 MM, N2 MM)</small>", cd: "3 min", lim: ["256.0","255.0","198.0","185.4"], ws: "135 ft<small>41.1 m</small>", tn: "120 ft<small>36.6 m</small>" },
       "753": { n: "757-300", fa: "5", dom: "16 qt", et: "18 qt", gs: "25% N3, 10% N2, EGT&lt;100<sup>1</sup><small>(&ge;15% N3 MM, N2 MM)</small>", cd: "3 min", lim: ["273.5","272.5","224.0","211.7"], ws: "135 ft<small>41.1 m</small>", tn: "141 ft<small>43.0 m</small>" },
       "763": { n: "767-300", fa: "5", dom: "15 qt", et: "15 qt", gs: "MM N2, &gt;Fuel On Cmd bug", cd: "5 min", lim: ["408.4","407.0","320.0","291.3"], ws: "167 ft<small>50.9 m</small>", tn: "146 ft<small>44.6 m</small>" },
@@ -244,7 +251,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
         '<div class="dnote"><sup>1</sup>Rich until idle if EGT=0 &nbsp; <sup>2</sup>Should for 757 / Rec. for 767 &nbsp; <sup>3</sup>Rec. for all</div>' +
         '<div style="overflow-x:auto;margin-top:14px"><table class="dtab"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th>Max Limit</th><th>' + id + '</th></tr></thead><tbody>' +
         r("Taxi", t.lim[0]) + r("Takeoff", t.lim[1]) + r("Landing", t.lim[2]) + r("ZFW", t.lim[3]) + r("Wingspan", t.ws) + r("180&deg; Turn", t.tn) + '</tbody></table></div>' + FLARE +
-        '<div class="dnote">Reference copy of the 757/767 Differences card (19 SEP 25, 756DIFF). Max limit weights in thousands of pounds. The card and the Flight Manual govern.</div>';
+        '<div class="dnote">Reference copy of the 757/767 Differences card (19 SEP 25, 756DIFF). Max limit weights in thousands of pounds. The card and the Flight Manual govern.</div>' + HOLDH;
     }
     var dSeg = el("div", "preseg full"); var dMine = el("button", "btn", ""); var dAll = el("button", "btn", "All types"); dSeg.appendChild(dMine); dSeg.appendChild(dAll);
     var dbox = document.createElement("div"), dwrap = document.createElement("div"), dall = document.createElement("div");
@@ -260,17 +267,6 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     apSel.addEventListener("change", dView); window.addEventListener("apsync", dView);
     dView();
     D.wrap.classList.add("full"); viewPre.appendChild(D.wrap);
-    // ── Maximum holding speeds (FOM QRG 10.9, 23 OCT 26): same for every type ──
-    var H = mkCard("Maximum holding speeds");
-    H.body.innerHTML = '<div style="overflow-x:auto"><table class="dtab"><colgroup><col style="width:46%"><col style="width:27%"><col style="width:27%"></colgroup><thead><tr><th>Altitude (ft)</th><th>FAA</th><th>ICAO</th></tr></thead><tbody>' +
-      '<tr><th class="rl">Through 6,000</th><td>200</td><td>230</td></tr>' +
-      '<tr><th class="rl">6,001 to 14,000</th><td>230</td><td>230</td></tr>' +
-      '<tr><th class="rl">14,001 to 20,000</th><td>265</td><td>240</td></tr>' +
-      '<tr><th class="rl">20,001 to 34,000</th><td>265</td><td>265</td></tr>' +
-      '<tr><th class="rl">Above 34,000</th><td>265</td><td>.83 M</td></tr>' +
-      '</tbody></table></div>' +
-      '<div class="dnote">KIAS, same for all types. FAA is the FOM "Domestic" column. FOM Quick Reference Guide 10.9 (23 OCT 26). The FOM and Flight Manual govern.</div>';
-    H.wrap.classList.add("full"); viewPre.appendChild(H.wrap);
     viewPre.appendChild(FP.etpRings);   // ETOPS Rings card: shown with Differences
 
     window.preRenderRoute = function(){ render(); };
@@ -286,7 +282,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       
       fmsBtn.setAttribute("aria-pressed", open && !diffOn ? "true" : "false"); flightBtn.setAttribute("aria-pressed", !open && !diffOn ? "true" : "false");
       diffBtn.setAttribute("aria-pressed", diffOn ? "true" : "false");
-      F.wrap.hidden = !open || diffOn; C.wrap.hidden = open || diffOn; preBrief.hidden = open || diffOn; D.wrap.hidden = !diffOn; H.wrap.hidden = !diffOn; FP.etpRings.hidden = !diffOn;
+      F.wrap.hidden = !open || diffOn; C.wrap.hidden = open || diffOn; preBrief.hidden = open || diffOn; D.wrap.hidden = !diffOn; FP.etpRings.hidden = !diffOn;
     }
     function saveRoute(){
       var any = Object.keys(r).some(function(k){ return r[k].trim(); });
