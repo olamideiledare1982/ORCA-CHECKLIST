@@ -260,6 +260,17 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     apSel.addEventListener("change", dView); window.addEventListener("apsync", dView);
     dView();
     D.wrap.classList.add("full"); viewPre.appendChild(D.wrap);
+    // ── Maximum holding speeds (FOM QRG 10.9, 23 OCT 26): same for every type ──
+    var H = mkCard("Maximum holding speeds");
+    H.body.innerHTML = '<div style="overflow-x:auto"><table class="dtab"><colgroup><col style="width:46%"><col style="width:27%"><col style="width:27%"></colgroup><thead><tr><th>Altitude (ft)</th><th>FAA</th><th>ICAO</th></tr></thead><tbody>' +
+      '<tr><th class="rl">Through 6,000</th><td>200</td><td>230</td></tr>' +
+      '<tr><th class="rl">6,001 to 14,000</th><td>230</td><td>230</td></tr>' +
+      '<tr><th class="rl">14,001 to 20,000</th><td>265</td><td>240</td></tr>' +
+      '<tr><th class="rl">20,001 to 34,000</th><td>265</td><td>265</td></tr>' +
+      '<tr><th class="rl">Above 34,000</th><td>265</td><td>.83 M</td></tr>' +
+      '</tbody></table></div>' +
+      '<div class="dnote">KIAS, same for all types. FAA is the FOM "Domestic" column. FOM Quick Reference Guide 10.9 (23 OCT 26). The FOM and Flight Manual govern.</div>';
+    H.wrap.classList.add("full"); viewPre.appendChild(H.wrap);
     viewPre.appendChild(FP.etpRings);   // ETOPS Rings card: shown with Differences
 
     window.preRenderRoute = function(){ render(); };
@@ -275,7 +286,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       
       fmsBtn.setAttribute("aria-pressed", open && !diffOn ? "true" : "false"); flightBtn.setAttribute("aria-pressed", !open && !diffOn ? "true" : "false");
       diffBtn.setAttribute("aria-pressed", diffOn ? "true" : "false");
-      F.wrap.hidden = !open || diffOn; C.wrap.hidden = open || diffOn; preBrief.hidden = open || diffOn; D.wrap.hidden = !diffOn; FP.etpRings.hidden = !diffOn;
+      F.wrap.hidden = !open || diffOn; C.wrap.hidden = open || diffOn; preBrief.hidden = open || diffOn; D.wrap.hidden = !diffOn; H.wrap.hidden = !diffOn; FP.etpRings.hidden = !diffOn;
     }
     function saveRoute(){
       var any = Object.keys(r).some(function(k){ return r[k].trim(); });
