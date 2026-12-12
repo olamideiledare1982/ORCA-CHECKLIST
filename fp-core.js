@@ -123,7 +123,7 @@ var FP = window.FP = {};
 
   var viewPre = $("view-pre"), viewIn = $("view-in"), viewFuel = $("view-fuel"), viewNew = $("view-new");
   // Removed from Preflight but kept in code (never shown): ETOPS AOA and ETOPS critical fuel.
-  // ETOPS tab has two pages: Fuel Analysis and ETOPS Rings.
+  // The ORCA tab (was ETOPS) holds the ORCA Checklist button; Fuel Analysis is hidden and ETOPS Rings moved to Preflight > Differences.
   var etpNav = el("div", "full etpnav");
   var etpFuel = el("div", "etp"), etpRings = el("div", "etp");
   var flt = $("flt");
