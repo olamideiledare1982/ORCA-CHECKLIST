@@ -91,6 +91,28 @@ FM.isaFromOfp = function (s) {
   return v === 0 ? 0 : (m[1].toUpperCase() === 'M' ? -v : v);
 };
 
+/* Maximum holding speeds by altitude (FOM Quick Reference Guide 10.9, 23 OCT 26). The same for every type.
+   "Domestic" is the FAA column. altFt is the holding altitude in feet MSL. ICAO is 0.83 Mach above 34,000.
+   Returns { faa: KIAS, icao: KIAS or null, icaoMach: .83 or null }, or null if altFt is not a number. */
+FM.maxHold = function (altFt) {
+  if (typeof altFt !== 'number' || isNaN(altFt)) return null;
+  var faa = altFt > 14000 ? 265 : altFt > 6000 ? 230 : 200;
+  if (altFt > 34000) return { faa: faa, icao: null, icaoMach: 0.83 };
+  return { faa: faa, icao: altFt > 20000 ? 265 : altFt > 14000 ? 240 : 230, icaoMach: null };
+};
+
+/* Quick holding speeds when the FMC does not show one, from VREF 30 at the gross weight (1000 lb).
+   aboveFl250 = VREF 30 + 100 (FM 3.140.4: gives full maneuver capability until more accurate speeds come from Performance).
+   atOrBelowFl250 = VREF 30 + 80, the flaps up maneuvering speed (Boeing FCTM 4.25 guidance, not a United rule).
+   Whole knots. Returns { ok:true, vref30, aboveFl250, atOrBelowFl250 } or { ok:false, error:'type'|'weight'|'range' }. */
+FM.holdQuick = function (type, wtK) {
+  if (!FM.VREF[type]) return { ok: false, error: 'type' };
+  if (typeof wtK !== 'number' || isNaN(wtK)) return { ok: false, error: 'weight' };
+  var v = FM.vref(type, 30, wtK);
+  if (v == null) return { ok: false, error: 'range' };
+  return { ok: true, vref30: FM.kt(v), aboveFl250: FM.kt(v + 100), atOrBelowFl250: FM.kt(v + 80) };
+};
+
 /* whole knots, nearest, .5 up */
 FM.kt = function (x) { return Math.floor(x + 0.5); };
 

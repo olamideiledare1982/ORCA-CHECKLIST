@@ -114,4 +114,26 @@ t('driftdown tables are strictly descending in weight and monotonic', () => {
   });
 });
 
+t('maxHold: FAA (domestic) and ICAO limits by altitude band', () => {
+  deep(FM.maxHold(0), { faa: 200, icao: 230, icaoMach: null });
+  deep(FM.maxHold(6000), { faa: 200, icao: 230, icaoMach: null });
+  deep(FM.maxHold(6001), { faa: 230, icao: 230, icaoMach: null });
+  deep(FM.maxHold(14000), { faa: 230, icao: 230, icaoMach: null });
+  deep(FM.maxHold(14001), { faa: 265, icao: 240, icaoMach: null });
+  deep(FM.maxHold(20000), { faa: 265, icao: 240, icaoMach: null });
+  deep(FM.maxHold(20001), { faa: 265, icao: 265, icaoMach: null });
+  deep(FM.maxHold(34000), { faa: 265, icao: 265, icaoMach: null });
+  deep(FM.maxHold(34001), { faa: 265, icao: null, icaoMach: 0.83 });
+  deep(FM.maxHold(41000), { faa: 265, icao: null, icaoMach: 0.83 });
+  eq(FM.maxHold(NaN), null); eq(FM.maxHold(null), null);
+});
+t('holdQuick: VREF 30 + 100 above FL250, VREF 30 + 80 at or below', () => {
+  deep(FM.holdQuick('752', 200), { ok: true, vref30: 133, aboveFl250: 233, atOrBelowFl250: 213 });
+  deep(FM.holdQuick('752', 198), { ok: true, vref30: 132, aboveFl250: 232, atOrBelowFl250: 212 });
+  deep(FM.holdQuick('763', 330), { ok: true, vref30: 148, aboveFl250: 248, atOrBelowFl250: 228 });
+  deep(FM.holdQuick('752', 300), { ok: false, error: 'range' });
+  deep(FM.holdQuick('752', NaN), { ok: false, error: 'weight' });
+  deep(FM.holdQuick('762', 200), { ok: false, error: 'type' });
+});
+
 console.log('\n' + n + ' passed');
