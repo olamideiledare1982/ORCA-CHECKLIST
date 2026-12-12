@@ -178,6 +178,7 @@ var mkCard = FP.mkCard, inp = FP.inp, el = FP.el, field = FP.field, tile = FP.ti
       lsDel(HF_KEY); t = 0; setEdited(edited, 0); refreshStale();
     });
     setEdited(edited, t);
+    C.wrap.hidden = true;   // HF Frequencies no longer shown (not needed); code kept in case it comes back
     viewIn.appendChild(C.wrap);
   })();
 
