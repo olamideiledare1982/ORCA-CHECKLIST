@@ -1041,7 +1041,7 @@ api.mountPre = function (host) {
     var jb = e.target.closest && e.target.closest('[data-jump]');
     if (jb) {
       var jc = preRoot.querySelector('[data-card="' + jb.dataset.jump + '"]');
-      if (jc) { var jm = store.get('navlog:prefold') || {}; jc.classList.remove('col'); jm[jb.dataset.jump] = 0; store.set('navlog:prefold', jm); jc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      if (jc) { var jm = store.get('navlog:prefold') || {}; if (!jc.classList.contains('col')) { jc.classList.add('col'); jm[jb.dataset.jump] = 1; store.set('navlog:prefold', jm); return; } jc.classList.remove('col'); jm[jb.dataset.jump] = 0; store.set('navlog:prefold', jm); jc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       return;
     }
     var h = e.target.closest && e.target.closest('h3.fold'); if (!h) return;
