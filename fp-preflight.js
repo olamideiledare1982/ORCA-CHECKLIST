@@ -173,6 +173,58 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     var clr = el("button", "btn big", "Clear flight times");
     C.body.appendChild(clr);
     C.body.appendChild(el("div", "hint", "Times are UTC, 4 digits (1435 for 1435Z). Shown in the header on every page."));
+
+    // "From OFP" strip: date, arrival vs schedule, variant, routing, release, tail and nose, as plain text.
+    // Edit turns the values into fields; Done turns them back. Edits are kept per loaded flight.
+    (function(){
+      var OV_KEY = "orca_ofpv";
+      var LB = [["date", "Date"], ["arr", "Arrival"], ["variant", "Variant"], ["routing", "Routing"], ["release", "Release"], ["tail", "Tail"], ["nose", "Nose"]];
+      var box = el("div", "ofpstrip"); box.hidden = true;
+      var head = el("div", "ofph"); head.appendChild(el("span", null, "From OFP"));
+      var eb = el("button", "ofpe", "Edit"); eb.type = "button"; head.appendChild(eb); box.appendChild(head);
+      var txt = el("div", "ofpt"), frm = el("div", "ofpt"); frm.hidden = true;
+      box.appendChild(txt); box.appendChild(frm);
+      C.body.appendChild(box);
+      var key = "", vals = null, ins = {}, editing = false;
+      function put(par, lab, v){ par.appendChild(document.createTextNode(lab + " ")); par.appendChild(el("span", "ofpv", v || "–")); }
+      function dot(par){ par.appendChild(document.createTextNode(" · ")); }
+      function paint(){
+        txt.textContent = ""; frm.textContent = "";
+        if(!vals){ box.hidden = true; return; }
+        box.hidden = false;
+        var l1 = el("div"), l2 = el("div"), l3 = el("div");
+        txt.appendChild(l1); txt.appendChild(l2); txt.appendChild(l3);
+        l1.appendChild(document.createTextNode(vals.cs + " ")); l1.appendChild(el("span", "ofpv", vals.date || "–")); dot(l1); put(l1, "Arrival", vals.arr);
+        put(l2, "Variant", vals.variant); dot(l2); put(l2, "Routing", vals.routing); dot(l2); put(l2, "Release", vals.release);
+        put(l3, "Tail", vals.tail); dot(l3); put(l3, "Nose", vals.nose);
+        var g = el("div", "ofpg"); frm.appendChild(g); ins = {};
+        LB.forEach(function(x){
+          var f = el("label", "ofpf"); f.appendChild(el("i", null, x[1]));
+          var i = document.createElement("input"); i.className = "ofpi"; i.value = vals[x[0]] || ""; i.setAttribute("autocapitalize", "characters");
+          f.appendChild(i); g.appendChild(f); ins[x[0]] = i;
+        });
+        txt.hidden = editing; frm.hidden = !editing; eb.textContent = editing ? "Done" : "Edit";
+      }
+      eb.addEventListener("click", function(){
+        if(editing){
+          LB.forEach(function(x){ vals[x[0]] = ins[x[0]].value.trim(); });
+          lsSet(OV_KEY, JSON.stringify({ k: key, v: vals }));
+        }
+        editing = !editing; paint();
+      });
+      window.addEventListener("navlogloaded", function(ev){
+        var h = (ev.detail && ev.detail.h) || {};
+        var d = h.onTimeDelta ? String(h.onTimeDelta).replace(/^0/, "") + (h.onTimeFlag === "E" ? " early" : " late") : "";
+        var base = { cs: String(h.callsign || ""), date: h.dateLocal || "", arr: d, variant: h.variant || "", routing: h.routing || "", release: h.release || "", tail: h.tail || "", nose: h.nose || "" };
+        key = [h.callsign, h.dateLocal, h.tail].join("|");
+        var sv = lsJSON(OV_KEY);
+        vals = base;
+        if(sv && sv.k === key && sv.v) LB.forEach(function(x){ if(sv.v[x[0]] != null) vals[x[0]] = sv.v[x[0]]; });
+        editing = false; lsSet(OV_KEY, JSON.stringify({ k: key, v: vals })); paint();
+      });
+      var sv0 = lsJSON(OV_KEY); if(sv0 && sv0.v && sv0.v.cs){ key = sv0.k; vals = sv0.v; paint(); }
+      resetters.push(function(){ vals = null; editing = false; lsDel(OV_KEY); paint(); });
+    })();
     addStale(C.warn, function(){ return rt; }, "flight times");
     viewPre.appendChild(C.wrap);
     var preBrief = document.createElement("div"); preBrief.id = "preBrief"; viewPre.appendChild(preBrief);

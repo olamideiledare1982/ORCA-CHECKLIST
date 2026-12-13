@@ -1089,18 +1089,8 @@ function renderPre() {
   var fold = store.get('navlog:prefold') || {}, C = {};
   function card(k, inner) { var col = fold[k] == null ? (k !== 'flight' && k !== 'pinit' && k !== 'rsv') : fold[k]; return '<div class="card' + (col ? ' col' : '') + '" data-card="' + k + '">' + inner + '</div>'; }
   function lines(arr, mono) { return arr.length ? arr.map(function (x) { return '<div' + (mono ? ' class="mono" style="font-size:12.5px"' : '') + '>' + esc(x) + '</div>'; }).join('') : '<div style="color:var(--muted)">None parsed \u2013 check the OFP</div>'; }
-  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['flight', 'Flight'], ['route', 'Routing'], ['pinit', 'Perf Init'], ['fuel', 'Fuel'], ['perf', 'Takeoff/Landing'], ['disp', 'Dispatch']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
+  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['route', 'Routing'], ['pinit', 'Perf Init'], ['fuel', 'Fuel'], ['perf', 'Takeoff/Landing'], ['disp', 'Dispatch']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
   var remL = (h.remarks || []).concat(G.remarksContinued || []), melL = h.mel || [], sysL = h.systemInfo || [], basL = h.basis || [];
-  C.flight = card('flight', '<h3 class="fold" role="button" tabindex="0">Flight</h3><div class="big2">' + esc(h.callsign) + ' <span style="font-size:15px;color:var(--muted)">' + esc(h.dateLocal) + '</span></div>' +
-    '<div style="font-size:12px;color:var(--muted);margin:2px 0 4px;letter-spacing:.04em;text-transform:uppercase">Planned times (Z)</div>' +
-    '<table class="kv"><tr><td class="k">OUT ' + esc(h.dep.icao) + '</td><td class="r mono">' + esc(h.outZ) + 'Z</td></tr>' +
-    '<tr><td class="k">OFF</td><td class="r mono">' + esc(h.offZ) + 'Z</td></tr>' +
-    '<tr><td class="k">ON ' + esc(h.arr.icao) + '</td><td class="r mono">' + esc(h.onZ) + 'Z</td></tr>' +
-    '<tr><td class="k">IN</td><td class="r mono">' + esc(h.inZ) + 'Z</td></tr>' +
-    (h.ete ? tr('Time enroute', esc(h.ete.replace(/^0/, '')), 'mono') : '') +
-    (h.onTimeDelta ? tr('Arrival vs schedule', esc(h.onTimeDelta.replace(/^0/, '')) + (h.onTimeFlag === 'E' ? ' early' : ' late'), 'mono') : '') +
-    tr('Variant', esc(h.variant || '\u2013'), 'mono') + tr('Routing', esc(h.routing || '\u2013'), 'mono') + tr('Release', esc(h.release || '\u2013'), 'mono') +
-    tr('Aircraft', esc(h.type) + ' · ' + esc(h.tail) + ' · nose ' + esc(h.nose), 'mono') + '</table>');
   C.disp = card('disp', '<h3 class="fold" role="button" tabindex="0">Dispatch</h3><table class="kv">' +
     tr('Released', esc(h.releasedRules || '') + ' to ' + esc(h.releasedTo || ''), 'mono') +
     tr('Dispatcher', esc(h.dispatcher || '') + ' · ' + esc(h.dispatchSector || '')) +
@@ -1145,7 +1135,7 @@ function renderPre() {
       if (FP_.rd) C.rd = card('rd', '<h3 class="fold" role="button" tabindex="0">' + FP_.rdTitle + '</h3>' + FP_.rd);
     }
   } catch (e) {}
-  ['flight', 'route', 'pinit', 'fuel', 'rd', 'perf', 'disp', 'mel', 'rem', 'sys'].forEach(function (k) { if (C[k]) o += C[k]; });
+  ['route', 'pinit', 'fuel', 'rd', 'perf', 'disp', 'mel', 'rem', 'sys'].forEach(function (k) { if (C[k]) o += C[k]; });
   o += '</div>';
   box.innerHTML = o; try { rsvRecalc(); } catch (eR) {}
 }
