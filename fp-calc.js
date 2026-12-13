@@ -128,7 +128,7 @@ var DISC = "Reference aid only. The Flight Manual and OFP govern.";
   var wIn = numIn(), isaIn = inp({ inputmode: "text", placeholder: "---" });
   var rw = el("div", "row2"); rw.appendChild(field("Weight (k lb)", wIn)); rw.appendChild(field("ISA dev (°C)", isaIn));
   b.appendChild(rw);
-  var hintIsa = el("div", "hint", "ISA dev fills from the OFP header (e.g. P08 = +8). Change it if needed.");
+  var hintIsa = el("div", "hint", "ISA dev fills from the OFP header (P08 = +8). Left blank with no OFP loaded, ISA is assumed (0).");
   b.appendChild(hintIsa);
   var tbl = { s: "", a: "" }, typed = { s: "", a: "" }, saved = lsJSON(EO2_KEY);
   if(saved && typeof saved === "object"){ typed.s = String(saved.s || ""); typed.a = String(saved.a || ""); }
@@ -169,9 +169,9 @@ var DISC = "Reference aid only. The Flight Manual and OFP govern.";
     var m = /^([PM])\s*(\d+)$/.exec(s); return m ? (m[1] === "M" ? -1 : 1) * parseInt(m[2], 10) : null;
   }
   function calc(){
-    var t = curType(), w = num(wIn.value), isa = parseIsa(isaIn.value);
+    var t = curType(), w = num(wIn.value), blank = !isaIn.value.trim(), isa = blank ? 0 : parseIsa(isaIn.value);
     tbl.s = tbl.a = ""; msg.hidden = true;
-    src.textContent = "FM " + (FC.DRIFT[t] ? FC.DRIFT[t].sec : "7.30") + " driftdown table, interpolated. Gray = table value; red = typed by you. " + DISC;
+    src.textContent = "FM " + (FC.DRIFT[t] ? FC.DRIFT[t].sec : "7.30") + " driftdown table, interpolated. Gray = table value; red = typed by you. " + (blank ? "ISA assumed (0). " : "") + DISC;
     if(w !== null && isa !== null){
       var r = FC.driftdown(t, w, isa);
       if(r.ok){ tbl.s = String(r.kias); tbl.a = String(r.altFt); }
