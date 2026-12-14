@@ -97,11 +97,12 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
   };
   viewPre.appendChild(newFlt);
   resetBtn.addEventListener("click", function(){
-    if(!window.confirm("Reset ALL for a new flight?\n\nThis clears the ORCA checks, flight number, route and times, FMS data, critical fuel, FMC EO values, HF frequencies, fuel ladder, bingo fuel, time fields and the loaded Nav Log with its ATA and fuel entries.\n\nAirplane and ETOPS selections are kept.")) return;
+    if(!window.confirm("Reset ALL for a new flight?\n\nThis clears the ORCA checks, flight number, route and times, FMS data, critical fuel, FMC EO values, HF frequencies, fuel ladder, bingo fuel, time fields, Perf Init and reserve edits, the ETOPS dispatched time and diversion speed, and every saved flight and PDF, so the next OFP loads as a first-time flight.\n\nThe airplane selection is kept.")) return;
     if(window.orcaResetChecks) window.orcaResetChecks();
     resetters.forEach(function(f){ try{ f(); }catch(e){} });
     try{ if(navMounted) window.NavLog.reset(); }catch(e){}
     try{ indexedDB.deleteDatabase("navlog-pdf"); }catch(e){}
+    try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf("navlog:f:") === 0 || k.indexOf("navlog:s:") === 0 || k === "navlog:recent" || k === "navlog:pinit" || k === "navlog:rsv") localStorage.removeItem(k); }); }catch(e){}
     try{ localStorage.removeItem(PLAN_KEY); }catch(e){} flightRef.planDist = ""; flightRef.planTime = ""; if(window.preRenderRoute) window.preRenderRoute();
     ofpSt.className = "ofps"; ofpSt.textContent = "Load the United OFP PDF here. It is read on this device and never uploaded. Flight, times, fuel ladder and ETOPS fill in here;";
     refreshStale();

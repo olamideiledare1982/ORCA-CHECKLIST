@@ -56,6 +56,7 @@ var mkCard = FP.mkCard, FM = FP.FM, el = FP.el, etpRings = FP.etpRings, lsJSON =
       o.sp = spId; o.rt = rt;
       lsSet(AOA_KEY, JSON.stringify(o));
     }
+    resetters.push(function(){ spId = FM.defaultSpeed; rt = FM.defaultRule; spSel.value = spId; rtSel.value = String(rt); render(); persist(); });
     window.addEventListener("apsync", function(){
       var o = lsJSON(AOA_KEY) || {};
       if(FM.airplanes.some(function(a){ return a.id === o.ap; })){ apId = o.ap; render(); }

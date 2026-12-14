@@ -1031,6 +1031,8 @@ api.mountPre = function (host) {
   }
   preRoot.addEventListener('input', function (e) { if (e.target.dataset && e.target.dataset.pi) piSave(); });
   preRoot.addEventListener('click', function (e) {
+    var pe = e.target.closest && e.target.closest('[data-piedit]');
+    if (pe) { var pc = pe.closest('.card'), on = !pc.classList.contains('pie'); pc.classList.toggle('pie', on); pe.textContent = on ? 'Done' : 'Edit'; pc.querySelectorAll('[data-pi]').forEach(function (i) { if (on) i.removeAttribute('readonly'); else i.setAttribute('readonly', ''); }); if (on) { var f1 = pc.querySelector('[data-pi]'); if (f1) f1.focus(); } return; }
     if (e.target.closest && e.target.closest('[data-piall]') && piCtx) { PI_F.forEach(function (f) { var i = preRoot.querySelector('[data-pi="' + f + '"]'); if (i) i.value = piCtx.ofp[f]; }); piSave(); return; }
     var pu = e.target.closest && e.target.closest('[data-piundo]');
     if (pu && piCtx) { var pi = preRoot.querySelector('[data-pi="' + pu.dataset.piundo + '"]'); if (pi) pi.value = piCtx.ofp[pu.dataset.piundo]; piSave(); return; }
@@ -1111,9 +1113,9 @@ function renderPre() {
     if (st && st.k === k && st.v) PI_F.forEach(function (f) { if (typeof st.v[f] === 'string') cur[f] = st.v[f]; });
     function pr(f, l, note) {
       var ed = cur[f] !== ofp[f];
-      return '<tr><td>' + l + (note ? '<div class="rn2">' + esc(note) + '</div>' : '') + '</td><td class="v"><input type="text" inputmode="' + (f === 'zfw' || f === 'rsv' ? 'decimal' : f === 'ci' ? 'numeric' : 'text') + '" data-pi="' + f + '" value="' + esc(cur[f]) + '" placeholder="---" class="' + (ed ? 'ed' : '') + '"></td><td class="t"><button class="undo' + (ed ? ' show' : '') + '" data-piundo="' + f + '" aria-label="Restore OFP value">OFP ' + esc(ofp[f] || '---') + '</button></td></tr>';
+      return '<tr><td>' + l + (note ? '<div class="rn2">' + esc(note) + '</div>' : '') + '</td><td class="v"><input type="text" inputmode="' + (f === 'zfw' || f === 'rsv' ? 'decimal' : f === 'ci' ? 'numeric' : 'text') + '" data-pi="' + f + '" readonly value="' + esc(cur[f]) + '" placeholder="---" class="' + (ed ? 'ed' : '') + '"></td><td class="t"><button class="undo' + (ed ? ' show' : '') + '" data-piundo="' + f + '" aria-label="Restore OFP value">OFP ' + esc(ofp[f] || '---') + '</button></td></tr>';
     }
-    C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0"><span>PERF INIT / PERF DATA<span class="actype">' + esc(h.type || '') + '</span></span></h3><table class="kv pi">' +
+    C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0"><span>PERF INIT / PERF DATA<span class="actype">' + esc(h.type || '') + '</span></span></h3><div class="pih"><span>From OFP</span><button data-piedit="1">Edit</button></div><table class="kv pi">' +
       pr('zfw', 'ZFW (k lb)', 'Routing & profile \u203a Weights') + pr('crz', 'CRZ ALT', 'Routing & profile \u203a Cruise') + pr('ci', 'COST INDEX', 'Routing & profile \u203a Cost index') + pr('rsv', 'RESERVES (k lb)', 'Fuel ladder: ' + rsvNote(G)) + pr('df', 'DRAG / FF', 'Routing & profile \u203a Perf factor') + '</table><button class="piall' + (PI_F.some(function (f) { return cur[f] !== ofp[f]; }) ? ' show' : '') + '" data-piall="1">Reset all to OFP</button>');
   })();
   function hlr(t) { return t.replace('<tr>', '<tr class="used">').replace('</td>', ' <span class="tg2">IN PERF INIT</span></td>'); }
@@ -1145,8 +1147,9 @@ api.viewPdf = viewPdf;
 api.hasPdf = function () { var k = pdfKey(); return k ? pdfdb.get(k).then(function (r) { return !!r; }).catch(function () { return false; }) : Promise.resolve(false); };
 api.reset = function () {
   pdfdb.clear().catch(function () {});
-  if (KEY) { store.del('navlog:f:' + KEY); store.del('navlog:s:' + KEY); store.set('navlog:recent', (store.get('navlog:recent') || []).filter(function (r) { return r.key !== KEY; })); }
-  F = null; ST = null; KEY = null; showEmpty();
+  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('navlog:f:') === 0 || k.indexOf('navlog:s:') === 0) store.del(k); }); } catch (eK) {}
+  ['navlog:recent', 'navlog:pinit', RSV_KEY].forEach(function (k) { store.del(k); });
+  F = null; ST = null; KEY = null; piCtx = null; rsvCtx = null; showEmpty();
 };
 api.load = function (p) { p.navlogs.forEach(function (l, n) { l._n = n; }); TAB = 'nav'; setFlight(p, false); };
 api.loadFile = loadPdf;
