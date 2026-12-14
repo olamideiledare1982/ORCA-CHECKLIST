@@ -69,8 +69,8 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
   // Global Reset All: new flight. Clears ORCA checks, flight number, critical fuel,
   // FMC EO values, HF frequencies and the time fields. Airplane / ETOPS selections stay.
   var newFlt = el("div", "full newflt");
-  newFlt.appendChild(el("div", "hint", "Starting a new flight? This clears everything you entered."));
-  var resetBtn = el("button", "dbtn", "Reset All for a new flight"); resetBtn.id = "resetAll";
+  newFlt.appendChild(el("div", "hint", "Starting a new flight? This clears the loaded flight plan and everything pulled from it or entered."));
+  var resetBtn = el("button", "dbtn", "Clear flight plan"); resetBtn.id = "resetAll";
   newFlt.appendChild(resetBtn);
   // "Clear ALL data" and the storage status now live in the Index sheet (index.html calls these).
   window.orcaStorageStatus = function(cb){
@@ -97,7 +97,7 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
   };
   viewPre.appendChild(newFlt);
   resetBtn.addEventListener("click", function(){
-    if(!window.confirm("Reset ALL for a new flight?\n\nThis clears the ORCA checks, flight number, route and times, FMS data, critical fuel, FMC EO values, HF frequencies, fuel ladder, bingo fuel, time fields, Perf Init and reserve edits, the ETOPS dispatched time and diversion speed, and every saved flight and PDF, so the next OFP loads as a first-time flight.\n\nThe airplane selection is kept.")) return;
+    if(!window.confirm("Clear the flight plan?\n\nThis clears the ORCA checks, flight number, route and times, FMS data, critical fuel, FMC EO values, HF frequencies, fuel ladder, bingo fuel, time fields, Perf Init and reserve edits, the ETOPS dispatched time and diversion speed, and every saved flight and PDF, so the next OFP loads as a first-time flight.\n\nThe airplane selection is kept.")) return;
     if(window.orcaResetChecks) window.orcaResetChecks();
     resetters.forEach(function(f){ try{ f(); }catch(e){} });
     try{ if(navMounted) window.NavLog.reset(); }catch(e){}
