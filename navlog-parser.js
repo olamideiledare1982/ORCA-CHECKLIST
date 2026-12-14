@@ -463,7 +463,8 @@
         state = 'r2'; lastEvent = null;
         continue;
       }
-      if (wp && state === 'r2' && tk.length >= 4 && RE_COORD_LAT.test(tk[0]) && RE_COORD_LON.test(tk[1])) {
+      /* The OFP can print a position with its first characters cut off (" 08.6 W11900.6" for N3408.6). The rest of that row (ETE, fuel, wind) is still good, so it is read with no latitude instead of being dropped. */
+      if (wp && state === 'r2' && tk.length >= 4 && RE_COORD_LON.test(tk[1]) && (RE_COORD_LAT.test(tk[0]) || /^\d{1,4}\.\d$/.test(tk[0]))) {
         wp.latStr = tk[0]; wp.lonStr = tk[1]; wp.lat = lat(tk[0]); wp.lon = lon(tk[1]);
         var rest = tk.slice(2);
         wp.mh = rest[0];
