@@ -62,6 +62,7 @@ function saveState() { if (KEY) store.set('navlog:s:' + KEY, ST); }
 function flightKey(f) { var h = f.header; return [h.flightKey, h.dateLocal, h.tail, 'R' + h.release].join('|'); }
 
 function setFlight(parsed, persist) {
+  store.del('navlog:blank');
   F = parsed; KEY = flightKey(F);
   ST = Object.assign(newState(), store.get('navlog:s:' + KEY) || {});
   if (!ST.off) ST.off = F.header.offZ;
@@ -1085,7 +1086,7 @@ function renderPre() {
   if (!preRoot) return;
   var box = preRoot.querySelector('.pre'); if (!box) return;
   var G = F, stale = false;
-  if (!G) {   // no flight open: keep showing the last saved one so the cards survive a reload
+  if (!G && !store.get('navlog:blank')) {   // no flight open: keep showing the last saved one so the cards survive a reload
     var rec = store.get('navlog:recent') || [];
     G = rec.length ? store.get('navlog:f:' + rec[0].key) : null; stale = !!G;
   }
@@ -1146,16 +1147,16 @@ function renderPre() {
 api.viewPdf = viewPdf;
 api.hasPdf = function () { var k = pdfKey(); return k ? pdfdb.get(k).then(function (r) { return !!r; }).catch(function () { return false; }) : Promise.resolve(false); };
 api.reset = function () {
-  pdfdb.clear().catch(function () {});
-  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('navlog:f:') === 0 || k.indexOf('navlog:s:') === 0) store.del(k); }); } catch (eK) {}
-  ['navlog:recent', 'navlog:pinit', RSV_KEY].forEach(function (k) { store.del(k); });
+  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('navlog:s:') === 0) store.del(k); }); } catch (eK) {}
+  ['navlog:pinit', RSV_KEY].forEach(function (k) { store.del(k); });
+  store.set('navlog:blank', 1);
   F = null; ST = null; KEY = null; piCtx = null; rsvCtx = null; showEmpty();
 };
 api.load = function (p) { p.navlogs.forEach(function (l, n) { l._n = n; }); TAB = 'nav'; setFlight(p, false); };
 api.loadFile = loadPdf;
 /* on launch, reopen the most recent saved flight (iOS relaunches the app after it sleeps); fall back to the empty screen */
 (function () {
-  var rec = store.get('navlog:recent') || [], f = rec.length ? store.get('navlog:f:' + rec[0].key) : null;
+  var rec = store.get('navlog:recent') || [], f = rec.length && !store.get('navlog:blank') ? store.get('navlog:f:' + rec[0].key) : null;
   if (f && f.navlogs && f.header) { try { openRecent(rec[0].key); return; } catch (e) {} }
   showEmpty();
 })();
