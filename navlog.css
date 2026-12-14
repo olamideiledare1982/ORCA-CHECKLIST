@@ -279,6 +279,29 @@ tr.used td{color:var(--accent);font-weight:600}
 .mg .tm2{text-align:center;font-family:var(--mono);font-size:13px}
 .mg .fu2{display:flex;flex-direction:column;line-height:1.2;font-family:var(--mono);font-size:13px}
 .mg .fu2 small{font-size:10.5px}
+.sr{padding:8px 8px 8px 6px}
+.sa{display:flex;align-items:center;gap:10px;margin:0 0 8px;min-width:0}
+.sa .mcb{flex:none}
+.sa .nm2{font-size:18px;align-self:auto;overflow:visible}
+.mw.pseudo .sa .nm2{font-size:16px}
+.sa .mc2,.sa .di2{font-size:18px;align-self:auto;color:var(--muted)}
+.sa .mc2::before{content:"MC ";font-size:12.5px;color:var(--muted)}
+.sa .di2::after{content:"nm";font-size:12.5px;margin-left:2px}
+.sa .fu2{margin-left:auto;flex-direction:row;align-items:baseline;gap:6px;font-size:18px;white-space:nowrap}
+.sa .fu2::before{content:"fuel";font-size:12.5px;color:var(--muted);margin-right:3px}
+.sa .fu2 small{font-size:12.5px}
+.sb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bc{min-width:0}
+.bc label{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.06em;color:var(--muted);margin:0 0 3px}
+.mfw .bc input.bx{height:40px;font-size:16px;border-radius:8px}
+.mfw .bc input.bx::placeholder{font-size:16px}
+.sb .tm2,.sb .bn{display:block;text-align:center;font-size:11px;color:var(--muted);margin:3px 0 0;min-height:13px;font-family:var(--mono)}
+.sb .tm2:not(:empty)::after{content:" min"}
+.sb .bn:not(:empty)::after{content:" burn"}
+.sc{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:12px;color:var(--muted);font-family:var(--mono);min-width:0}
+.sc .nb{flex:none}
+.sc .ll{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .lt{white-space:nowrap}
 .mw{border-bottom:1px solid var(--line)}
 .mw:last-child{border-bottom:0}
 .mw.passed{opacity:.5}
