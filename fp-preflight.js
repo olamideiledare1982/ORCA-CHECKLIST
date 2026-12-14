@@ -226,7 +226,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       });
       window.addEventListener("navlogloaded", function(ev){
         var h = (ev.detail && ev.detail.h) || {};
-        var d = h.onTimeDelta ? String(h.onTimeDelta).replace(/^0/, "") + (h.onTimeFlag === "E" ? " early" : " late") : "";
+        var d = h.onTimeDelta ? String(h.onTimeDelta) + (h.onTimeFlag === "E" ? " early" : " late") : "";
         var base = { cs: String(h.callsign || ""), date: h.dateLocal || "", arr: d, variant: h.variant || "", routing: h.routing || "", release: h.release || "", tail: h.tail || "", nose: h.nose || "" };
         key = [h.callsign, h.dateLocal, h.tail].join("|");
         var sv = lsJSON(OV_KEY);
