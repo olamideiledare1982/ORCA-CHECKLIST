@@ -1026,10 +1026,12 @@ api.mountPre = function (host) {
       v[f] = i.value.trim(); var e = v[f] !== piCtx.ofp[f]; if (e) ed = true;
       i.classList.toggle('ed', e); if (u) u.classList.toggle('show', e);
     });
+    var pa = preRoot.querySelector('[data-piall]'); if (pa) pa.classList.toggle('show', ed);
     if (ed) store.set('navlog:pinit', { k: piCtx.k, v: v }); else store.del('navlog:pinit');
   }
   preRoot.addEventListener('input', function (e) { if (e.target.dataset && e.target.dataset.pi) piSave(); });
   preRoot.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-piall]') && piCtx) { PI_F.forEach(function (f) { var i = preRoot.querySelector('[data-pi="' + f + '"]'); if (i) i.value = piCtx.ofp[f]; }); piSave(); return; }
     var pu = e.target.closest && e.target.closest('[data-piundo]');
     if (pu && piCtx) { var pi = preRoot.querySelector('[data-pi="' + pu.dataset.piundo + '"]'); if (pi) pi.value = piCtx.ofp[pu.dataset.piundo]; piSave(); return; }
     var ub = e.target.closest && e.target.closest('[data-undo],[data-rsvreset]');
@@ -1109,10 +1111,10 @@ function renderPre() {
     if (st && st.k === k && st.v) PI_F.forEach(function (f) { if (typeof st.v[f] === 'string') cur[f] = st.v[f]; });
     function pr(f, l, note) {
       var ed = cur[f] !== ofp[f];
-      return '<tr><td>' + l + (note ? '<div class="rn2">' + esc(note) + '</div>' : '') + '</td><td class="v"><input type="text" inputmode="' + (f === 'zfw' || f === 'rsv' ? 'decimal' : f === 'ci' ? 'numeric' : 'text') + '" data-pi="' + f + '" value="' + esc(cur[f]) + '" placeholder="---" class="' + (ed ? 'ed' : '') + '"></td><td class="t"><button class="undo' + (ed ? ' show' : '') + '" data-piundo="' + f + '" aria-label="Reset to OFP value">\u21ba</button></td></tr>';
+      return '<tr><td>' + l + (note ? '<div class="rn2">' + esc(note) + '</div>' : '') + '</td><td class="v"><input type="text" inputmode="' + (f === 'zfw' || f === 'rsv' ? 'decimal' : f === 'ci' ? 'numeric' : 'text') + '" data-pi="' + f + '" value="' + esc(cur[f]) + '" placeholder="---" class="' + (ed ? 'ed' : '') + '"></td><td class="t"><button class="undo' + (ed ? ' show' : '') + '" data-piundo="' + f + '" aria-label="Restore OFP value">OFP ' + esc(ofp[f] || '---') + '</button></td></tr>';
     }
     C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0"><span>PERF INIT / PERF DATA<span class="actype">' + esc(h.type || '') + '</span></span></h3><table class="kv pi">' +
-      pr('zfw', 'ZFW (k lb)', 'Routing & profile \u203a Weights') + pr('crz', 'CRZ ALT', 'Routing & profile \u203a Cruise') + pr('ci', 'COST INDEX', 'Routing & profile \u203a Cost index') + pr('rsv', 'RESERVES (k lb)', 'Fuel ladder: ' + rsvNote(G)) + pr('df', 'DRAG / FF', 'Routing & profile \u203a Perf factor') + '</table>');
+      pr('zfw', 'ZFW (k lb)', 'Routing & profile \u203a Weights') + pr('crz', 'CRZ ALT', 'Routing & profile \u203a Cruise') + pr('ci', 'COST INDEX', 'Routing & profile \u203a Cost index') + pr('rsv', 'RESERVES (k lb)', 'Fuel ladder: ' + rsvNote(G)) + pr('df', 'DRAG / FF', 'Routing & profile \u203a Perf factor') + '</table><button class="piall' + (PI_F.some(function (f) { return cur[f] !== ofp[f]; }) ? ' show' : '') + '" data-piall="1">Reset all to OFP</button>');
   })();
   function hlr(t) { return t.replace('<tr>', '<tr class="used">').replace('</td>', ' <span class="tg2">IN PERF INIT</span></td>'); }
   C.route = card('route', '<h3 class="fold" role="button" tabindex="0">Routing &amp; profile</h3>' + (a && a.route ? '<h3 style="margin-top:2px">Filed flight plan</h3><div class="route">' + esc(a.route) + '</div>' : '') +

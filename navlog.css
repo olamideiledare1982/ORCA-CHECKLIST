@@ -221,10 +221,13 @@ tr.hl td{background:var(--accent-bg)}
 .pre .rsv .big.badc{color:var(--bad,#ff6b6b)}
 .pre .rsv .bad{color:var(--bad,#ff6b6b);font-size:13px}
 .pre .rsv .wn{color:var(--warn);font-size:13px;margin:4px 0 8px}
-.pre .pi input{width:100%;min-width:0;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:19px;font-weight:600;font-family:var(--mono);text-align:right}
-.pre .pi input.ed{border-color:var(--warn);color:var(--warn)}
-.pre .pi .undo{visibility:hidden;background:none;border:0;color:var(--warn);font-size:20px;padding:0}
+.pre .pi input{width:100%;min-width:0;background:transparent;color:var(--text);border:0;border-bottom:1.5px solid transparent;border-radius:0;padding:4px 2px;font-size:19px;font-weight:600;font-family:var(--mono);text-align:right}
+.pre .pi input:focus{outline:none;border-bottom-color:var(--accent)}
+.pre .pi input.ed{color:var(--warn)}
+.pre .pi .undo{visibility:hidden;background:none;border:0;color:var(--warn);font-size:12px;font-weight:600;padding:4px 0;white-space:nowrap;font-family:var(--mono)}
 .pre .pi .undo.show{visibility:visible}
+.pre .piall{display:none;margin:8px 0 0;background:none;border:0;color:var(--warn);font-size:13px;font-weight:600;padding:6px 0}
+.pre .piall.show{display:block}
 .pre .rn2{font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
 tr.used td{color:var(--accent);font-weight:600}
 .tg2{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#04141f;background:var(--accent);border-radius:4px;padding:1px 5px;margin-left:6px}
