@@ -719,30 +719,53 @@ function ensureLibs() {
   }).catch(function (e) { libsP = null; throw e; });
   return libsP;
 }
+var PARSER_V = 2;   // bump whenever navlog-parser.js changes what it extracts: saved flights are then re-read from their stored PDF
+async function readPdf(raw, say) {
+  await ensureLibs();
+  var buf = new Uint8Array(raw);
+  var doc = await window.pdfjsLib.getDocument({ data: buf }).promise;
+  var pages = [], sawOFP = false, stoppedAt = 0;
+  for (var i = 1; i <= doc.numPages; i++) {
+    say('Reading flight plan page ' + i + '…');
+    var pg = await doc.getPage(i);
+    var tc = await pg.getTextContent();
+    pages.push(tc.items);
+    var txt = tc.items.map(function (x) { return x.str; }).join(' ').replace(/\s+/g, ' ');
+    if (/OPERATIONAL FLIGHTPLAN PG/.test(txt)) sawOFP = true;
+    if (sawOFP && /END - OFP/.test(txt)) { stoppedAt = i; break; }   // everything after (winds, MEL/LOG docs, NOTAMs) is not used
+  }
+  say('Building nav log…');
+  var parsed = window.NavLogParser.parsePages(pages);
+  if (!parsed.ok && stoppedAt && stoppedAt < doc.numPages) {   // safety net: if the short read failed, read the rest and try again
+    for (var j = stoppedAt + 1; j <= doc.numPages; j++) { say('Reading page ' + j + ' of ' + doc.numPages + '…'); var pg2 = await doc.getPage(j); pages.push((await pg2.getTextContent()).items); }
+    parsed = window.NavLogParser.parsePages(pages);
+  }
+  if (!parsed.ok) throw new Error(parsed.error || 'Could not parse this flight plan.');
+  parsed.pv = PARSER_V;
+  parsed.navlogs.forEach(function (l, n) { l._n = n; });
+  return parsed;
+}
+/* saved flights keep their parsed copy; when the parser improves, re-read each saved PDF so old flights get the fix too */
+async function upgradeStored() {
+  var rec = store.get('navlog:recent') || [], V = PARSER_V;
+  for (var i = 0; i < rec.length; i++) {
+    var k = rec[i].key, f = store.get('navlog:f:' + k);
+    if (!f || f.pv === V) continue;
+    try {
+      var r = await pdfdb.get(k);
+      if (!r || !r.buf) continue;
+      busy('Updating saved flight ' + rec[i].title + '…');
+      var p = await readPdf(r.buf.slice(0), busy);
+      if (flightKey(p) === k) store.set('navlog:f:' + k, p);
+    } catch (e) { console.log('upgradeStored', e && e.message); }
+  }
+  busy(null);
+}
 async function loadPdf(file) {
   try {
     busy('Opening ' + file.name + '…');
-    await ensureLibs();
-    var raw = await file.arrayBuffer(); var rawCopy = raw.slice(0); var buf = new Uint8Array(raw);
-    var doc = await window.pdfjsLib.getDocument({ data: buf }).promise;
-    var pages = [], sawOFP = false, stoppedAt = 0;
-    for (var i = 1; i <= doc.numPages; i++) {
-      busy('Reading flight plan page ' + i + '…');
-      var pg = await doc.getPage(i);
-      var tc = await pg.getTextContent();
-      pages.push(tc.items);
-      var txt = tc.items.map(function (x) { return x.str; }).join(' ').replace(/\s+/g, ' ');
-      if (/OPERATIONAL FLIGHTPLAN PG/.test(txt)) sawOFP = true;
-      if (sawOFP && /END - OFP/.test(txt)) { stoppedAt = i; break; }   // everything after (winds, MEL/LOG docs, NOTAMs) is not used
-    }
-    busy('Building nav log…');
-    var parsed = window.NavLogParser.parsePages(pages);
-    if (!parsed.ok && stoppedAt && stoppedAt < doc.numPages) {   // safety net: if the short read failed, read the rest and try again
-      for (var j = stoppedAt + 1; j <= doc.numPages; j++) { busy('Reading page ' + j + ' of ' + doc.numPages + '…'); var pg2 = await doc.getPage(j); pages.push((await pg2.getTextContent()).items); }
-      parsed = window.NavLogParser.parsePages(pages);
-    }
-    if (!parsed.ok) throw new Error(parsed.error || 'Could not parse this flight plan.');
-    parsed.navlogs.forEach(function (l, n) { l._n = n; });
+    var raw = await file.arrayBuffer(); var rawCopy = raw.slice(0);
+    var parsed = await readPdf(raw, busy);
     busy(null);
     var key0 = flightKey(parsed), sv = store.get('navlog:s:' + key0);
     var nPass = sv ? Object.keys(sv.pass || {}).filter(function (k) { return sv.pass[k]; }).length : 0;
@@ -1158,8 +1181,8 @@ api.loadFile = loadPdf;
 /* on launch, reopen the most recent saved flight (iOS relaunches the app after it sleeps); fall back to the empty screen */
 (function () {
   var rec = store.get('navlog:recent') || [], f = rec.length && !store.get('navlog:blank') ? store.get('navlog:f:' + rec[0].key) : null;
-  if (f && f.navlogs && f.header) { try { openRecent(rec[0].key); return; } catch (e) {} }
-  showEmpty();
+  if (f && f.navlogs && f.header) { try { openRecent(rec[0].key); } catch (e) { showEmpty(); } } else showEmpty();
+  upgradeStored().then(function () { var r3 = store.get('navlog:recent') || []; if (F && r3.length && r3[0].key === KEY && !store.get('navlog:blank')) { var g3 = store.get('navlog:f:' + KEY); if (g3 && g3.pv === PARSER_V && (!F.pv)) { try { openRecent(KEY); } catch (e) {} } } }).catch(function () {});
 })();
 };
 window.NavLog = api;
