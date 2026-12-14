@@ -184,9 +184,18 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       var eb = el("button", "ofpe", "Edit"); eb.type = "button"; head.appendChild(eb); box.appendChild(head);
       var txt = el("div", "ofpt"), frm = el("div", "ofpt"); frm.hidden = true;
       box.appendChild(txt); box.appendChild(frm);
+      var allb = el("button", "ofpr ofpall", "Reset all to OFP"); allb.type = "button"; allb.hidden = true; box.appendChild(allb);
+      allb.addEventListener("click", function(){ if(!ob) return; LB.forEach(function(x){ if(ob[x[0]] != null) vals[x[0]] = ob[x[0]]; }); editing = false; save(); paint(); });
       C.body.appendChild(box);
-      var key = "", vals = null, ins = {}, editing = false;
-      function put(par, lab, v){ par.appendChild(document.createTextNode(lab + " ")); par.appendChild(el("span", "ofpv", v || "–")); }
+      var key = "", vals = null, ob = null, ins = {}, editing = false;
+      function dif(k){ return !!ob && ob[k] != null && String(vals[k] || "").trim() !== String(ob[k] || "").trim(); }
+      function save(){ lsSet(OV_KEY, JSON.stringify({ k: key, v: vals, b: ob })); }
+      function put(par, lab, v, k){
+        par.appendChild(document.createTextNode(lab + " "));
+        var d = k && !editing && dif(k);
+        par.appendChild(el("span", "ofpv" + (d ? " diff" : ""), v || "–"));
+        if(d){ var rb = el("button", "ofpr", "OFP " + (ob[k] || "–")); rb.type = "button"; rb.addEventListener("click", function(){ vals[k] = ob[k]; save(); paint(); }); par.appendChild(document.createTextNode(" ")); par.appendChild(rb); }
+      }
       function dot(par){ par.appendChild(document.createTextNode(" · ")); }
       function paint(){
         txt.textContent = ""; frm.textContent = "";
@@ -194,21 +203,24 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
         box.hidden = false;
         var l1 = el("div"), l2 = el("div"), l3 = el("div");
         txt.appendChild(l1); txt.appendChild(l2); txt.appendChild(l3);
-        l1.appendChild(document.createTextNode(vals.cs + " ")); l1.appendChild(el("span", "ofpv", vals.date || "–")); dot(l1); put(l1, "Arrival", vals.arr);
-        put(l2, "Variant", vals.variant); dot(l2); put(l2, "Routing", vals.routing); dot(l2); put(l2, "Release", vals.release);
-        put(l3, "Tail", vals.tail); dot(l3); put(l3, "Nose", vals.nose);
+        l1.appendChild(document.createTextNode(vals.cs + " ")); put(l1, "", vals.date, "date"); dot(l1); put(l1, "Arrival", vals.arr, "arr");
+        put(l2, "Variant", vals.variant, "variant"); dot(l2); put(l2, "Routing", vals.routing, "routing"); dot(l2); put(l2, "Release", vals.release, "release");
+        put(l3, "Tail", vals.tail, "tail"); dot(l3); put(l3, "Nose", vals.nose, "nose");
         var g = el("div", "ofpg"); frm.appendChild(g); ins = {};
         LB.forEach(function(x){
           var f = el("label", "ofpf"); f.appendChild(el("i", null, x[1]));
           var i = document.createElement("input"); i.className = "ofpi"; i.value = vals[x[0]] || ""; i.setAttribute("autocapitalize", "characters");
           f.appendChild(i); g.appendChild(f); ins[x[0]] = i;
+          i.classList.toggle("diff", !!ob && ob[x[0]] != null && i.value.trim() !== String(ob[x[0]] || "").trim());
+          i.addEventListener("input", function(){ i.classList.toggle("diff", !!ob && ob[x[0]] != null && i.value.trim() !== String(ob[x[0]] || "").trim()); });
         });
         txt.hidden = editing; frm.hidden = !editing; eb.textContent = editing ? "Done" : "Edit";
+        allb.hidden = !LB.some(function(x){ return dif(x[0]); });
       }
       eb.addEventListener("click", function(){
         if(editing){
           LB.forEach(function(x){ vals[x[0]] = ins[x[0]].value.trim(); });
-          lsSet(OV_KEY, JSON.stringify({ k: key, v: vals }));
+          save();
         }
         editing = !editing; paint();
       });
@@ -218,12 +230,13 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
         var base = { cs: String(h.callsign || ""), date: h.dateLocal || "", arr: d, variant: h.variant || "", routing: h.routing || "", release: h.release || "", tail: h.tail || "", nose: h.nose || "" };
         key = [h.callsign, h.dateLocal, h.tail].join("|");
         var sv = lsJSON(OV_KEY);
+        ob = JSON.parse(JSON.stringify(base));
         vals = base;
         if(sv && sv.k === key && sv.v) LB.forEach(function(x){ if(sv.v[x[0]] != null) vals[x[0]] = sv.v[x[0]]; });
-        editing = false; lsSet(OV_KEY, JSON.stringify({ k: key, v: vals })); paint();
+        editing = false; save(); paint();
       });
-      var sv0 = lsJSON(OV_KEY); if(sv0 && sv0.v && sv0.v.cs){ key = sv0.k; vals = sv0.v; paint(); }
-      resetters.push(function(){ vals = null; editing = false; lsDel(OV_KEY); paint(); });
+      var sv0 = lsJSON(OV_KEY); if(sv0 && sv0.v && sv0.v.cs){ key = sv0.k; vals = sv0.v; ob = sv0.b || null; paint(); }
+      resetters.push(function(){ vals = null; ob = null; editing = false; lsDel(OV_KEY); paint(); });
     })();
     addStale(C.warn, function(){ return rt; }, "flight times");
     viewPre.appendChild(C.wrap);
@@ -387,7 +400,20 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       open = false; setDiff(false); lsDel(RT_KEY); lsDel(FMS_KEY); rt = 0; ft = 0;
       setEdited(edited, 0); setEdited(fEdited, 0); render(); refreshStale(); window.dispatchEvent(new Event("fbsync"));
     });
+    var OB_KEY = "orca_ofpb", ofpb = lsJSON(OB_KEY) || {}, dmarks = [];
+    function dmark(k, i){
+      var rb = el("button", "ofpr ofpd", ""); rb.type = "button"; rb.hidden = true; i.parentNode.appendChild(rb);
+      function chk(){ var b = ofpb[k], d = b != null && b !== "" && i.value.trim().toUpperCase() !== String(b).toUpperCase(); i.classList.toggle("diff", d); rb.hidden = !d; if(d) rb.textContent = "OFP " + b; }
+      rb.addEventListener("mousedown", function(e){ e.preventDefault(); });
+      rb.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); i.value = String(ofpb[k]); i.dispatchEvent(new Event("input")); chk(); });
+      i.addEventListener("input", chk); dmarks.push(chk); chk();
+    }
+    dmark("flight", fltIn); dmark("dep", depIn); dmark("arr", arrIn);
+    ["out", "off", "on", "inn"].forEach(function(k){ dmark(k, tIn[k]); });
+    window.addEventListener("fltsync", function(){ dmarks.forEach(function(f){ f(); }); });
+    resetters.push(function(){ ofpb = {}; lsDel(OB_KEY); dmarks.forEach(function(f){ f(); }); });
     window.ofpApply = function(d){
+      ofpb = {}; ["flight", "dep", "arr", "out", "off", "on", "inn"].forEach(function(k){ if(d[k] != null && d[k] !== "") ofpb[k] = String(d[k]); }); lsSet(OB_KEY, JSON.stringify(ofpb));
       function put(i, v){ if(v == null || v === "") return; i.value = String(v); i.dispatchEvent(new Event("input")); }
       put(fltIn, d.flight); put(depIn, d.dep); put(arrIn, d.arr);
       put(tIn.out, d.out); put(tIn.off, d.off); put(tIn.on, d.on); put(tIn.inn, d.inn);
