@@ -178,7 +178,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     // Edit turns the values into fields; Done turns them back. Edits are kept per loaded flight.
     (function(){
       var OV_KEY = "orca_ofpv";
-      var LB = [["date", "Date"], ["arr", "Arrival"], ["variant", "Variant"], ["routing", "Routing"], ["release", "Release"], ["tail", "Tail"], ["nose", "Nose"]];
+      var LB = [["date", "Date"], ["ete", "ETE"], ["arr", "Arrival"], ["variant", "Variant"], ["routing", "Routing"], ["release", "Release"], ["tail", "Tail"], ["nose", "Nose"]];
       var box = el("div", "ofpstrip"); box.hidden = true;
       var head = el("div", "ofph"); head.appendChild(el("span", null, "From OFP"));
       var eb = el("button", "ofpe", "Edit"); eb.type = "button"; head.appendChild(eb); box.appendChild(head);
@@ -203,7 +203,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
         box.hidden = false;
         var l1 = el("div"), l2 = el("div"), l3 = el("div");
         txt.appendChild(l1); txt.appendChild(l2); txt.appendChild(l3);
-        l1.appendChild(document.createTextNode(vals.cs + " ")); put(l1, "", vals.date, "date"); dot(l1); put(l1, "Arrival", vals.arr, "arr");
+        l1.appendChild(document.createTextNode(vals.cs + " ")); put(l1, "", vals.date, "date"); dot(l1); put(l1, "ETE", vals.ete, "ete"); dot(l1); put(l1, "Arrival", vals.arr, "arr");
         put(l2, "Variant", vals.variant, "variant"); dot(l2); put(l2, "Routing", vals.routing, "routing"); dot(l2); put(l2, "Release", vals.release, "release");
         put(l3, "Tail", vals.tail, "tail"); dot(l3); put(l3, "Nose", vals.nose, "nose");
         var g = el("div", "ofpg"); frm.appendChild(g); ins = {};
@@ -227,7 +227,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       window.addEventListener("navlogloaded", function(ev){
         var h = (ev.detail && ev.detail.h) || {};
         var d = h.onTimeDelta ? String(h.onTimeDelta) + (h.onTimeFlag === "E" ? " early" : " late") : "";
-        var base = { cs: String(h.callsign || ""), date: h.dateLocal || "", arr: d, variant: h.variant || "", routing: h.routing || "", release: h.release || "", tail: h.tail || "", nose: h.nose || "" };
+        var base = { cs: String(h.callsign || ""), date: h.dateLocal || "", ete: h.ete || "", arr: d, variant: h.variant || "", routing: h.routing || "", release: h.release || "", tail: h.tail || "", nose: h.nose || "" };
         key = [h.callsign, h.dateLocal, h.tail].join("|");
         var sv = lsJSON(OV_KEY);
         ob = JSON.parse(JSON.stringify(base));
