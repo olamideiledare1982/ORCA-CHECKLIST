@@ -335,3 +335,4 @@ td.gov,th.gov{background:var(--warn-bg,rgba(240,170,40,.16))}
 .cpd>summary::-webkit-details-marker{display:none}
 .cpd>summary::after{content:'\25BE'}
 .cpd[open]>summary::after{content:'\25B4'}
+.pre .pi td:first-child{white-space:nowrap;padding-right:10px}
