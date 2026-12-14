@@ -1147,7 +1147,6 @@ function renderPre() {
 api.viewPdf = viewPdf;
 api.hasPdf = function () { var k = pdfKey(); return k ? pdfdb.get(k).then(function (r) { return !!r; }).catch(function () { return false; }) : Promise.resolve(false); };
 api.reset = function () {
-  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('navlog:s:') === 0) store.del(k); }); } catch (eK) {}
   ['navlog:pinit', RSV_KEY].forEach(function (k) { store.del(k); });
   store.set('navlog:blank', 1);
   F = null; ST = null; KEY = null; piCtx = null; rsvCtx = null; showEmpty();
