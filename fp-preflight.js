@@ -338,12 +338,11 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
         '<div><b>Caution:</b> do not rely on visible airframe ice to turn engine anti-ice on. Waiting until buildup shows may cause severe engine damage or flameout.</div>' +
         '<div><b>Above 10&deg;C:</b> no engine anti-ice when OAT on the ground is above 10&deg;C. No engine or wing anti-ice when TAT in flight is above 10&deg;C.</div>' +
         ((is763 || all) ? '<div><b>' + (all ? "763 " : "") + 'MEL:</b> an inoperative engine anti-ice valve in the open position is allowed for dispatch.</div>' : '') +
-        '<div><b>&#9733; Memory recall:</b> the 10&deg;C figures are starred in the Flight Manual. Pilots are responsible for committing starred items to memory.</div>' +
         '<div class="dnote">Flight Manual Limitations 1.30.2, 1.30.3 (AD 2011-16-02); Supplementary Procedures, Cold Weather Operations. The Flight Manual governs.</div></div>';
     }
     var AI_COM = [["sec", "Icing conditions exist"],
-      ["Ground and takeoff", "OAT <b class=\"mrs\">&#9733;10&deg;C or below</b>, and visible moisture (cloud, fog or mist 1 mi or less, rain, snow, sleet, ice crystals), or snow, standing water or slush that can be ingested or freeze on the engine"],
-      ["In flight", "TAT <b class=\"mrs\">&#9733;10&deg;C or below</b>, and visible moisture"],
+      ["Ground and takeoff", "OAT 10&deg;C or below, and visible moisture (cloud, fog or mist 1 mi or less, rain, snow, sleet, ice crystals), or snow, standing water or slush that can be ingested or freeze on the engine"],
+      ["In flight", "TAT 10&deg;C or below, and visible moisture"],
       ["sec", "Engine anti-ice ON"],
       ["When", "Icing conditions exist or are anticipated, except climb and cruise below &minus;40&deg;C SAT"],
       ["Descent", "ON before and during descent in icing conditions (TAT 10&deg;C or below with visible moisture, including below &minus;40&deg;C SAT)"]];
