@@ -383,6 +383,14 @@
   .dtab th.rl{text-align:left;color:#fff;background:var(--head)}
   .dtab td{color:var(--text,#cdd8e8)}
   .dtab td small{display:block;color:var(--dim)}
+  .dtab tr.tsr td{color:#ff8a8a;font-weight:700}
+  .rulim{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin-top:8px;padding:8px 12px;background:var(--surface);border:1px solid var(--border2);border-radius:10px;color:var(--text);font:inherit;font-size:15px;touch-action:manipulation}
+  .rulim i{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px}
+  .rulim[aria-expanded="true"] i{transform:rotate(225deg)}
+  .runotes{margin-top:6px;font-size:14px;line-height:1.4}
+  .runotes>div{padding:5px 2px;border-bottom:1px solid var(--border)}
+  .runotes>div:last-child{border-bottom:none}
+  .runotes b{font-weight:600}
   .dnote{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.5}
   .ofpstrip{margin-top:12px;border-top:1px dashed var(--border2);padding-top:8px}
   .ofph{display:flex;justify-content:space-between;align-items:center;font:700 10px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
