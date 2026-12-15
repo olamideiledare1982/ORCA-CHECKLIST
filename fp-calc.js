@@ -8,6 +8,11 @@ var el = FP.el, inp = FP.inp, field = FP.field, lsJSON = FP.lsJSON, lsSet = FP.l
     resetters = FP.resetters, mkCard = FP.mkCard, view = FP.viewFuel, FMD = FP.FM;
 var EO2_KEY = "orca_eo2";
 var list = el("div", "clist"); list.style.gridColumn = "1/-1"; view.appendChild(list);
+var grid = el("div", "tgrid"), panel = el("div", "tpanel"), panelHead = el("div", "tph"), panelTitle = el("h2", "tpt", ""), panelX = el("button", "tpx", "\u00D7");
+panelX.type = "button"; panelX.setAttribute("aria-label", "Close");
+panelHead.appendChild(panelTitle); panelHead.appendChild(panelX); panel.appendChild(panelHead); panel.hidden = true;
+var openRow = null;
+panelX.addEventListener("click", function(){ if(openRow) openRow.close(); });
 
 function num(s){
   s = String(s == null ? "" : s).trim().replace(",", ".");
@@ -23,27 +28,31 @@ function typeName(t){
 }
 
 // Airplane: one dropdown at the top of the Calc tab; every calculator uses it (shared with Preflight).
-var listeners = [], lastD = null, apTag, apBtn, apSel;
+var listeners = [], lastD = null, apTag, apBtn, apBtns = [];
 (function(){
-  var w = el("div", "capw");
+  var w = el("div", "capw"), bw = el("div", "capb");
   w.appendChild(el("span", "clab", "Airplane"));
-  apSel = document.createElement("select"); apSel.className = "capsel"; apSel.setAttribute("aria-label", "Airplane");
-  FC.TYPES.forEach(function(t){ var o = document.createElement("option"); o.value = t; o.textContent = typeName(t); apSel.appendChild(o); });
-  apSel.addEventListener("change", function(){
-    var o = lsJSON(AOA_KEY) || {}; o.ap = apSel.value; lsSet(AOA_KEY, JSON.stringify(o));
-    window.dispatchEvent(new Event("apsync"));
+  FC.TYPES.forEach(function(t){
+    var b = el("button", "capbtn", t); b.type = "button"; b.dataset.t = t;
+    b.addEventListener("click", function(){
+      var o = lsJSON(AOA_KEY) || {}; o.ap = t; lsSet(AOA_KEY, JSON.stringify(o));
+      window.dispatchEvent(new Event("apsync"));
+    });
+    bw.appendChild(b); apBtns.push(b);
   });
+  w.appendChild(bw);
+  var w2 = el("div", "capt");
   apTag = el("span", "ctag"); apBtn = el("button", "ctapb", ""); apBtn.type = "button"; apBtn.hidden = true;
   apBtn.addEventListener("click", function(){
     var o = lsJSON(AOA_KEY) || {}; if(!o.of) return; o.ap = o.of; lsSet(AOA_KEY, JSON.stringify(o));
     window.dispatchEvent(new Event("apsync"));
   });
-  w.appendChild(apSel); w.appendChild(apTag); w.appendChild(apBtn);
-  list.appendChild(w);
+  w2.appendChild(apTag); w2.appendChild(apBtn);
+  list.appendChild(w); list.appendChild(w2); list.appendChild(grid); list.appendChild(panel);
 })();
 function paintAp(){
   var t = curType(), o = lsJSON(AOA_KEY) || {};
-  apSel.value = t;
+  apBtns.forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.t === t ? "true" : "false"); });
   apBtn.hidden = true; apTag.className = "ctag";
   if(o.of && FC.TYPES.indexOf(o.of) >= 0){
     if(o.of === t){ apTag.textContent = "from OFP"; apTag.classList.add("ofp"); }
@@ -86,33 +95,44 @@ function seg(opts, val, onPick){
 }
 function numIn(ph){ return inp({ inputmode: "decimal", placeholder: ph || "---" }); }
 
-// Accordion row: title bar + panel. Several can be open at once. The bar shows the result on the right.
-function row(title, sub, content, red){
-  var s = el("section", "crow");
-  var h = el("button", "crh" + (red ? " red" : "")); h.type = "button"; h.setAttribute("aria-expanded", "false");
-  var t = el("span", "crt"); var subEl = el("span", "crs", sub); t.appendChild(el("span", "crn", title)); t.appendChild(subEl);
-  var r = el("span", "crv"), r1 = el("span", "crv1", "--"), r2 = el("span", "crv2"); r.appendChild(r1); r.appendChild(r2);
-  h.appendChild(t); h.appendChild(r); h.appendChild(el("span", "crx", "\u203A"));
-  var p = el("div", "crb"); p.hidden = true; p.appendChild(content);
+// Result tile + shared input panel. Tapping a tile opens its calculator in the panel below the grid (one at a time).
+function row(title, sub, content, red, wide){
+  var h = el("button", "ctile" + (red ? " red" : "") + (wide ? " wide" : "")); h.type = "button"; h.setAttribute("aria-expanded", "false");
+  h.appendChild(el("span", "tt", title));
+  var r1 = el("span", "big mute", "--"), r2 = el("span", "sm"), sp = el("span", "sp");
+  if(wide){ h.appendChild(sp); } else { h.appendChild(r1); }
+  h.appendChild(r2);
+  content.hidden = true; panel.appendChild(content);
+  grid.appendChild(h);
+  var me = { close: function(){
+    content.hidden = true; panel.hidden = true; h.setAttribute("aria-expanded", "false"); openRow = null;
+  } };
   h.addEventListener("click", function(){
-    var o = p.hidden; p.hidden = !o; h.setAttribute("aria-expanded", o ? "true" : "false");
+    if(openRow === me){ me.close(); return; }
+    if(openRow) openRow.close();
+    openRow = me; content.hidden = false; panel.hidden = false; panelTitle.textContent = title;
+    h.setAttribute("aria-expanded", "true");
+    try{ panel.scrollIntoView({ block: "nearest", behavior: "smooth" }); }catch(e){}
   });
-  s.appendChild(h); s.appendChild(p);
-  list.appendChild(s);
-  // bar(main, small): main may be a string or an array of [text, cls] parts joined by spaces/dots.
   function put(node, v){
     node.textContent = "";
     if(v == null || v === "") return;
     if(typeof v === "string"){ node.textContent = v; return; }
-    v.forEach(function(x, i){
-      if(i) node.appendChild(document.createTextNode(x[2] || " "));
-      var sp = el("span", x[1] || null, x[0]); node.appendChild(sp);
-    });
+    v.forEach(function(x, i){ if(i) node.appendChild(document.createTextNode(" \u00B7 ")); node.appendChild(el("span", x[1] || null, x[0])); });
   }
-  return { sub: function(v){ subEl.textContent = v; }, bar: function(main, small){
-    var empty = main == null || main === "";
-    r1.className = "crv1" + (empty ? " mute" : ""); put(r1, empty ? "--" : main); put(r2, small);
-  } };
+  return {
+    sub: function(v){ if(wide) r2.textContent = v; },
+    spd: function(list){
+      sp.textContent = "";
+      if(!list){ sp.appendChild(el("span", "big mute", "--")); return; }
+      list.forEach(function(x){ var c = el("span", "spc"); c.appendChild(el("small", null, x[0])); c.appendChild(el("b", "sv sv-" + x[2], String(x[1]))); sp.appendChild(c); });
+    },
+    bar: function(main, small){
+      if(wide) return;
+      var empty = main == null || main === "";
+      r1.className = "big" + (empty ? " mute" : ""); put(r1, empty ? "--" : main); put(r2, small);
+    }
+  };
 }
 function body(){ var d = el("div", "cbody"); return d; }
 function note(txt){ return el("div", "hint", txt); }
@@ -153,7 +173,7 @@ var DISC = "Reference aid only. The Flight Manual and OFP govern.";
     out.textContent = "";
     var wsrc = wChip.get() === "OFP" ? " (OFP " + (mode === "landing" ? "LW" : "TOW") + ")" : (w !== null ? " (typed)" : "");
     R.sub(t + ", " + (mode === "landing" ? "Landing, flaps " + lf : "Takeoff") + (w !== null ? ", " + w.toFixed(1) + wsrc : ""));
-    R.bar(null);
+    R.spd(null);
     src.textContent = (FC.VREF[t] ? "VREF: FM " + FC.VREF[t].sec + ". " : "") + "Flap maneuvering speeds: FM 3.150.5. Whole knots. " + DISC;
     if(w === null){ out.appendChild(el("div", "hint", "Enter weight.")); return; }
     var r = FC.bugs(t, mode, w, { landingFlaps: lf });
@@ -168,9 +188,7 @@ var DISC = "Reference aid only. The Flight Manual and OFP govern.";
       d.classList.add("sp-" + x.key);
       out.appendChild(d);
     });
-    var v = bp[0], rest = bp.slice(1).map(function(x){ return [(x.key === "cms" ? "CMS" : x.key === "f5" ? "F5" : "F1") + " " + x.kt, "sv sv-" + x.key, " \u00B7 "]; });
-    rest.forEach(function(x, i){ if(i === 0) x[2] = " "; });
-    R.bar([["VREF " + v.kt, "sv sv-vref30"]], rest);
+    R.spd(bp.map(function(x){ return [x.key === "vref30" ? "VREF" : x.key === "cms" ? "CMS" : x.key === "f5" ? "F5" : "F1", x.kt, x.key]; }));
   }
   wIn.addEventListener("input", calc);
   cbi.addEventListener("change", function(){ show1 = cbi.checked; calc(); });
@@ -178,7 +196,7 @@ var DISC = "Reference aid only. The Flight Manual and OFP govern.";
   paintChip();
   listeners.push(calc);
   resetters.push(function(){ wIn.value = ""; wChip.set(""); calc(); });
-  R = row("Bug speeds", "", b);
+  R = row("Bug speeds", "", b, false, true);
   calc();
 })();
 
@@ -212,6 +230,32 @@ var DISC = "Reference aid only. The Flight Manual and OFP govern.";
   window.addEventListener("navlogloaded", function(){ chip.set(""); paintChip(); paint(); });
   FP.resetters.push(function(){ chip.set(""); setTimeout(paint, 0); });
   paintChip(); paint();
+})();
+
+// ───────── Holding speed (quick rule) ─────────
+(function(){
+  var b = body(), R;
+  var wIn = numIn();
+  b.appendChild(field("Weight (k lb)", wIn));
+  var out = el("div", "cout"); b.appendChild(out);
+  b.appendChild(note("Use when the FMC shows no holding speed. VREF 30 + 100 above FL250: FM 3.140.4. VREF 30 + 80 at or below FL250: Boeing FCTM 4.25 (not United-specific). Max holding speeds are on Preflight > Differences. " + DISC));
+  function calc(){
+    var t = curType(), w = num(wIn.value);
+    out.textContent = ""; R.bar(null, "FL250+ \u00B7 below");
+    if(w === null){ out.appendChild(el("div", "hint", "Enter weight.")); return; }
+    var r = FC.holdQuick(t, w);
+    if(!r.ok){ out.appendChild(el("div", "msg", r.error === "range" ? "Weight is outside the FM VREF table for the " + typeName(t) + "." : "Enter a weight.")); return; }
+    [["VREF 30", "base", r.vref30, true], ["Above FL250", "VREF 30 + 100", r.aboveFl250], ["FL250 and below", "VREF 30 + 80", r.atOrBelowFl250]].forEach(function(x){
+      var d = el("div", "brow" + (x[3] ? " base" : ""));
+      var l = el("span", "bl"); l.appendChild(el("span", "bn", x[0])); l.appendChild(el("span", "bf", x[1]));
+      d.appendChild(l); d.appendChild(el("span", "bv", String(x[2]))); out.appendChild(d);
+    });
+    R.bar(String(r.aboveFl250), "FL250+ \u00B7 below " + r.atOrBelowFl250);
+  }
+  wIn.addEventListener("input", calc); listeners.push(calc);
+  resetters.push(function(){ wIn.value = ""; calc(); });
+  R = row("Holding speed", "Quick rule when the FMC has none", b);
+  calc();
 })();
 
 // ───────── Engine out driftdown ─────────
@@ -287,33 +331,7 @@ var DISC = "Reference aid only. The Flight Manual and OFP govern.";
   });
   listeners.push(calc);
   resetters.push(function(){ wIn.value = ""; isaIn.value = ""; typed.s = typed.a = ""; lsDel(EO2_KEY); calc(); });
-  R = row("Engine out driftdown", "Speed and level-off altitude", b, true);
-  calc();
-})();
-
-// ───────── Holding speed (quick rule) ─────────
-(function(){
-  var b = body(), R;
-  var wIn = numIn();
-  b.appendChild(field("Weight (k lb)", wIn));
-  var out = el("div", "cout"); b.appendChild(out);
-  b.appendChild(note("Use when the FMC shows no holding speed. VREF 30 + 100 above FL250: FM 3.140.4. VREF 30 + 80 at or below FL250: Boeing FCTM 4.25 (not United-specific). Max holding speeds are on Preflight > Differences. " + DISC));
-  function calc(){
-    var t = curType(), w = num(wIn.value);
-    out.textContent = ""; R.bar(null);
-    if(w === null){ out.appendChild(el("div", "hint", "Enter weight.")); return; }
-    var r = FC.holdQuick(t, w);
-    if(!r.ok){ out.appendChild(el("div", "msg", r.error === "range" ? "Weight is outside the FM VREF table for the " + typeName(t) + "." : "Enter a weight.")); return; }
-    [["VREF 30", "base", r.vref30, true], ["Above FL250", "VREF 30 + 100", r.aboveFl250], ["FL250 and below", "VREF 30 + 80", r.atOrBelowFl250]].forEach(function(x){
-      var d = el("div", "brow" + (x[3] ? " base" : ""));
-      var l = el("span", "bl"); l.appendChild(el("span", "bn", x[0])); l.appendChild(el("span", "bf", x[1]));
-      d.appendChild(l); d.appendChild(el("span", "bv", String(x[2]))); out.appendChild(d);
-    });
-    R.bar([["FL250+ " + r.aboveFl250]], [["below " + r.atOrBelowFl250]]);
-  }
-  wIn.addEventListener("input", calc); listeners.push(calc);
-  resetters.push(function(){ wIn.value = ""; calc(); });
-  R = row("Holding speed", "Quick rule when the FMC has none", b);
+  R = row("Engine out", "Speed and level-off altitude", b, true);
   calc();
 })();
 
