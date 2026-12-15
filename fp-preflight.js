@@ -316,7 +316,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     // ── Differences card (757/767 differences card, 19 SEP 25, 756DIFF) ──
     var D = mkCard("757/767 Differences");
     // Takeoff pitch (FCTM 757/767 3.9) and cold-weather run-ups (Flight Manual SP 5.10.4, 5.10.5, 5.10.9; Limitations 1.30.2). 767-200 is not flown.
-    var PIT = { "752": ['<small>F1</small>10.3<small>F5</small>10.0<small>F15</small>9.5<small>F20</small>8.5', "12.3"], "753": ['7.5<small>F5/15/20</small>', "9.5"], "763": ['7.5<small>F5/15/20</small>', "9.6"], "764": ['6.9<small>F5/15/20</small>', "9.4"] };
+    var PIT = { "752": ['<small>F1</small>10.3<small>F5</small>10.0<small>F15</small>9.5<small>F20</small>8.5', "12.3", '<small>F1</small>10.9<small>F5</small>10.4<small>F15</small>10.2<small>F20</small>9.8'], "753": ['7.5<small>F5/15/20</small>', "9.5", '8.5<small>F5/15/20</small>'], "763": ['7.5<small>F5/15/20</small>', "9.6", '8.0<small>F5/15/20</small>'], "764": ['6.9<small>F5/15/20</small>', "9.4", '7.2<small>F5/15/20</small>'] };
     var RUA = ["60% N1", "10 sec", "&le; 60 min", "60% N1, ~10 sec"], RUB = ["50% N1", "<span style=\"font-size:12px\">Momentary</span>", "&le; 30 min", "50% N1, ~1 sec"], RUC = ["60% N1", "30 sec", "&le; 30 min", "60% N1, ~30 sec"];
     var RU = { "752": RUA, "753": RUA, "763": RUB, "764": RUC }, RUL = ["Thrust", "Time", "Interval", "T/O static"];
     function ruOpen(){ return lsGet("orca_ru_lim") === "1"; }
@@ -328,18 +328,18 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
         '<div><b>Max without run-up:</b> 30 min (15 min if not verified ice-free)</div>' +
         '<div><b>Taxi:</b> 35% N1 max in congested areas</div>' +
         '<div><b>Takeoff:</b> static run-up before the roll</div>' +
-        '<div class="dnote">Flight Manual SP 5.10.4, 5.10.5, 5.10.9; Limitations 1.30.2. Takeoff pitch: FCTM 757/767 3.9. The manuals govern.</div></div>';
+        '<div class="dnote">Flight Manual SP 5.10.4, 5.10.5, 5.10.9; Limitations 1.30.2. Takeoff pitch: FCTM 757/767 3.9 and 3.38. Tail strike pitch is the same with one engine inoperative. The manuals govern.</div></div>';
     }
     function addOne(id){
       var pt = PIT[id], ru = RU[id]; if(!pt) return "";
       function r(l, v, c){ return '<tr' + (c ? ' class="' + c + '"' : '') + '><th class="rl">' + l + '</th><td>' + v + '</td></tr>'; }
-      return '<div style="overflow-x:auto;margin-top:14px"><table class="dtab"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th>Pitch (&deg;)</th><th>' + id + '</th></tr></thead><tbody>' + r("Normal liftoff", pt[0]) + r("Tail strike", pt[1], "tsr") + '</tbody></table></div>' +
+      return '<div style="overflow-x:auto;margin-top:14px"><table class="dtab"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th>Pitch (&deg;)</th><th>' + id + '</th></tr></thead><tbody>' + r("Normal liftoff", pt[0]) + r("Eng out liftoff", pt[2]) + r("Tail strike", pt[1], "tsr") + '</tbody></table></div>' +
         '<div class="dnote" style="margin:14px 0 4px">Run-ups apply with engine anti-ice ON and OAT 3&deg;C or below.</div><div style="overflow-x:auto"><table class="dtab"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th>Run-ups</th><th>' + id + '</th></tr></thead><tbody>' + ru.map(function(v, i){ return r(RUL[i], v); }).join("") + '</tbody></table></div>' + ruNotes(id === "763", false);
     }
     function addAll(){
       var ids = ["752", "753", "763", "764"], cg = '<colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>';
       function row(l, f, c){ return '<tr' + (c ? ' class="' + c + '"' : '') + '><th class="rl">' + l + '</th>' + ids.map(function(i){ return '<td>' + f(i) + '</td>'; }).join("") + '</tr>'; }
-      return '<div style="overflow-x:auto;margin-top:14px"><table class="dtab">' + cg + '<thead><tr><th>Pitch (&deg;)</th><th>752</th><th>753</th><th>763</th><th>764</th></tr></thead><tbody>' + row("Normal liftoff", function(i){ return PIT[i][0]; }) + row("Tail strike", function(i){ return PIT[i][1]; }, "tsr") + '</tbody></table></div>' +
+      return '<div style="overflow-x:auto;margin-top:14px"><table class="dtab">' + cg + '<thead><tr><th>Pitch (&deg;)</th><th>752</th><th>753</th><th>763</th><th>764</th></tr></thead><tbody>' + row("Normal liftoff", function(i){ return PIT[i][0]; }) + row("Eng out liftoff", function(i){ return PIT[i][2]; }) + row("Tail strike", function(i){ return PIT[i][1]; }, "tsr") + '</tbody></table></div>' +
         '<div class="dnote" style="margin:14px 0 4px">Run-ups apply with engine anti-ice ON and OAT 3&deg;C or below.</div><div style="overflow-x:auto"><table class="dtab">' + cg + '<thead><tr><th>Run-ups</th><th>752</th><th>753</th><th>763</th><th>764</th></tr></thead><tbody>' + RUL.map(function(l, k){ return row(l, function(i){ return RU[i][k]; }); }).join("") + '</tbody></table></div>' + ruNotes(false, true);
     }
     var FLARE = '<div style="overflow-x:auto;margin-top:14px"><table class="dtab"><colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup><thead><tr><th>Flare height</th><th colspan="3">All types: 757 and 767</th></tr></thead><tbody>' +
