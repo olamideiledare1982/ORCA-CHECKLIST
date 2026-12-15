@@ -1129,7 +1129,22 @@ function renderPre() {
   C.mel = card('mel', '<h3 class="fold" role="button" tabindex="0">MEL / placard info' + '</h3><div class="lines">' + lines(melL) + '</div>');
   C.rem = card('rem', '<h3 class="fold" role="button" tabindex="0">Dispatcher remarks' + '</h3><div class="lines">' + lines(remL) + '</div>');
   C.sys = card('sys', '<h3 class="fold" role="button" tabindex="0">System info' + '</h3><div class="lines">' + lines(sysL, true) + '</div>');
-  var vp = '<span class="chip">Init <b>' + esc((rt.initialLevel || '').replace('F', 'FL')) + '</b></span>' + (rt.vertical || []).map(function (x) { return '<span class="chip">' + esc(x.fix) + ' → <b>' + esc(x.level.replace('F', 'FL')) + '</b></span>'; }).join('');
+  // Vertical profile: climb and cruise levels only. Drop anything after T/D (descent levels).
+  var vertical = (function () {
+    var v = rt.vertical || [], td = -1, i;
+    for (i = 0; i < W.length; i++) if (W[i].pseudo === 'T/D') { td = i; break; }
+    if (td >= 0) {
+      var after = {};
+      for (i = td + 1; i < W.length; i++) after[W[i].ident] = 1;
+      var keep = [];   // the list runs along the route, so stop at the first fix past T/D
+      for (i = 0; i < v.length; i++) { if (after[v[i].fix]) break; keep.push(v[i]); }
+      return keep;
+    }
+    var out = [], prev = null;
+    for (i = 0; i < v.length; i++) { var L = parseInt(String(v[i].level).replace(/\D/g, ''), 10); if (prev !== null && L < prev) break; out.push(v[i]); prev = L; }
+    return out;
+  })();
+  var vp = '<span class="chip">Init <b>' + esc((rt.initialLevel || '').replace('F', 'FL')) + '</b></span>' + vertical.map(function (x) { return '<span class="chip">' + esc(x.fix) + ' → <b>' + esc(x.level.replace('F', 'FL')) + '</b></span>'; }).join('');
   // PERF INIT / PERF DATA: values read from the OFP, each tagged with how it reaches the FMC.
   (function () {
     var rsv = rsvEntry(G), df = rt.perf ? String(rt.perf) : '', k = rsvKey(G), st = store.get('navlog:pinit');
