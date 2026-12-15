@@ -417,7 +417,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       function put(i, v){ if(v == null || v === "") return; i.value = String(v); i.dispatchEvent(new Event("input")); }
       put(fltIn, d.flight); put(depIn, d.dep); put(arrIn, d.arr);
       put(tIn.out, d.out); put(tIn.off, d.off); put(tIn.on, d.on); put(tIn.inn, d.inn);
-      if(d.ap && FM.airplanes.some(function(a){ return a.id === d.ap; })){ apSel.value = d.ap; apSel.dispatchEvent(new Event("change")); }
+      if(d.ap && FM.airplanes.some(function(a){ return a.id === d.ap; })){ var oo = lsJSON(AOA_KEY) || {}; oo.of = d.ap; lsSet(AOA_KEY, JSON.stringify(oo)); apSel.value = d.ap; apSel.dispatchEvent(new Event("change")); }
       // FMS data is never filled from the OFP: typing it is the pilot's own cross-check against the plan.
     };
     setEdited(edited, rt); setEdited(fEdited, ft); render();
