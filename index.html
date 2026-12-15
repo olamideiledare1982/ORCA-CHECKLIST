@@ -330,6 +330,21 @@
   .etpnav .btn[aria-pressed="true"]{background:#0b2a47;border-color:#2b9bf0;color:#fff}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
   .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:end}
+  /* Flight tile (v170) */
+  .ftile{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px;color:var(--text);font:inherit;margin:0 0 10px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:0}
+  .ftile.on{border-color:#2b9bf0;background:rgba(0,119,200,.12)}
+  .ftile .fband{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+  .ftile .fbr{font-family:var(--mono);color:#7cc7ff;text-transform:none;letter-spacing:0}
+  .ftile .frt{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .ftile .frt b{font-size:26px;font-weight:800;letter-spacing:.01em}
+  .ftile .fdate{font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .ftile .fgrid{display:grid;grid-template-columns:auto auto 1fr;gap:14px;align-items:end}
+  .ftile .fgrid small{display:block;font-size:10px;color:var(--dim);letter-spacing:.05em}
+  .ftile .fgrid b{font-family:var(--mono);font-size:16px}
+  .ftile .fpill{justify-self:end;font-family:var(--mono);font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+  .fpill.early{color:#7cc7ff}.fpill.late{color:var(--wp)}.fpill.ontime{color:var(--done)}
+  .ftx{margin-left:auto;background:transparent;border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:20px;line-height:1;width:34px;height:34px}
+  .card[hidden]{display:none}
   .fltc .in{min-height:40px;padding:5px 8px}
   .fltc .row4 .in{text-align:center;padding-left:2px;padding-right:2px}
   .fltc .tile{padding:6px 10px}

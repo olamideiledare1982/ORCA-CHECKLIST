@@ -188,6 +188,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       allb.addEventListener("click", function(){ if(!ob) return; LB.forEach(function(x){ if(ob[x[0]] != null) vals[x[0]] = ob[x[0]]; }); editing = false; save(); paint(); });
       C.body.appendChild(box);
       var key = "", vals = null, ob = null, ins = {}, editing = false;
+      FP.ofpv = function(){ return vals; };
       function dif(k){ return !!ob && ob[k] != null && String(vals[k] || "").trim() !== String(ob[k] || "").trim(); }
       function save(){ lsSet(OV_KEY, JSON.stringify({ k: key, v: vals, b: ob })); }
       function put(par, lab, v, k){
@@ -216,6 +217,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
         });
         txt.hidden = editing; frm.hidden = !editing; eb.textContent = editing ? "Done" : "Edit";
         allb.hidden = !LB.some(function(x){ return dif(x[0]); });
+        if(FP.ftRefresh) FP.ftRefresh();
       }
       eb.addEventListener("click", function(){
         if(editing){
@@ -240,6 +242,45 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     })();
     addStale(C.warn, function(){ return rt; }, "flight times");
     viewPre.appendChild(C.wrap);
+    // Flight tile: summary band (release, type and tail, route, date, OUT to IN, ETE, early/late). The Flight card below is its panel.
+    (function(){
+      var OPEN = "orca_ft_open";
+      var ft = el("button", "ftile"); ft.type = "button";
+      var band = el("div", "fband"), bl = el("span", "fbl"), br = el("span", "fbr"); band.appendChild(bl); band.appendChild(br);
+      var rt = el("div", "frt"), rtx = el("b"), rd = el("span", "fdate"); rt.appendChild(rtx); rt.appendChild(rd);
+      var g = el("div", "fgrid"), g1 = el("div"), g2 = el("div"), pill = el("span", "fpill");
+      var s1 = el("small", null, "OUT → IN"), b1 = el("b"), s2 = el("small", null, "ETE"), b2 = el("b");
+      g1.appendChild(s1); g1.appendChild(b1); g2.appendChild(s2); g2.appendChild(b2); g.appendChild(g1); g.appendChild(g2); g.appendChild(pill);
+      ft.appendChild(band); ft.appendChild(rt); ft.appendChild(g);
+      var close = el("button", "ftx", "×"); close.type = "button"; close.setAttribute("aria-label", "Close");
+      C.card.querySelector(".ch").appendChild(close);
+      function isOpen(){ return lsGet(OPEN) === "1"; }
+      function paintOpen(){ var o = isOpen(); C.card.hidden = !o; ft.classList.toggle("on", o); ft.setAttribute("aria-expanded", o ? "true" : "false"); }
+      function setOpen(o){ lsSet(OPEN, o ? "1" : "0"); paintOpen(); window.dispatchEvent(new Event("ftilechange")); }
+      ft.addEventListener("click", function(){ setOpen(!isOpen()); });
+      close.addEventListener("click", function(){ setOpen(false); });
+      window.addEventListener("ptilesclose", function(){ setOpen(false); });
+      function t4(v){ v = String(v || "").trim(); return v || "--"; }
+      function refresh(){
+        var v = (FP.ofpv && FP.ofpv()) || {};
+        var cs = String(fltIn.value || v.cs || "").trim(), rel = String(v.release || "").trim();
+        bl.textContent = (cs || "---") + (rel ? " · RELEASE " + rel : "");
+        var ap = apSel.options[apSel.selectedIndex]; br.textContent = ((ap && ap.text) || "") + (v.tail ? " · " + v.tail : "");
+        rtx.textContent = (depIn.value || "---").toUpperCase() + " → " + (arrIn.value || "---").toUpperCase();
+        rd.textContent = v.date || "";
+        b1.textContent = t4(tIn.out.value) + " → " + t4(tIn.inn.value);
+        var e = String(v.ete || "").replace(/^0/, ""); b2.textContent = e || "--";
+        var a = String(v.arr || "").trim();
+        pill.className = "fpill" + (/early/i.test(a) ? " early" : /late/i.test(a) ? " late" : " ontime");
+        pill.textContent = a ? a : (v.ete ? "On time" : ""); pill.hidden = !pill.textContent;
+        if(a && !/early|late/i.test(a)) pill.className = "fpill ontime";
+      }
+      FP.ftRefresh = refresh;
+      [fltIn, depIn, arrIn, tIn.out, tIn.inn].forEach(function(i){ i.addEventListener("input", refresh); i.addEventListener("change", refresh); });
+      apSel.addEventListener("change", refresh);
+      window.addEventListener("navlogloaded", function(){ setTimeout(refresh, 0); });
+      viewPre.insertBefore(ft, C.wrap); paintOpen(); refresh();
+    })();
     var preBrief = document.createElement("div"); preBrief.id = "preBrief"; viewPre.appendChild(preBrief);
     window.mountPreBrief = function(){ try{ if(window.NavLog && window.NavLog.mountPre) window.NavLog.mountPre(preBrief); }catch(e){} };
 

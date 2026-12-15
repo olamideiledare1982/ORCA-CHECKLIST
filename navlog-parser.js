@@ -296,7 +296,7 @@
       var o = { raw: buf.join(' | ') };
       var q;
       if ((q = /\bR(\d{2}[LRC]?)\b/.exec(s))) o.rwy = q[1];
-      if ((q = /\bT(M?\d+)\b/.exec(s))) o.temp = q[1].replace('M', '-');
+      if ((q = /\bT(-?M?\d+)\b/.exec(s))) o.temp = String(parseInt(q[1].replace('M', '-'), 10));   // T16, TM04 and T-04 (cold departures)
       if ((q = /\bA(\d{4})\b/.exec(s))) o.altim = q[1];
       if ((q = /\bW(\d{3})\/(\d{2,3})\b/.exec(s))) { o.wdir = q[1]; o.wspd = q[2]; }
       if ((q = /\b(HW|TW)(\d+)\b/.exec(s))) o.comp = q[1] + q[2];

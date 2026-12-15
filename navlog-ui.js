@@ -494,7 +494,7 @@ function fuelParts(G) {
   }
   P.ci = '<table class="kv"><tr><th>Option</th><th class="r">Time</th><th class="r">Fuel</th></tr>' +
     ci.map(function (r) { return '<tr><td>Fly CI ' + esc(r.label.replace('CI ', '')) + ' instead of ' + esc(G.routing.ci) + '</td><td class="r">' + esc(r.time) + '</td><td class="r">' + (r.fuel > 0 ? '+' : '') + thou(r.fuel) + '</td></tr>'; }).join('') +
-    (per ? '<tr><td>Fuel burned per 1,000 lb extra TOGW</td><td class="r"></td><td class="r">' + thou(per.fuel) + '</td></tr>' : '') + '</table>' +
+    (per ? '<tr><td>Fuel burned per 1,000 lb extra TOGW (lb)</td><td class="r"></td><td class="r">' + esc(String(per.fuel)) + '</td></tr>' : '') + '</table>' +
     '<div style="font-size:12px;color:var(--muted);margin-top:6px">Time: + = minutes gained, − = lost. Fuel: + = extra burn.</div>';
   P.lcl = '<table class="kv"><tr><th>Apt</th><th class="r">Dist</th><th class="r">Time</th><th class="r">Fuel</th></tr>' +
     G.lclApt.map(function (a) { return '<tr><td class="mono">' + esc(a.apt) + '</td><td class="r">' + a.dist + '</td><td class="r">' + esc(a.time) + '</td><td class="r">' + thou(a.fuel) + '</td></tr>'; }).join('') + '</table>';
@@ -719,7 +719,7 @@ function ensureLibs() {
   }).catch(function (e) { libsP = null; throw e; });
   return libsP;
 }
-var PARSER_V = 2;   // bump whenever navlog-parser.js changes what it extracts: saved flights are then re-read from their stored PDF
+var PARSER_V = 3;   // bump whenever navlog-parser.js changes what it extracts: saved flights are then re-read from their stored PDF
 async function readPdf(raw, say) {
   await ensureLibs();
   var buf = new Uint8Array(raw);
@@ -1052,9 +1052,12 @@ api.mountPre = function (host) {
       v[f] = i.value.trim(); var e = v[f] !== piCtx.ofp[f]; if (e) ed = true;
       i.classList.toggle('ed', e); if (u) u.classList.toggle('show', e);
     });
+    PI_F.forEach(function (f) { var sp = preRoot.querySelector('[data-pis="' + f + '"]'); if (sp) sp.textContent = v[f] || '---'; });
+    var ps = preRoot.querySelector('[data-pisrc]'); if (ps) ps.textContent = ed ? 'Edited' : 'From OFP \u00b7 k lb';
     var pa = preRoot.querySelector('[data-piall]'); if (pa) pa.classList.toggle('show', ed);
     if (ed) store.set('navlog:pinit', { k: piCtx.k, v: v }); else store.del('navlog:pinit');
   }
+  window.addEventListener('ftilechange', function () { var ca = preRoot.querySelector('[data-pcall]'); if (ca) ca.hidden = !ftOpen() && !preRoot.querySelector('.ptile.on'); });
   preRoot.addEventListener('input', function (e) { if (e.target.dataset && e.target.dataset.pi) piSave(); });
   preRoot.addEventListener('click', function (e) {
     var pe = e.target.closest && e.target.closest('[data-piedit]');
@@ -1068,15 +1071,16 @@ api.mountPre = function (host) {
       ks.forEach(function (k) { var i = preRoot.querySelector('[data-rsv="' + k + '"]'); if (i) i.value = rsvCtx.ofp[k]; });
       rsvRecalc(); return;
     }
-    var jb = e.target.closest && e.target.closest('[data-jump]');
-    if (jb) {
-      var jc = preRoot.querySelector('[data-card="' + jb.dataset.jump + '"]');
-      if (jc) { var jm = store.get('navlog:prefold') || {}; if (!jc.classList.contains('col')) { jc.classList.add('col'); jm[jb.dataset.jump] = 1; store.set('navlog:prefold', jm); return; } jc.classList.remove('col'); jm[jb.dataset.jump] = 0; store.set('navlog:prefold', jm); jc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-      return;
-    }
-    var h = e.target.closest && e.target.closest('h3.fold'); if (!h) return;
-    var c = h.parentNode, k = c.dataset.card, m = store.get('navlog:prefold') || {};
-    c.classList.toggle('col'); m[k] = c.classList.contains('col') ? 1 : 0; store.set('navlog:prefold', m);
+    var tb = e.target.closest && e.target.closest('[data-tile],[data-pclose],[data-pcall]');
+    if (!tb) return;
+    var m = store.get('navlog:ptiles') || {};
+    if (tb.dataset.pcall != null) { m = {}; } else { var k = tb.dataset.tile || tb.dataset.pclose; m[k] = tb.dataset.tile ? (m[k] ? 0 : 1) : 0; }
+    store.set('navlog:ptiles', m);
+    var any = false;
+    preRoot.querySelectorAll('[data-tile]').forEach(function (t) { var on = !!m[t.dataset.tile]; if (on) any = true; t.classList.toggle('on', on); t.setAttribute('aria-expanded', on ? 'true' : 'false'); var pn = preRoot.querySelector('[data-panel="' + t.dataset.tile + '"]'); if (pn) pn.hidden = !on; });
+    var ca = preRoot.querySelector('[data-pcall]'); if (ca) ca.hidden = !any && !ftOpen();
+    if (tb.dataset.pcall != null) window.dispatchEvent(new Event('ptilesclose'));
+    if (tb.dataset.tile && m[tb.dataset.tile]) { var op = preRoot.querySelector('[data-panel="' + tb.dataset.tile + '"]'); if (op && op.scrollIntoView) op.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   });
   renderPre();
 };
@@ -1106,6 +1110,7 @@ function renderLadder() {
   var P = fuelParts(G);
   box.innerHTML = '<div class="card"><h3>' + P.ladderTitle + '</h3>' + P.ladder + '</div>' + (P.rd ? '<div class="card" style="margin-top:12px"><h3>' + P.rdTitle + '</h3>' + P.rd + '</div>' : '');
 }
+function ftOpen() { try { return localStorage.getItem('orca_ft_open') === '1'; } catch (e) { return false; } }
 function renderPre() {
   try { renderLadder(); } catch (eL) {}
   if (!preRoot) return;
@@ -1116,10 +1121,15 @@ function renderPre() {
     G = rec.length ? store.get('navlog:f:' + rec[0].key) : null; stale = !!G;
   }
   if (!G) { box.innerHTML = ''; return; }
-  var fold = store.get('navlog:prefold') || {}, C = {};
-  function card(k, inner) { var col = fold[k] == null ? (k !== 'flight' && k !== 'pinit' && k !== 'rsv') : fold[k]; return '<div class="card' + (col ? ' col' : '') + '" data-card="' + k + '">' + inner + '</div>'; }
+  var C = {}, TS = {}, opened = store.get('navlog:ptiles') || {};
+  // Each section is a tile (summary) that opens a panel under its row. card() keeps the section body and drops its old accordion heading.
+  function card(k, inner) { return { k: k, inner: inner.replace(/<h3 class="fold"[^>]*>[\s\S]*?<\/h3>/, '') }; }
+  function kf(lb) { return (Math.round(lb / 100) / 10).toFixed(1); }
+  function ptile(k, title, sum, red) { return '<button type="button" class="ptile' + (opened[k] ? ' on' : '') + (red ? ' pamb' : '') + '" data-tile="' + k + '" aria-expanded="' + (opened[k] ? 'true' : 'false') + '"><span class="ptt">' + title + '</span>' + sum + '</button>'; }
+  function ppanel(k, title, inner) { return '<div class="ppanel" data-panel="' + k + '"><div class="pph"><h2>' + title + '</h2><button type="button" class="ppx" data-pclose="' + k + '" aria-label="Close">\u00d7</button></div><div class="ppb">' + inner + '</div></div>'; }
+  function psp(arr) { return '<span class="psp">' + arr.map(function (x) { return '<span><small>' + x[0] + '</small><b' + (x[2] ? ' class="' + x[2] + '"' : '') + (x[3] ? ' data-pis="' + x[3] + '"' : '') + '>' + x[1] + '</b></span>'; }).join('') + '</span>'; }
   function lines(arr, mono) { return arr.length ? arr.map(function (x) { return '<div' + (mono ? ' class="mono" style="font-size:12.5px"' : '') + '>' + esc(x) + '</div>'; }).join('') : '<div style="color:var(--muted)">None parsed \u2013 check the OFP</div>'; }
-  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') + '<div class="jump">' + [['route', 'Routing'], ['pinit', 'Perf Init'], ['fuel', 'Fuel'], ['perf', 'Takeoff/Landing'], ['disp', 'Dispatch']].map(function (j) { return '<button data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</div><div class="grid">';
+  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') ;
   var remL = (h.remarks || []).concat(G.remarksContinued || []), melL = h.mel || [], sysL = h.systemInfo || [], basL = h.basis || [];
   C.disp = card('disp', '<h3 class="fold" role="button" tabindex="0">Dispatch</h3><table class="kv">' +
     tr('Released', esc(h.releasedRules || '') + ' to ' + esc(h.releasedTo || ''), 'mono') +
@@ -1151,6 +1161,7 @@ function renderPre() {
     var ofp = { zfw: wt && wt.ZFW && wt.ZFW.planned ? (wt.ZFW.planned / 1000).toFixed(1) : '', crz: fm.cruiseFL ? 'FL' + fm.cruiseFL : '', ci: rt.ci != null && rt.ci !== '' ? String(rt.ci) : '', rsv: rsv == null ? '' : String(rsv), df: df };
     piCtx = { ofp: ofp, k: k };
     var cur = {}; PI_F.forEach(function (f) { cur[f] = ofp[f]; });
+    piCtx.cur = cur;
     if (st && st.k === k && st.v) PI_F.forEach(function (f) { if (typeof st.v[f] === 'string') cur[f] = st.v[f]; });
     function pr(f, l, note) {
       var ed = cur[f] !== ofp[f];
@@ -1169,8 +1180,7 @@ function renderPre() {
     hlr(tr('Cruise \u00b7 SAT \u00b7 ISA dev \u00b7 TROP', (fm.cruiseFL ? 'FL' + fm.cruiseFL : '') + ' \u00b7 ' + esc(satTxt(fm.sat || '')) + '\u00b0C \u00b7 ' + esc(fm.isaDev || '') + ' \u00b7 FL' + (fm.trop || ''), 'mono')) +
     tr('Top of climb', esc(fm.toc || ''), 'mono') +
     tr('Ref point', esc(fm.refPoint || ''), 'mono') + '</table>' +
-    '<h3 style="margin-top:12px">Weights (k lb)</h3><table class="kv"><tr><th></th><th class="r">Planned</th><th class="r">Max / limit</th></tr>' + hlr(wrow('ZFW', wt.ZFW)) + wrow('TOW', wt.TOW) + wrow('LW', wt.LW) + '</table>' +
-    '<h3 style="margin-top:12px">Vertical profile</h3><div class="chips">' + vp + '</div>');
+    '<h3 style="margin-top:12px">Vertical profile</h3><div class="chips">' + vp + '</div>' + '<h3 style="margin-top:12px">Takeoff &amp; landing performance</h3>' + perfCompare(fm.tow, fm.lw, h.dep.icao, h.arr.icao));
   function wrow(k, w) { return w ? '<tr><td class="k">' + k + '</td><td class="r">' + thou(w.planned) + '</td><td class="r">' + thou(w.max) + ' <span class="flag" title="' + esc(LIMIT[w.limit] || '') + '">' + esc(w.limit) + '</span></td></tr>' : ''; }
   C.perf = card('perf', '<h3 class="fold" role="button" tabindex="0">Takeoff &amp; landing performance</h3>' + perfCompare(fm.tow, fm.lw, h.dep.icao, h.arr.icao));
   try {
@@ -1180,8 +1190,54 @@ function renderPre() {
       if (FP_.rd) C.rd = card('rd', '<h3 class="fold" role="button" tabindex="0">' + FP_.rdTitle + '</h3>' + FP_.rd);
     }
   } catch (e) {}
-  ['route', 'pinit', 'fuel', 'rd', 'perf', 'disp', 'mel', 'rem', 'sys'].forEach(function (k) { if (C[k]) o += C[k]; });
-  o += '</div>';
+  var P1 = function (lb) { return lb == null ? '---' : kf(lb); };
+  var cnt = function (n, w) { return n ? n + ' ' + w + (n === 1 ? '' : 's') : 'None'; };
+  // Perf Init tile: the five FMC numbers on one line
+  var pc = (piCtx && piCtx.cur) || {}, pedited = piCtx && PI_F.some(function (f) { return pc[f] !== piCtx.ofp[f]; });
+  TS.pinit = ptile('pinit', 'PERF INIT <span class="actype">' + esc(h.type || '') + '</span>', '<span class="psp one">' + [['ZFW', 'zfw'], ['CRZ', 'crz'], ['CI', 'ci'], ['RES', 'rsv'], ['DRAG/FF', 'df']].map(function (x) { return '<span><small>' + x[0] + '</small><b data-pis="' + x[1] + '">' + esc(pc[x[1]] || '---') + '</b></span>'; }).join('') + '</span><span class="pfoot" data-pisrc="1">' + (pedited ? 'Edited' : 'From OFP · k lb') + '</span>');
+  // Weights tile
+  function wmax(k, w) { return '<span><small>MAX ' + k + '</small><b>' + (w ? P1(w.max) + '<i class="fl">' + esc(w.limit || '') + '</i>' : '---') + '</b></span>'; }
+  TS.wts = ptile('wts', 'WEIGHTS', '<span class="psp">' + wmax('ZFW', wt.ZFW) + wmax('TOW', wt.TOW) + wmax('LW', wt.LW) + '</span><span class="pfoot">k lb · S/L = limiting factor</span>');
+  function wrow2(k, w) { return w ? '<tr><td class="k">' + k + '</td><td class="r">' + P1(w.planned) + '</td><td class="r">' + P1(w.max) + '</td><td class="r"><span class="flag" title="' + esc(LIMIT[w.limit] || '') + '">' + esc(w.limit) + '</span></td><td class="r mg">' + P1(w.max - w.planned) + '</td></tr>' : ''; }
+  C.wts = { inner: '<table class="kv"><tr><th></th><th class="r">Planned</th><th class="r">Max</th><th class="r">Limit</th><th class="r">Margin</th></tr>' + hlr(wrow2('ZFW', wt.ZFW)) + wrow2('TOW', wt.TOW) + wrow2('LW', wt.LW) + '</table><div class="pnote">S = structural, L = landing-field limited. Margin = max minus planned. k lb.</div>' };
+  // Routing tile: the filed plan when closed
+  var rwy = (fm.tow && fm.tow.rwy ? 'T/O RWY ' + esc(fm.tow.rwy) : '') + (fm.lw && fm.lw.rwy ? (fm.tow && fm.tow.rwy ? ' · ' : '') + 'LDG RWY ' + esc(fm.lw.rwy) : '');
+  TS.route = ptile('route', 'ROUTING', '<span class="proute">' + (a && a.route ? esc(a.route) : '--') + '</span><span class="pfoot">Filed flight plan' + (rt.dist ? ' · ' + esc(rt.dist) + ' nm' : '') + (rt.windCompLabel ? ' · ' + (rt.windCompLabel[0] === 'H' ? 'Headwind ' : 'Tailwind ') + esc(rt.windCompLabel.slice(1)) + ' kt' : '') + '</span>' + (rwy ? '<span class="pfoot rw">' + rwy + '</span>' : ''));
+  // Fuel tile: one ladder, FMC style (k lb, one decimal)
+  var Lm = G.ladder || [], Li = G.ladderIntermediate || [], rd = G.redispatch;
+  function frow(L, re) { return L.filter(function (r) { return re.test(r.label); })[0]; }
+  function fline(L, name) {
+    var g = frow(L, /^PLAN GATE/), m = frow(L, /^MIN T\/O/), r = frow(L, /^REMF/);
+    return '<span class="fl3"><em>' + esc(String(name).split('/')[0]) + '</em><span><small>PLAN GATE</small><b>' + (g ? P1(g.fuel) : '---') + '</b></span><span><small>MIN T/O</small><b>' + (m ? P1(m.fuel) : '---') + '</b></span><span><small>REMF</small><b>' + (r ? P1(r.fuel) : '---') + '</b></span></span>';
+  }
+  function ftab(L) {
+    return '<table class="kv fl"><tr><th></th><th class="r">Time</th><th class="r">Fuel</th></tr>' + L.filter(function (r) { return !/^(CI (120|0)|PER 1K)$/.test(r.label); }).map(function (r, i) {
+      var key = i === 0 || /^(MIN T\/O|PLAN T\/O|PLAN GATE|REMF)$/.test(r.label), zero = r.fuel === 0 && !key;
+      return '<tr class="' + (key ? 'kr' : '') + (zero ? ' zr' : '') + '"><td>' + esc(r.label) + '</td><td class="r">' + esc(r.time || '') + '</td><td class="r">' + P1(r.fuel) + '</td></tr>';
+    }).join('') + '</table>';
+  }
+  if (Lm.length) {
+    var hasRd = rd && Li.length, ds = esc(h.arr.icao), is = rd ? esc(rd.intermediate || '') : '';
+    TS.fuel = ptile('fuel', 'FUEL', fline(Lm, ds) + (hasRd ? fline(Li, is) : '') + '<span class="pfoot">' + (hasRd ? 'Redispatch · k lb' : 'Fuel ladder · k lb') + '</span>');
+    var cis = Lm.filter(function (r) { return /^CI (120|0)$/.test(r.label); }), per = frow(Lm, /^PER 1K$/);
+    function sg(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + kf(Math.abs(n)); }
+    C.fuel = { inner: (hasRd ? '<div class="fl2"><div><h4>INTENDED DEST ' + ds + '</h4>' + ftab(Lm) + '</div><div><h4>INTERMEDIATE ' + is + '</h4>' + ftab(Li) + '</div></div><div class="pnote mono">POINT OF RDSP ' + esc(rd.point || '--') + ' · MINF AT RDSP ' + P1(rd.minf) + ' · PLNF AT RDSP ' + P1(rd.plnf) + '</div>' : ftab(Lm) + '<div class="pnote mono">NO REDISPATCH POINT</div>') +
+      (cis.length || per ? '<table class="kv fl ci"><tr><th></th><th class="r">Time</th><th class="r">Fuel</th></tr>' + cis.map(function (r) { return '<tr><td>' + esc(r.label) + '</td><td class="r">' + esc(r.time) + '</td><td class="r">' + sg(r.fuel) + '</td></tr>'; }).join('') + (per ? '<tr><td>PER 1K</td><td class="r"></td><td class="r">' + esc(String(per.fuel)) + '</td></tr>' : '') + '</table><div class="pnote">CI 120 / CI 0: time gain and fuel penalty of flying that cost index instead of the planned one (k lb). PER 1K: fuel burned per 1000 lb increase in TOGW (lb). FOM 4.80.13.</div>' : '') };
+  }
+  // Text sections
+  TS.disp = ptile('disp', 'DISPATCH', '<span class="pcnt">' + (basL.length ? 'Release basis · ' + basL.length + ' line' + (basL.length === 1 ? '' : 's') : 'Release basis') + '</span>');
+  TS.mel = ptile('mel', 'MEL / PLACARD', '<span class="pcnt' + (melL.length ? ' am' : ' dim') + '">' + cnt(melL.length, 'item') + '</span>', melL.length);
+  TS.rem = ptile('rem', 'REMARKS', '<span class="pcnt' + (remL.length ? '' : ' dim') + '">' + cnt(remL.length, 'line') + '</span>');
+  TS.sys = ptile('sys', 'SYSTEM INFO', '<span class="pcnt' + (sysL.length ? '' : ' dim') + '">' + cnt(sysL.length, 'line') + '</span>');
+  var TITLE = { pinit: 'Perf Init / Perf Data', wts: 'Weights', route: 'Routing', fuel: 'Fuel', disp: 'Dispatch', mel: 'MEL / Placard', rem: 'Dispatcher remarks', sys: 'System info' };
+  var rows = [['pinit'], ['wts'], ['route'], ['fuel'], ['disp', 'mel'], ['rem', 'sys']], anyOpen = false;
+  o += '<div class="pcall"><button type="button" data-pcall="1"' + (Object.keys(opened).some(function (k) { return opened[k]; }) || ftOpen() ? '' : ' hidden') + '>Collapse all</button></div>';
+  rows.forEach(function (r) {
+    var ks = r.filter(function (k) { return TS[k] && C[k]; });
+    if (!ks.length) return;
+    o += '<div class="prow' + (ks.length > 1 ? ' two' : '') + '">' + ks.map(function (k) { return TS[k]; }).join('') + '</div>';
+    ks.forEach(function (k) { var pn = ppanel(k, TITLE[k], C[k].inner); o += pn.replace('class="ppanel"', 'class="ppanel card"').replace('data-panel="' + k + '"', 'data-panel="' + k + '"' + (opened[k] ? '' : ' hidden')); });
+  });
   box.innerHTML = o; try { rsvRecalc(); } catch (eR) {}
 }
 api.viewPdf = viewPdf;

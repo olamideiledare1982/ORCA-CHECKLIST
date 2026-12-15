@@ -337,3 +337,32 @@ td.gov,th.gov{background:var(--warn-bg,rgba(240,170,40,.16))}
 .cpd[open]>summary::after{content:'\25B4'}
 .pre .pi td:first-child{white-space:nowrap;padding-right:10px}
 .sa .di2{margin-left:14px}
+
+/* Preflight tiles (v170) */
+.pre .pcall{display:flex;justify-content:flex-end;margin:0 0 6px}.pre .pcall button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--accent);font-size:13px;padding:6px 12px;min-height:34px}
+.pre .prow{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}.pre .prow.two{grid-template-columns:1fr 1fr}
+.pre .ptile{display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--text);font:inherit;min-width:0;min-height:48px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pre .ptile.on{border-color:var(--accent);background:var(--accent-bg)}
+.pre .ptile.pamb{border-color:var(--warn)}
+.pre .ptt{font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+.pre .ptt .actype{font-family:var(--mono);font-size:11px;margin-left:6px;text-transform:none;letter-spacing:0}
+.pre .psp{display:flex;gap:10px;justify-content:space-between;min-width:0}
+.pre .psp>span{display:flex;flex-direction:column;min-width:0}
+.pre .psp small{font-size:10px;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+.pre .psp b{font-family:var(--mono);font-size:19px;font-weight:700;white-space:nowrap}
+.pre .psp.one{flex-wrap:nowrap;gap:6px}.pre .psp.one b{font-size:clamp(14px,4.4vw,19px)}
+.pre .psp b .fl,.pre .psp b i.fl{font-style:normal;font-size:11px;color:var(--warn);margin-left:3px;font-weight:700}
+.pre .pfoot{font-size:11px;color:var(--muted)}.pre .pfoot.rw{font-family:var(--mono)}
+.pre .proute{font-family:var(--mono);font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
+.pre .fl3{display:flex;align-items:flex-end;gap:10px;min-width:0}.pre .fl3 em{font-style:normal;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent);width:44px;flex:none}
+.pre .fl3>span{display:flex;flex-direction:column}.pre .fl3 small{font-size:10px;color:var(--muted);white-space:nowrap}.pre .fl3 b{font-family:var(--mono);font-size:clamp(15px,4.6vw,19px);font-weight:700}
+.pre .pcnt{font-family:var(--mono);font-size:15px;font-weight:700}.pre .pcnt.am{color:var(--warn)}.pre .pcnt.dim{color:var(--muted);font-weight:500}
+.pre .ppanel{margin:0 0 10px}.pre .ppanel[hidden]{display:none}
+.pre .pph{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 8px}.pre .pph h2{margin:0;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.pre .ppx{background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:20px;line-height:1;width:36px;height:36px}
+.pre .pnote{font-size:12px;color:var(--muted);margin-top:8px}.pre .pnote.mono{font-family:var(--mono)}
+.pre td.mg{color:var(--accent);font-family:var(--mono)}
+.pre .kv.fl td,.pre .kv.fl th{font-family:var(--mono);font-size:13px;padding:3px 0}.pre .kv.fl tr.kr td{font-weight:700}.pre .kv.fl tr.zr{opacity:.4}
+.pre .kv.ci{margin-top:12px}
+.pre .fl2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pre .fl2 h4{margin:0 0 4px;font-size:10.5px;letter-spacing:.05em;color:var(--muted)}
+@media (max-width:385px){.pre .fl2 .kv.fl td,.pre .fl2 .kv.fl th{font-size:10.5px}}
