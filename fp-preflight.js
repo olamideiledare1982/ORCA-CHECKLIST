@@ -325,22 +325,51 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       return '<button type="button" class="rulim" data-rulim="1" aria-expanded="' + (o ? "true" : "false") + '"><span>Limits</span><i aria-hidden="true"></i></button>' +
         '<div class="runotes"' + (o ? "" : " hidden") + '>' +
         '<div><b>First:</b> as soon as practicable after start' + (all ? " (763: within 15 min)" : one763 ? " (within 15 min)" : "") + '</div>' +
-        '<div><b>Max without run-up:</b> 30 min (15 min if not verified ice-free)</div>' +
+        (all ? '<div><b>Max without run-up (763):</b> 30 min (15 min if not verified ice-free)</div>' : one763 ? '<div><b>Max without run-up:</b> 30 min (15 min if not verified ice-free)</div>' : '') +
         '<div><b>Taxi:</b> 35% N1 max in congested areas</div>' +
         '<div><b>Takeoff:</b> static run-up before the roll</div>' +
-        '<div class="dnote">Flight Manual SP 5.10.4, 5.10.5, 5.10.9; Limitations 1.30.2. Takeoff pitch: FCTM 757/767 3.9 and 3.38. Tail strike pitch is the same with one engine inoperative. The manuals govern.</div></div>';
+        '<div class="dnote">Flight Manual SP 5.10.4, 5.10.5, 5.10.9; Limitations 1.30.2 (763). Takeoff pitch: FCTM 757/767 3.9 and 3.38. Tail strike pitch is the same with one engine inoperative. The manuals govern.</div></div>';
+    }
+    function aiOpen(){ return lsGet("orca_ai_notes") === "1"; }
+    function aiNotes(id){
+      var o = aiOpen(), is763 = id === "763", all = id === "all";
+      return '<button type="button" class="rulim" data-ainotes="1" aria-expanded="' + (o ? "true" : "false") + '"><span>Notes</span><i aria-hidden="true"></i></button>' +
+        '<div class="runotes ainotes"' + (o ? "" : " hidden") + '>' +
+        '<div><b>Caution:</b> do not rely on visible airframe ice to turn engine anti-ice on. Waiting until buildup shows may cause severe engine damage or flameout.</div>' +
+        '<div><b>Above 10&deg;C:</b> no engine anti-ice when OAT on the ground is above 10&deg;C. No engine or wing anti-ice when TAT in flight is above 10&deg;C.</div>' +
+        ((is763 || all) ? '<div><b>' + (all ? "763 " : "") + 'MEL:</b> an inoperative engine anti-ice valve in the open position is allowed for dispatch.</div>' : '') +
+        '<div class="dnote">Flight Manual Limitations 1.30.2, 1.30.3 (AD 2011-16-02); Supplementary Procedures, Cold Weather Operations. The Flight Manual governs.</div></div>';
+    }
+    var AI_COM = [["sec", "Icing conditions exist"],
+      ["Ground and takeoff", "OAT 10&deg;C or below, and visible moisture (cloud, fog or mist 1 mi or less, rain, snow, sleet, ice crystals), or snow, standing water or slush that can be ingested or freeze on the engine"],
+      ["In flight", "TAT 10&deg;C or below, and visible moisture"],
+      ["sec", "Engine anti-ice ON"],
+      ["When", "Icing conditions exist or are anticipated, except climb and cruise below &minus;40&deg;C SAT"],
+      ["Descent", "ON before and during descent in icing conditions (TAT 10&deg;C or below with visible moisture, including below &minus;40&deg;C SAT)"]];
+    var AI_W = { "753": "On at the first sign of icing (ice on window frames, windshield center post, wiper post or side windows). Leave on until out of icing. On takeoff, not until after the first power reduction.",
+      "764": "ON at or below FL220 before and during descent in icing conditions (TAT 10&deg;C or below with visible moisture). On takeoff, not until after the first power reduction." };
+    function aiRows(rows){
+      return rows.map(function(r){ return r[0] === "sec" ? '<tr class="aisec"><td colspan="2">' + r[1] + '</td></tr>' : '<tr><th class="rl">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join("");
+    }
+    function aiOne(id){
+      var rows = AI_COM.slice(); if(AI_W[id]) rows.push(["sec", "Wing anti-ice"], [id, AI_W[id]]);
+      return '<div style="overflow-x:auto;margin-top:14px"><table class="dtab atab"><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th>Anti-ice</th><th>' + id + '</th></tr></thead><tbody>' + aiRows(rows) + '</tbody></table></div>' + aiNotes(id);
+    }
+    function aiAll(){
+      var rows = AI_COM.concat([["sec", "Wing anti-ice"], ["753", AI_W["753"]], ["764", AI_W["764"]]]);
+      return '<div style="overflow-x:auto;margin-top:14px"><table class="dtab atab"><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th>Anti-ice</th><th>All types</th></tr></thead><tbody>' + aiRows(rows) + '</tbody></table></div>' + aiNotes("all");
     }
     function addOne(id){
       var pt = PIT[id], ru = RU[id]; if(!pt) return "";
       function r(l, v, c){ return '<tr' + (c ? ' class="' + c + '"' : '') + '><th class="rl">' + l + '</th><td>' + v + '</td></tr>'; }
       return '<div style="overflow-x:auto;margin-top:14px"><table class="dtab"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th>Pitch (&deg;)</th><th>' + id + '</th></tr></thead><tbody>' + r("Normal liftoff", pt[0], "nor") + r("Eng out liftoff", pt[2], "eor") + r("Tail strike", pt[1], "tsr") + '</tbody></table></div>' + '<div class="dnote">Normal: liftoff attitude in about 4 sec using the standard rotation technique (FCTM 3.7). Engine out: about 5 sec (FCTM 3.36).</div>' +
-        '<div class="dnote" style="margin:14px 0 4px">Run-ups apply with engine anti-ice ON and OAT 3&deg;C or below.</div><div style="overflow-x:auto"><table class="dtab"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th>Run-ups</th><th>' + id + '</th></tr></thead><tbody>' + ru.map(function(v, i){ return r(RUL[i], v); }).join("") + '</tbody></table></div>' + ruNotes(id === "763", false);
+        '<div class="dnote" style="margin:14px 0 4px">Run-ups apply with engine anti-ice ON and OAT 3&deg;C or below.</div><div style="overflow-x:auto"><table class="dtab"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th>Run-ups</th><th>' + id + '</th></tr></thead><tbody>' + ru.map(function(v, i){ return r(RUL[i], v); }).join("") + '</tbody></table></div>' + ruNotes(id === "763", false) + aiOne(id);
     }
     function addAll(){
       var ids = ["752", "753", "763", "764"], cg = '<colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>';
       function row(l, f, c){ return '<tr' + (c ? ' class="' + c + '"' : '') + '><th class="rl">' + l + '</th>' + ids.map(function(i){ return '<td>' + f(i) + '</td>'; }).join("") + '</tr>'; }
       return '<div style="overflow-x:auto;margin-top:14px"><table class="dtab">' + cg + '<thead><tr><th>Pitch (&deg;)</th><th>752</th><th>753</th><th>763</th><th>764</th></tr></thead><tbody>' + row("Normal liftoff", function(i){ return PIT[i][0]; }, "nor") + row("Eng out liftoff", function(i){ return PIT[i][2]; }, "eor") + row("Tail strike", function(i){ return PIT[i][1]; }, "tsr") + '</tbody></table></div>' + '<div class="dnote">Normal: liftoff attitude in about 4 sec using the standard rotation technique (FCTM 3.7). Engine out: about 5 sec (FCTM 3.36).</div>' +
-        '<div class="dnote" style="margin:14px 0 4px">Run-ups apply with engine anti-ice ON and OAT 3&deg;C or below.</div><div style="overflow-x:auto"><table class="dtab">' + cg + '<thead><tr><th>Run-ups</th><th>752</th><th>753</th><th>763</th><th>764</th></tr></thead><tbody>' + RUL.map(function(l, k){ return row(l, function(i){ return RU[i][k]; }); }).join("") + '</tbody></table></div>' + ruNotes(false, true);
+        '<div class="dnote" style="margin:14px 0 4px">Run-ups apply with engine anti-ice ON and OAT 3&deg;C or below.</div><div style="overflow-x:auto"><table class="dtab">' + cg + '<thead><tr><th>Run-ups</th><th>752</th><th>753</th><th>763</th><th>764</th></tr></thead><tbody>' + RUL.map(function(l, k){ return row(l, function(i){ return RU[i][k]; }); }).join("") + '</tbody></table></div>' + ruNotes(false, true) + aiAll();
     }
     var FLARE = '<div style="overflow-x:auto;margin-top:14px"><table class="dtab"><colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup><thead><tr><th>Flare height</th><th colspan="3">All types: 757 and 767</th></tr></thead><tbody>' +
       '<tr><th class="rl">Vertical speed (fpm)</th><td>600</td><td>750</td><td>900</td></tr>' +
@@ -402,10 +431,14 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     dView();
     D.wrap.classList.add("full"); viewPre.appendChild(D.wrap);
     D.body.addEventListener("click", function(e){
+      var ab = e.target.closest && e.target.closest("[data-ainotes]");
+      if(ab){ var ao = !aiOpen(); lsSet("orca_ai_notes", ao ? "1" : "0");
+        D.body.querySelectorAll("[data-ainotes]").forEach(function(x){ x.setAttribute("aria-expanded", ao ? "true" : "false"); });
+        D.body.querySelectorAll(".ainotes").forEach(function(x){ x.hidden = !ao; }); return; }
       var b = e.target.closest && e.target.closest("[data-rulim]"); if(!b) return;
       var o = !ruOpen(); lsSet("orca_ru_lim", o ? "1" : "0");
       D.body.querySelectorAll("[data-rulim]").forEach(function(x){ x.setAttribute("aria-expanded", o ? "true" : "false"); });
-      D.body.querySelectorAll(".runotes").forEach(function(x){ x.hidden = !o; });
+      D.body.querySelectorAll(".runotes:not(.ainotes)").forEach(function(x){ x.hidden = !o; });
     });
     D.body.appendChild(FP.etpRings);   // ETOPS Rings: last item inside the Differences card (order to be revisited)
 
