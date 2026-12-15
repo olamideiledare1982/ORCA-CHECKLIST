@@ -1053,6 +1053,7 @@ api.mountPre = function (host) {
       i.classList.toggle('ed', e); if (u) u.classList.toggle('show', e);
     });
     PI_F.forEach(function (f) { var sp = preRoot.querySelector('[data-pis="' + f + '"]'); if (sp) sp.textContent = v[f] || '---'; });
+    preRoot.querySelectorAll('[data-wlist]').forEach(function (wl) { wl.textContent = windAlts(v.crz, piCtx.type); });
     var ps = preRoot.querySelector('[data-pisrc]'); if (ps) ps.textContent = ed ? 'Edited' : 'From OFP \u00b7 k lb';
     var pa = preRoot.querySelector('[data-piall]'); if (pa) pa.classList.toggle('show', ed);
     if (ed) store.set('navlog:pinit', { k: piCtx.k, v: v }); else store.del('navlog:pinit');
@@ -1110,6 +1111,13 @@ function renderLadder() {
   var P = fuelParts(G);
   box.innerHTML = '<div class="card"><h3>' + P.ladderTitle + '</h3>' + P.ladder + '</div>' + (P.rd ? '<div class="card" style="margin-top:12px"><h3>' + P.rdTitle + '</h3>' + P.rd + '</div>' : '');
 }
+// LEGS RTE DATA wind altitudes: CRZ 320 or lower loads 240 300 340 390; 330 or above loads 300 340 390 then 410 (757) or 430 (767).
+function windAlts(crz, type) {
+  var n = parseInt(String(crz || '').replace(/\D/g, ''), 10);
+  if (!n) return '---'; if (n >= 1000) n = Math.round(n / 100);
+  var t757 = /^B?75/.test(String(type || '').toUpperCase());
+  return (n <= 320 ? ['240', '300', '340', '390'] : ['300', '340', '390', t757 ? '410' : '430']).join(' ');
+}
 function ftOpen() { try { return localStorage.getItem('orca_ft_open') === '1'; } catch (e) { return false; } }
 function renderPre() {
   try { renderLadder(); } catch (eL) {}
@@ -1162,6 +1170,7 @@ function renderPre() {
     piCtx = { ofp: ofp, k: k };
     var cur = {}; PI_F.forEach(function (f) { cur[f] = ofp[f]; });
     piCtx.cur = cur;
+    piCtx.type = h.type;
     if (st && st.k === k && st.v) PI_F.forEach(function (f) { if (typeof st.v[f] === 'string') cur[f] = st.v[f]; });
     function pr(f, l, note) {
       var ed = cur[f] !== ofp[f];
@@ -1180,7 +1189,7 @@ function renderPre() {
     hlr(tr('Cruise \u00b7 SAT \u00b7 ISA dev \u00b7 TROP', (fm.cruiseFL ? 'FL' + fm.cruiseFL : '') + ' \u00b7 ' + esc(satTxt(fm.sat || '')) + '\u00b0C \u00b7 ' + esc(fm.isaDev || '') + ' \u00b7 FL' + (fm.trop || ''), 'mono')) +
     tr('Top of climb', esc(fm.toc || ''), 'mono') +
     tr('Ref point', esc(fm.refPoint || ''), 'mono') + '</table>' +
-    '<h3 style="margin-top:12px">Vertical profile</h3><div class="chips">' + vp + '</div>' + '<h3 style="margin-top:12px">Takeoff &amp; landing performance</h3>' + perfCompare(fm.tow, fm.lw, h.dep.icao, h.arr.icao));
+    '<h3 style="margin-top:12px">Vertical profile</h3><div class="chips">' + vp + '</div>' + '<div class="wl" data-wl><small>LEGS RTE DATA WINDS</small><b data-wlist></b></div>' + '<h3 style="margin-top:12px">Takeoff &amp; landing performance</h3>' + perfCompare(fm.tow, fm.lw, h.dep.icao, h.arr.icao));
   function wrow(k, w) { return w ? '<tr><td class="k">' + k + '</td><td class="r">' + thou(w.planned) + '</td><td class="r">' + thou(w.max) + ' <span class="flag" title="' + esc(LIMIT[w.limit] || '') + '">' + esc(w.limit) + '</span></td></tr>' : ''; }
   C.perf = card('perf', '<h3 class="fold" role="button" tabindex="0">Takeoff &amp; landing performance</h3>' + perfCompare(fm.tow, fm.lw, h.dep.icao, h.arr.icao));
   try {
@@ -1194,7 +1203,8 @@ function renderPre() {
   var cnt = function (n, w) { return n ? n + ' ' + w + (n === 1 ? '' : 's') : 'None'; };
   // Perf Init tile: the five FMC numbers on one line
   var pc = (piCtx && piCtx.cur) || {}, pedited = piCtx && PI_F.some(function (f) { return pc[f] !== piCtx.ofp[f]; });
-  TS.pinit = ptile('pinit', 'PERF INIT <span class="actype">' + esc(h.type || '') + '</span>', '<span class="psp one">' + [['ZFW', 'zfw'], ['CRZ', 'crz'], ['CI', 'ci'], ['RES', 'rsv'], ['DRAG/FF', 'df']].map(function (x) { return '<span><small>' + x[0] + '</small><b data-pis="' + x[1] + '">' + esc(pc[x[1]] || '---') + '</b></span>'; }).join('') + '</span><span class="pfoot" data-pisrc="1">' + (pedited ? 'Edited' : 'From OFP · k lb') + '</span>');
+  TS.pinit = ptile('pinit', 'PERF INIT <span class="actype">' + esc(h.type || '') + '</span>', '<span class="psp one">' + [['ZFW', 'zfw'], ['CRZ', 'crz'], ['CI', 'ci'], ['RES', 'rsv'], ['DRAG/FF', 'df']].map(function (x) { return '<span><small>' + x[0] + '</small><b data-pis="' + x[1] + '">' + esc(pc[x[1]] || '---') + '</b></span>'; }).join('') + '</span><span class="wl"><small>LEGS WINDS</small><b data-wlist>' + windAlts(pc.crz, h.type) + '</b></span><span class="pfoot" data-pisrc="1">' + (pedited ? 'Edited' : 'From OFP · k lb') + '</span>');
+  if (C.route) C.route.inner = C.route.inner.replace('<b data-wlist></b>', '<b data-wlist>' + windAlts(pc.crz, h.type) + '</b>');
   // Weights tile
   function wmax(k, w) { return '<span><small>MAX ' + k + '</small><b>' + (w ? P1(w.max) + '<i class="fl">' + esc(w.limit || '') + '</i>' : '---') + '</b></span>'; }
   TS.wts = ptile('wts', 'WEIGHTS', '<span class="psp">' + wmax('ZFW', wt.ZFW) + wmax('TOW', wt.TOW) + wmax('LW', wt.LW) + '</span><span class="pfoot">k lb · S/L = limiting factor</span>');

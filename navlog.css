@@ -366,3 +366,5 @@ td.gov,th.gov{background:var(--warn-bg,rgba(240,170,40,.16))}
 .pre .kv.ci{margin-top:12px}
 .pre .fl2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pre .fl2 h4{margin:0 0 4px;font-size:10.5px;letter-spacing:.05em;color:var(--muted)}
 @media (max-width:385px){.pre .fl2 .kv.fl td,.pre .fl2 .kv.fl th{font-size:10.5px}}
+
+.pre .wl{display:flex;align-items:baseline;gap:10px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line)}.pre .wl small{font-size:10px;letter-spacing:.05em;color:var(--muted);white-space:nowrap}.pre .wl b{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--accent);letter-spacing:.02em}
