@@ -719,7 +719,7 @@ function ensureLibs() {
   }).catch(function (e) { libsP = null; throw e; });
   return libsP;
 }
-var PARSER_V = 3;   // bump whenever navlog-parser.js changes what it extracts: saved flights are then re-read from their stored PDF
+var PARSER_V = 4;   // bump whenever navlog-parser.js changes what it extracts: saved flights are then re-read from their stored PDF
 async function readPdf(raw, say) {
   await ensureLibs();
   var buf = new Uint8Array(raw);

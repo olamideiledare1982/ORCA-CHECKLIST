@@ -187,9 +187,9 @@
     h.tail = r[1]; h.nose = r[2]; h.type = r[3];
     h.arr = { icao: r[4], iata: r[5] };
     h.onZ = r[6]; h.onL = r[7]; h.inZ = r[8]; h.inL = r[9];
-    r = /^WIND\s+(\d{6})\s+(\d{6})\s+(\d\d:\d\d)\/(\d\d:\d\d)([EL])\s+VRN?T\s+(\S+)\s+RTN?G\s+(\S+)\s+RLSE\s+(\S+)/.exec(textAt(2));
+    r = /^WIND\s+(\d{6})\s+(\d{6})\s+(\d\d:\d\d)\/(\d\d:\d\d)([EL])?\s+VRN?T\s+(\S+)\s+RTN?G\s+(\S+)\s+RLSE\s+(\S+)/.exec(textAt(2));
     if (r) {
-      h.windFrom = r[1]; h.windTo = r[2]; h.ete = r[3]; h.onTimeDelta = r[4]; h.onTimeFlag = r[5];
+      h.windFrom = r[1]; h.windTo = r[2]; h.ete = r[3]; h.onTimeDelta = r[4]; h.onTimeFlag = r[5] || '';
       h.variant = r[6]; h.routing = r[7]; h.release = r[8];
     }
     r = /^RLSD\s+(\S+)\s+TO\s+([A-Z0-9]{4})\/([A-Z0-9]{3})\b\s*(.*)$/.exec(textAt(3));
@@ -274,6 +274,11 @@
       if (rtx) right.push(rtx);
     });
     var fms = { weights: {} };
+    // A planned weight can land on a line of its own (FTDB-1 prints "TOW / 205369L" and then "191958"): put it back in the row.
+    for (var wi = 0; wi < left.length - 1; wi++) {
+      var wm = /^(ZFW|TOW|LW)\s+\/\s*(\d+)([A-Z])?$/.exec(left[wi]);
+      if (wm && /^\d{5,6}$/.test(left[wi + 1])) { left[wi] = wm[1] + ' ' + left[wi + 1] + ' / ' + wm[2] + (wm[3] || ''); left.splice(wi + 1, 1); }
+    }
     left.forEach(function (ln) {
       var q;
       if ((q = /^([A-Z0-9]{4})\/([A-Z0-9]{4})$/.exec(ln))) { fms.dep = q[1]; fms.dest = q[2]; }
