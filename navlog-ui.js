@@ -253,6 +253,15 @@ function mflHeader() {
     (rt ? '<details><summary>Route as filed (tap to expand)</summary><div class="rte">' + esc(rt) + '</div></details>' : '') +
     (F.routing && F.routing.dist != null ? '<div>DIST: ' + F.routing.dist + 'NM</div>' : '') + '</div>';
 }
+function fixDetail(w) {
+  var q = [];
+  function cell(l, v) { if (v) q.push('<div><span>' + l + '</span>' + esc(v) + '</div>'); }
+  cell('WIND', w.wind && w.wind !== '---/---' ? w.wind : '');
+  var s = satTxt(w.sat || ''); cell('SAT', s ? s + '\u00b0' : '');
+  cell('TROP', w.trop && w.trop !== '---' ? w.trop.replace(/^F/, 'FL') : '');
+  cell('TC/TH', w.tc && w.tc !== '---' ? w.tc + '/' + (w.th && w.th !== '---' ? w.th : '\u2013') : '');
+  return q.length ? '<div class="fdt">' + q.join('') + '</div>' : '';
+}
 function mflRow(w, card) {
   var i = w._w, pos = esc((w.latStr || '') + ' ' + (w.lonStr || ''));
   var circ = card ? '<button class="mcb" data-passcard="1" aria-label="Pass"><span class="mo">✓</span></button>'
@@ -266,7 +275,7 @@ function mflRow(w, card) {
     '<div class="sb"><div class="bc"><label>ETA Z</label><input type="text" class="bx cal" inputmode="numeric" maxlength="5" data-eta="' + i + '" aria-label="ETA Z"><span class="tm2">' + (w.zoneMin ? fmtN(w.zoneMin) : '') + '</span></div>' +
     '<div class="bc"><label>ATA Z</label>' + ata + '</div>' +
     '<div class="bc"><label>FOB</label>' + fob + '<span class="bn">' + (w.zbo ? '\u2212' + fk(w.zbo) : '') + '</span></div></div>' +
-    '<div class="sc"><span class="nb">' + (card ? '' : '<button class="notebtn" data-note="' + i + '" title="Note">\u270e</button>') + '</span><span class="ll">' + pos + '</span><span class="lt" data-late></span></div></div>';
+    '<div class="sc"><span class="nb">' + (card ? '' : '<button class="notebtn" data-note="' + i + '" title="Note">\u270e</button>') + '</span><span class="ll">' + pos + '</span><span class="lt" data-late></span></div></div>' + (card ? fixDetail(w) : '') + '</div>';
 }
 function mflLog(log) {
   var h = '<div class="mfl">';
@@ -533,6 +542,10 @@ function renderFuel(v) {
 function renderRoute(v) {
   var a = F.atc, h = F.header, o = '';
   o += '<div class="grid">';
+  var cold = h.sys && h.sys.coldest, tk = /^B75\d$/.test(h.type || '') ? 'B757' : h.type, cl = F.ciLimits && F.ciLimits[tk], xr = '';
+  if (cold) xr += tr('Coldest en route', esc(satTxt(cold.temp) + '\u00b0C ' + (cold.kind === 'TAT' ? 'TAT' : 'fuel temp') + ' \u00b7 ' + cold.at + ' \u00b7 ' + cold.et + ' \u00b7 ' + cold.nm + ' NM'), 'mono');
+  if (cl) xr += tr('Cost index limits ' + esc(tk), esc('early ' + cl.early + ' \u00b7 late ' + cl.late + ' \u00b7 max ' + cl.max + ' or ' + cl.mach.replace(/^M/, '')), 'mono');
+  if (xr) o += '<div class="card wide"><h3>Cruise limits</h3><table class="kv">' + xr + '</table></div>';
   if (a) {
     o += '<div class="card wide"><h3>ATC filing (ICAO flight plan) <button class="btn small" style="float:right;margin-top:-6px" data-copy="route">Copy route</button></h3><div class="route" id="routeTxt">' + esc(a.route) + '</div></div>';
     o += '<div class="card"><h3>Filed flight plan</h3><table class="kv">' +
@@ -719,7 +732,7 @@ function ensureLibs() {
   }).catch(function (e) { libsP = null; throw e; });
   return libsP;
 }
-var PARSER_V = 4;   // bump whenever navlog-parser.js changes what it extracts: saved flights are then re-read from their stored PDF
+var PARSER_V = 5;   // bump whenever navlog-parser.js changes what it extracts: saved flights are then re-read from their stored PDF
 async function readPdf(raw, say) {
   await ensureLibs();
   var buf = new Uint8Array(raw);

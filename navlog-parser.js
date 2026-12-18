@@ -126,6 +126,14 @@
       if (mm) { out.createdTime = mm[1]; break; }
     }
 
+    /* ---- fleet cost index limits (printed after the OFP: "B763 . EARLY CI 15/ LATE CI 300/ MAX FLEET CI 300 OR MACH M.840") ---- */
+    var ciLim = {};
+    for (i = 0; i < all.length; i++) {
+      var cm = /^([A-Z0-9][A-Z0-9\/-]*)\s*[.|]\s*EARLY CI\s*(\d+)\/?\s*LATE CI\s*(\d+)\/?\s*MAX FLEET CI\s*(\d+)\s*OR MACH\s*(M?\.\d+)/.exec(all[i].text);
+      if (cm) ciLim[cm[1]] = { early: parseInt(cm[2], 10), late: parseInt(cm[3], 10), max: parseInt(cm[4], 10), mach: cm[5] };
+    }
+    if (Object.keys(ciLim).length) out.ciLimits = ciLim;
+
     /* ---- locate OFP stream ---- */
     var start = -1, end = all.length;
     for (i = 0; i < all.length; i++) {

@@ -108,4 +108,10 @@ t('landing line reads engine anti-ice flag E as printed (FOM 4.80.11: engine ant
   const lw = parse().fms.lw; eq(lw.antiIce, 'E'); eq(lw.bleed, 'ON');
 });
 
+t('fleet cost index limits parse in both printed styles', () => {
+  const items = ofp().concat(pageItems('B763 . EARLY CI 15/ LATE CI 300/ MAX FLEET CI 300 OR MACH M.840\nB757    | EARLY CI 15/ LATE CI 250/ MAX FLEET CI 300 OR MACH M.830', 300));
+  const c = P.parsePages([items]).ciLimits;
+  eq(c.B763.late, 300); eq(c.B763.mach, 'M.840'); eq(c.B757.late, 250); eq(c.B757.max, 300);
+});
+
 console.log('\n' + n + ' tests passed');
