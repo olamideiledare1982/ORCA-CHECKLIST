@@ -522,7 +522,7 @@
       if (/^ENTERING CLASS II/.test(T)) { pushEvent({ type: 'class2', kind: 'enter', title: T, items: [] }); continue; }
       if (/^EXITING CLASS II/.test(T)) { pushEvent({ type: 'class2', kind: 'exit', title: T, items: [] }); continue; }
       if (/^ETOPS WX/.test(T)) { pushEvent({ type: 'check', text: T, etops: true }); continue; }
-      if (/^(FMS POSN VERIFIED|RVSM ALTIMETER CHECK|RDSP MSSG)/.test(T)) { pushEvent({ type: 'check', text: T }); continue; }
+      if (/^(FMS POSN VERIFIED|RVSM ALTIMETER CHECK|RDSP MSS?G)/.test(T)) { pushEvent({ type: 'check', text: T }); continue; }
 
       // class II checklist items
       if (lastEvent && lastEvent.type === 'class2' && !wp) { lastEvent.items.push(T); continue; }

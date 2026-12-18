@@ -114,4 +114,13 @@ t('fleet cost index limits parse in both printed styles', () => {
   eq(c.B763.late, 300); eq(c.B763.mach, 'M.840'); eq(c.B757.late, 250); eq(c.B757.max, 300);
 });
 
+t('nav-log check-line classifier accepts the printed redispatch line (RDSP MSG) and the older MSSG spelling', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'navlog-parser.js'), 'utf8');
+  const m = /if \((\/\^\(FMS POSN VERIFIED[^\n]*?\/)\.test\(T\)\)/.exec(src);
+  if (!m) throw new Error('check-line classifier not found');
+  const re = eval(m[1]);
+  for (const line of ['RDSP MSG RDA/RDU UAL _______________', 'RDSP MSSG RDA/RDU UAL ___', 'FMS POSN VERIFIED', 'RVSM ALTIMETER CHECK']) eq(re.test(line), true);
+  eq(re.test('RDSP SOMETHING ELSE'), false);
+});
+
 console.log('\n' + n + ' tests passed');

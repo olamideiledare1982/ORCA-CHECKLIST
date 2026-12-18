@@ -386,3 +386,42 @@ td.gov,th.gov{background:var(--warn-bg,rgba(240,170,40,.16))}
 input.kpsel{border-color:var(--accent)!important;box-shadow:0 0 0 2.5px var(--accent)!important}
 .mfw input.bx.at:not(:placeholder-shown),.mfw input.bx[data-fuel]:not(:placeholder-shown),.mfw input#sFob:not(:placeholder-shown),.mfw input#sAta:not(:placeholder-shown){border:1.5px solid var(--ok,#3ddc97);background:rgba(61,220,151,.12)}
 .mfw input.bx.at:placeholder-shown,.mfw input.bx[data-fuel]:placeholder-shown,.mfw input#sFob:placeholder-shown,.mfw input#sAta:placeholder-shown{border-style:dashed}
+
+/* full-screen iPad: the fix list becomes a table like the printed OFP (cards stay in Split View and on phones) */
+.wth,.sr>.wx{display:none}
+@media (min-width:1040px){
+  .mfw{max-width:1140px}
+  .mfw>:not(.lw){max-width:680px;margin-left:auto;margin-right:auto}
+  .wth,.lb .sr{display:grid;grid-template-columns:40px 44px minmax(140px,1fr) 46px 52px 52px 80px 80px 48px 50px 66px 62px 80px 36px;column-gap:4px;align-items:center}
+  .wth{position:sticky;top:var(--hdrh,96px);z-index:4;background:var(--panel2);border-bottom:1px solid var(--line);border-radius:11px 11px 0 0;padding:6px 8px;font:600 10px var(--mono);letter-spacing:.06em;color:var(--muted)}
+  .wth span{white-space:nowrap}.wth small{display:block;font-weight:400;letter-spacing:0;opacity:.8}
+  .lb .sr{padding:5px 8px;min-height:60px}
+  .lb .sr>.sa,.lb .sr>.sb,.lb .sr>.sc,.lb .sr>.wx{display:contents}
+  .lb .sr .mcb{grid-column:1;grid-row:1/span 2}
+  .lb .sr .wx .awy{grid-column:2;grid-row:1}
+  .lb .sr .nm2{grid-column:3;grid-row:1;font-size:16px;align-self:end}
+  .lb .sr .mc2{grid-column:4;grid-row:1;font-size:14px}.lb .sr .mc2::before{content:none}
+  .lb .sr .di2{grid-column:5;grid-row:1;font-size:14px}.lb .sr .di2::after{content:none}
+  .lb .sr .wx .et{grid-column:6;grid-row:1}
+  .lb .sr .sb>.bc:nth-child(1){grid-column:7;grid-row:1}
+  .lb .sr .sb>.bc:nth-child(2){grid-column:8;grid-row:1}
+  .lb .sr .wx .fl{grid-column:9;grid-row:1}
+  .lb .sr .wx .mach{grid-column:10;grid-row:1}
+  .lb .sr .wx .gs{grid-column:11;grid-row:1}
+  .lb .sr .fu2{grid-column:12;grid-row:1;margin:0;font-size:14px;align-self:center}.lb .sr .fu2::before{content:none}
+  .lb .sr .sb>.bc:nth-child(3){grid-column:13;grid-row:1}
+  .lb .sr .sc .nb{grid-column:14;grid-row:1;margin:0}
+  .lb .sr .sc .ll{grid-column:3;grid-row:2;margin:0;font-size:11px}
+  .lb .sr .wx .mh{grid-column:4;grid-row:2}.lb .sr .wx .rem{grid-column:5;grid-row:2}
+  .lb .sr .sc .lt{grid-column:8;grid-row:2;margin:0;text-align:center}
+  .lb .sr .wx .mor{grid-column:9;grid-row:2}.lb .sr .wx .sat{grid-column:10;grid-row:2}.lb .sr .wx .wnd{grid-column:11;grid-row:2}
+  .lb .sr .wx .x{font:13px var(--mono);white-space:nowrap;min-width:0}
+  .lb .sr .wx .x small{font-size:11px;color:var(--muted)}
+  .lb .sr .wx .awy,.lb .sr .wx .mh,.lb .sr .wx .rem,.lb .sr .wx .mor,.lb .sr .wx .sat,.lb .sr .wx .wnd{color:var(--muted);font-size:11px}
+  .lb .sr .bc label{display:none}
+  .lb .sr .bc{margin:0}
+  .lb .sr .mfw .bc input.bx,.lb .sr input.bx{height:34px;font-size:15px}
+  .lb .sr .bn{position:absolute;left:-9999px}
+  .lb .sr .sb .tm2{display:none}
+  .lb .sr .sc .ll{grid-column:3}
+}

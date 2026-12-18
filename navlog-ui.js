@@ -271,14 +271,22 @@ function mflRow(w, card) {
     : '<input type="text" class="bx at" inputmode="none" readonly maxlength="5" placeholder="----" data-ata="' + i + '" aria-label="ATA Z">';
   var fob = card ? '<input type="text" class="bx" id="sFob" inputmode="none" readonly maxlength="6" placeholder="FOB" aria-label="FOB k lb">'
     : '<input type="text" class="bx" inputmode="none" readonly maxlength="6" placeholder="FOB" data-fuel="' + i + '" aria-label="FOB k lb">';
+  var wx = '';
+  if (!card) {
+    var q = function (x) { return x == null || x === '---' ? '' : esc(x); };
+    var flv2 = flNum(w.fl), fl2 = w.fl === 'CLB' ? 'CLB' : w.fl === 'DSC' ? 'DSC' : (flv2 != null ? flv2 : '');
+    wx = '<div class="wx"><span class="x awy">' + q(w.airway) + '</span><span class="x et">' + q(w.et) + '</span><span class="x fl">' + fl2 + '</span><span class="x mach">' + (w.mach != null ? '.' + pad(Math.round(w.mach * 1000), 3) : '') + '</span>' +
+      '<span class="x gs">' + (w.gs != null ? w.gs + '<small>/' + w.tas + '</small>' : '') + '</span><span class="x mh">' + q(w.mh) + '</span><span class="x rem">' + fmtN(w.remDist) + '</span><span class="x mor">' + q(w.mor) + '</span>' +
+      '<span class="x sat">' + esc(satTxt(w.sat || '')) + '</span><span class="x wnd">' + q(w.wind && w.wind !== '---/---' ? w.wind : '') + '</span></div>';
+  }
   return '<div class="sr"><div class="sa">' + circ + '<span class="nm2"' + tap + '>' + esc(w.ident) + '</span><span class="mc2"' + tap + '>' + esc(w.mc) + '</span><span class="di2"' + tap + '>' + fmtN(w.zoneDist) + '</span><div class="fu2" data-fcell></div></div>' +
-    '<div class="sb"><div class="bc"><label>ETA Z</label><input type="text" class="bx cal" inputmode="none" readonly maxlength="5" data-eta="' + i + '" aria-label="ETA Z"><span class="tm2">' + (w.zoneMin ? fmtN(w.zoneMin) : '') + '</span></div>' +
+    '<div class="sb"><div class="bc"><label>EST Z</label><input type="text" class="bx cal" inputmode="none" readonly maxlength="5" data-eta="' + i + '" aria-label="EST Z"><span class="tm2">' + (w.zoneMin ? fmtN(w.zoneMin) : '') + '</span></div>' +
     '<div class="bc"><label>ATA Z</label>' + ata + '</div>' +
     '<div class="bc"><label>FOB</label>' + fob + '<span class="bn">' + (w.zbo ? '\u2212' + fk(w.zbo) : '') + '</span></div></div>' +
-    '<div class="sc"><span class="nb">' + (card ? '' : '<button class="notebtn" data-note="' + i + '" title="Note">\u270e</button>') + '</span><span class="ll">' + pos + '</span><span class="lt" data-late></span></div></div>' + (card ? fixDetail(w) : '') + '</div>';
+    '<div class="sc"><span class="nb">' + (card ? '' : '<button class="notebtn" data-note="' + i + '" title="Note">\u270e</button>') + '</span><span class="ll">' + pos + '</span><span class="lt" data-late></span></div>' + wx + '</div>' + (card ? fixDetail(w) : '');
 }
 function mflLog(log) {
-  var h = '<div class="mfl">';
+  var h = '<div class="mfl"><div class="wth"><span></span><span>ARWY</span><span>POSITION</span><span>MC<small>MH</small></span><span>DIST<small>REM</small></span><span>ET</span><span>EST</span><span>ATA</span><span>FL<small>MORA</small></span><span>MACH<small>SAT</small></span><span>GS/TAS<small>WIND</small></span><span>FUEL<small>BURN</small></span><span>ACT FOB</span><span></span></div>';
   log.events.forEach(function (e) {
     if (e.type === 'wp') h += '<div class="mw' + (e.pseudo ? ' pseudo' : '') + '" id="w' + e._w + '" data-w="' + e._w + '">' + mflRow(e, false) + '</div>';
     else h += evRow(e, false);
@@ -732,7 +740,7 @@ function ensureLibs() {
   }).catch(function (e) { libsP = null; throw e; });
   return libsP;
 }
-var PARSER_V = 5;   // bump whenever navlog-parser.js changes what it extracts: saved flights are then re-read from their stored PDF
+var PARSER_V = 6;   // bump whenever navlog-parser.js changes what it extracts: saved flights are then re-read from their stored PDF
 async function readPdf(raw, say) {
   await ensureLibs();
   var buf = new Uint8Array(raw);
