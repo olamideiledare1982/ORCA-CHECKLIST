@@ -261,7 +261,7 @@ var DISC = "Reference aid only. The Flight Manual and OFP govern.";
 // ───────── Engine out driftdown ─────────
 (function(){
   var b = body(), R, isaOfp = false;
-  var wIn = numIn(), isaIn = inp({ inputmode: "text", placeholder: "---" });
+  var wIn = numIn(), isaIn = inp({ inputmode: "text", "data-kp": "neg", placeholder: "---" });
   var rw = el("div", "row2"); rw.appendChild(field("Weight (k lb)", wIn)); rw.appendChild(field("ISA dev (°C)", isaIn));
   b.appendChild(rw);
   var hintIsa = el("div", "hint", "ISA dev fills from the OFP header (P08 = +8). Left blank with no OFP loaded, ISA is assumed (0).");

@@ -191,12 +191,12 @@ function wpRow(w, ro) {
     '<div class="c-dist"><span class="lab">Dist / Rem</span><div class="big">' + fmtN(w.zoneDist) + '</div><div class="sm">' + fmtN(w.remDist) + '</div></div>' +
     '<div class="c-et"><span class="lab">ET</span><div class="big">' + esc(w.et) + '</div><div class="sm">' + (w.zoneMin ? fmtN(w.zoneMin) + 'm' : '') + '</div></div>' +
     '<div class="c-eta eta">' + (ro ? '' : '<span class="lab">Est Z</span><div class="big" data-eta></div><div class="sm" data-plan></div>') + '</div>' +
-    '<div class="c-ata">' + (ro ? '' : '<span class="lab">ATA Z</span><input type="text" class="t4" inputmode="none" readonly maxlength="5" placeholder="----" data-ata="' + i + '"><div class="delta" data-dt></div>') + '</div>' +
+    '<div class="c-ata">' + (ro ? '' : '<span class="lab">ATA Z</span><input type="text" class="t4" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" placeholder="----" data-ata="' + i + '"><div class="delta" data-dt></div>') + '</div>' +
     '<div class="c-fl"><span class="lab">FL</span>' + phase + '<div class="sm">' + esc(dd(w.mor)) + '</div></div>' +
     '<div class="c-mach"><div class="big">' + mach + '</div></div>' +
     '<div class="c-gs"><span class="lab">GS / TAS</span>' + gsTas + '</div>' +
     '<div class="c-fuel"><span class="lab">Fuel / Burn</span><div class="big">' + fk(w.fuel) + '</div><div class="sm">' + (w.zbo ? '−' + fk(w.zbo) : '') + '</div></div>' +
-    '<div class="c-act">' + (ro ? '' : '<span class="lab">Fuel actual</span><div class="actwrap"><input type="text" class="t4" inputmode="none" readonly maxlength="6" placeholder="---" data-fuel="' + i + '"><div class="delta" data-df></div></div>') + '</div>' +
+    '<div class="c-act">' + (ro ? '' : '<span class="lab">Fuel actual</span><div class="actwrap"><input type="text" class="t4" inputmode="none" readonly data-kp="fuel" maxlength="6" placeholder="---" data-fuel="' + i + '"><div class="delta" data-df></div></div>') + '</div>' +
     (ro ? '' : '<button class="notebtn" data-note="' + i + '" title="Note">✎</button>') +
     '</div>';
   return h;
@@ -267,10 +267,10 @@ function mflRow(w, card) {
   var circ = card ? '<button class="mcb" data-passcard="1" aria-label="Pass"><span class="mo">✓</span></button>'
     : '<button class="mcb" data-pass="' + i + '" aria-label="Mark passed"><span class="mo">✓</span></button>';
   var tap = card ? '' : ' data-tap="' + i + '"';
-  var ata = card ? '<input type="text" class="bx at" id="sAta" inputmode="none" readonly maxlength="5" placeholder="----" aria-label="ATA Z">'
-    : '<input type="text" class="bx at" inputmode="none" readonly maxlength="5" placeholder="----" data-ata="' + i + '" aria-label="ATA Z">';
-  var fob = card ? '<input type="text" class="bx" id="sFob" inputmode="none" readonly maxlength="6" placeholder="FOB" aria-label="FOB k lb">'
-    : '<input type="text" class="bx" inputmode="none" readonly maxlength="6" placeholder="FOB" data-fuel="' + i + '" aria-label="FOB k lb">';
+  var ata = card ? '<input type="text" class="bx at" id="sAta" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" placeholder="----" aria-label="ATA Z">'
+    : '<input type="text" class="bx at" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" placeholder="----" data-ata="' + i + '" aria-label="ATA Z">';
+  var fob = card ? '<input type="text" class="bx" id="sFob" inputmode="none" readonly data-kp="fuel" maxlength="6" placeholder="FOB" aria-label="FOB k lb">'
+    : '<input type="text" class="bx" inputmode="none" readonly data-kp="fuel" maxlength="6" placeholder="FOB" data-fuel="' + i + '" aria-label="FOB k lb">';
   var wx = '';
   if (!card) {
     var q = function (x) { return x == null || x === '---' ? '' : esc(x); };
@@ -280,7 +280,7 @@ function mflRow(w, card) {
       '<span class="x sat">' + esc(satTxt(w.sat || '')) + '</span><span class="x wnd">' + q(w.wind && w.wind !== '---/---' ? w.wind : '') + '</span></div>';
   }
   return '<div class="sr"><div class="sa">' + circ + '<span class="nm2"' + tap + '>' + esc(w.ident) + '</span><span class="mc2"' + tap + '>' + esc(w.mc) + '</span><span class="di2"' + tap + '>' + fmtN(w.zoneDist) + '</span><div class="fu2" data-fcell></div></div>' +
-    '<div class="sb"><div class="bc"><label>EST Z</label><input type="text" class="bx cal" inputmode="none" readonly maxlength="5" data-eta="' + i + '" aria-label="EST Z"><span class="tm2">' + (w.zoneMin ? fmtN(w.zoneMin) : '') + '</span></div>' +
+    '<div class="sb"><div class="bc"><label>EST Z</label><input type="text" class="bx cal" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" data-eta="' + i + '" aria-label="EST Z"><span class="tm2">' + (w.zoneMin ? fmtN(w.zoneMin) : '') + '</span></div>' +
     '<div class="bc"><label>ATA Z</label>' + ata + '</div>' +
     '<div class="bc"><label>FOB</label>' + fob + '<span class="bn">' + (w.zbo ? '\u2212' + fk(w.zbo) : '') + '</span></div></div>' +
     '<div class="sc"><span class="nb">' + (card ? '' : '<button class="notebtn" data-note="' + i + '" title="Note">\u270e</button>') + '</span><span class="ll">' + pos + '</span><span class="lt" data-late></span></div>' + wx + '</div>' + (card ? fixDetail(w) : '');
@@ -301,7 +301,7 @@ function renderNav(v) {
   html += mflHeader();
   html += '<div class="nxc" id="nxc"></div><div class="mfe" id="mfe"></div><div class="sumln" id="sumln"></div>';
   html += '<div class="lw' + (ST.logCol ? ' col' : '') + '" id="lw"><div class="lh" data-lcol="1"><span class="t">WAYPOINTS</span><span class="sm" id="lsm"></span><span class="ch">▾</span></div><div class="lb">';
-  html += '<div class="ctl"><label>Takeoff <input type="text" class="t4" id="offIn" inputmode="none" readonly maxlength="5" value="' + esc(ST.off) + '"> Z</label>' +
+  html += '<div class="ctl"><label>Takeoff <input type="text" class="t4" id="offIn" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" value="' + esc(ST.off) + '"> Z</label>' +
     '<button class="btn small" id="offNow">Now</button><button class="btn small" id="offPlan" title="Reset to the release time">Plan ' + esc(h.offZ) + 'Z</button>' +
     '<span class="tog' + (ST.hidePseudo ? ' on' : '') + '" data-opt="hidePseudo">Hide T/C · T/D</span>' +
     '<span class="tog' + (ST.hidePassed ? ' on' : '') + '" data-opt="hidePassed">Hide passed</span>' +
@@ -443,7 +443,7 @@ function rsvCard(G) {
   var b = rsvBase(G); if (!b) return '';
   var v = rsvVals(G, b), c = rsvCalc(v), fm = String(Math.floor(b.farMin / 60)).padStart(2, '0') + ':' + String(b.farMin % 60).padStart(2, '0');
   rsvCtx = { G: G, b: b, ofp: rsvOfp(b) };
-  function row(id, name, small, val) { return '<div class="rr"><div class="rn">' + name + '<small id="rs_' + id + '">' + small + '</small></div><input type="number" inputmode="numeric" data-rsv="' + id + '" value="' + val + '"><button class="undo" data-undo="' + id + '" aria-label="Reset to OFP value">↺</button></div>'; }
+  function row(id, name, small, val) { return '<div class="rr"><div class="rn">' + name + '<small id="rs_' + id + '">' + small + '</small></div><input type="text" inputmode="none" readonly data-kp="dec" data-rsv="' + id + '" value="' + val + '"><button class="undo" data-undo="' + id + '" aria-label="Reset to OFP value">↺</button></div>'; }
   return '<h3 class="fold" role="button" tabindex="0">Reserves (RSV) build</h3><div class="rsv">' +
     row('farLb', 'FAR fuel on OFP (lb)', 'as printed (' + fm + ')', v.farLb) +
     row('farMin', 'FAR minutes on OFP', '00:45 domestic, 00:30 international', v.farMin) +
@@ -532,7 +532,7 @@ function renderFuel(v) {
   // gate fuel check
   var pg = F.fuel.planGate;
   if (pg) {
-    o += '<div class="sec">Gate fuel check</div><div class="card"><div class="ctl" style="margin:0"><label>Fuel on board at gate (k lb) <input type="text" class="t4" style="width:100px" id="gateFuel" inputmode="decimal" value="' + esc(ST.gateFuel || '') + '"></label><span id="gateRes" class="mono"></span></div></div>';
+    o += '<div class="sec">Gate fuel check</div><div class="card"><div class="ctl" style="margin:0"><label>Fuel on board at gate (k lb) <input type="text" class="t4" style="width:100px" id="gateFuel" inputmode="none" readonly data-kp="dec" value="' + esc(ST.gateFuel || '') + '"></label><span id="gateRes" class="mono"></span></div></div>';
   }
   v.innerHTML = o;
   var gf = $('#gateFuel');
@@ -905,69 +905,8 @@ var th0 = store.get('navlog:theme'); if (th0) { host.dataset.theme = th0; }
 /* ======================= on-screen keypad ======================= */
 /* iPadOS ignores inputmode for a pure number pad, so the entry boxes are readonly + inputmode="none" and use this keypad instead.
    ATA / EST / takeoff: up to 4 digits (1015). Fuel boxes: up to 4 digits, decimal inserted automatically (194 shows 19.4, 1045 shows 104.5). */
-var KP_SEL = '[data-ata],[data-fuel],[data-eta],#sAta,#sFob,#offIn';
-var kp = { el: null, raw: '', fresh: false };
-var kpd = document.createElement('div'); kpd.id = 'kpd'; kpd.hidden = true; kpd.setAttribute('role', 'group'); kpd.setAttribute('aria-label', 'Number pad');
-kpd.innerHTML = '<div class="kph" id="kpl"></div><div class="kpg">' +
-  ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(function (d) { return '<button class="kk" data-kd="' + d + '">' + d + '</button>'; }).join('') +
-  '<button class="kk fn" data-kx="next">Next</button><button class="kk" data-kd="0">0</button><button class="kk fn" data-kx="del" aria-label="Delete">\u232b</button>' +
-  '<button class="kk done" data-kx="done">Done</button></div>';
-root.appendChild(kpd);
-function kpIsFuel(el) { return el.hasAttribute('data-fuel') || el.id === 'sFob'; }
-function kpFmt(el, raw) {
-  if (!kpIsFuel(el)) return raw;
-  if (raw.length === 0) return '';
-  if (raw.length === 1) return '0.' + raw;
-  return raw.slice(0, -1) + '.' + raw.slice(-1);
-}
-function kpShow() { if (kp.el) { kp.el.value = kpFmt(kp.el, kp.raw); } }
-function kpLabel(el) { var b = el.closest('.bc'); var l = b && b.querySelector('label'); var n = el.getAttribute('aria-label') || (l && l.textContent) || (el.id === 'offIn' ? 'Takeoff Z' : ''); var w = el.closest('.mw,.sr'); var nm = w && w.querySelector('.nm2,.rn'); return (n || '') + (nm ? ' \u00b7 ' + nm.textContent.replace(/\s+/g, ' ').trim().slice(0, 14) : ''); }
-function kpOpen(el) {
-  if (kp.el && kp.el !== el) kpCommit();
-  kp.el = el; kp.raw = String(el.value || '').replace(/\D/g, ''); kp.fresh = true;
-  $$('.kpsel').forEach(function (x) { x.classList.remove('kpsel'); }); el.classList.add('kpsel');
-  $('#kpl').textContent = kpLabel(el);
-  kpd.hidden = false; host.style.paddingBottom = (kpd.offsetHeight + 24) + 'px'; host.classList.add('kpopen');
-  setTimeout(function () { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 30);
-}
-function kpCommit() {
-  var el = kp.el; if (!el) return;
-  el.classList.remove('kpsel');
-  if (el.dataset.was !== el.value) el.dispatchEvent(new Event('change', { bubbles: true }));
-  delete el.dataset.was;
-}
-function kpClose() {
-  kpCommit(); kp.el = null; kpd.hidden = true; host.style.paddingBottom = ''; host.classList.remove('kpopen');
-  if (root.activeElement) try { root.activeElement.blur(); } catch (e) {}
-}
-function kpNext() {
-  var cur = kp.el, all = $$(KP_SEL).filter(function (x) { return x.offsetParent !== null && !x.disabled; });
-  var i = all.indexOf(cur); kpCommit();
-  var nx = i >= 0 ? all[i + 1] : null;
-  if (!nx) { kpClose(); return; }
-  nx.focus({ preventScroll: true }); nx.dataset.was = nx.value; kp.el = null; kpOpen(nx);
-}
-root.addEventListener('focusin', function (e) { var t = e.target; if (t.matches && t.matches(KP_SEL) && kp.el !== t) { t.dataset.was = t.value; kpOpen(t); } });
-root.addEventListener('click', function (e) { var t = e.target; if (t.matches && t.matches(KP_SEL) && kp.el === t) { /* tapped again: keep open, start fresh */ kp.fresh = true; } });
-kpd.addEventListener('pointerdown', function (e) { e.preventDefault(); });   /* keep the box selected while keys are tapped */
-kpd.addEventListener('click', function (e) {
-  var b = e.target.closest('button'); if (!b || !kp.el) return;
-  var max = 4;
-  if (b.dataset.kd != null) {
-    if (kp.fresh) { kp.raw = ''; kp.fresh = false; }
-    if (kp.raw.length < max) kp.raw += b.dataset.kd;
-    kpShow();
-  } else if (b.dataset.kx === 'del') { kp.fresh = false; kp.raw = kp.raw.slice(0, -1); kpShow(); }
-  else if (b.dataset.kx === 'next') kpNext();
-  else if (b.dataset.kx === 'done') kpClose();
-});
-document.addEventListener('pointerdown', function (e) {
-  if (!kp.el) return;
-  var p = e.composedPath ? e.composedPath() : [];
-  for (var i = 0; i < p.length; i++) { var n = p[i]; if (n === kpd || (n.matches && n.matches(KP_SEL))) return; }
-  kpClose();
-}, true);
-api.keypadClose = kpClose;
+var kpad = FPKeypad.create({ root: root, scroller: host });
+api.keypadClose = kpad.close;
 
 /* ======================= keep / fresh dialog ======================= */
 var kstyle = document.createElement('style');
@@ -1132,6 +1071,7 @@ api.mountPre = function (host) {
   if (preRoot) return;
   preRoot = host.attachShadow({ mode: 'open' });
   preRoot.innerHTML = CSS_LINK + '<style>.pre .pi td.v{font-family:var(--mono);font-size:19px;font-weight:600;white-space:nowrap}.pre .pi td.t{text-align:right}.pre .pi .tg{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:5px;border:1px solid currentColor;white-space:nowrap}.pre .pi .tg.up{color:var(--good)}.pre .pi .tg.man{color:var(--warn)}.pre .actype{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--muted);margin-left:8px}.pre .card>h3.fold{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:-12px -14px 6px;padding:14px;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.pre .card>h3.fold:active{background:rgba(43,140,255,.12)}.pre .card.col>h3.fold{margin-bottom:-12px}.pre .card>h3.fold:after{content:"\\25BE";color:var(--muted)}.pre .card.col>h3.fold:after{content:"\\25B8"}.pre .card.col>:not(h3.fold){display:none}.pre .src{font-size:12px;color:var(--muted);margin:0 2px 8px}.pre .grid{align-items:start}.pre .jump{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 10px;position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0 6px;-webkit-overflow-scrolling:touch}\n.pre .jump button{flex:none}.pre .jump button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 14px inherit;touch-action:manipulation}.pre .jump button:active{background:rgba(43,140,255,.2)}</style><div class="nl pre" style="height:auto;overflow:visible"></div>';
+  FPKeypad.create({ root: preRoot, scroller: host });
   function piSave() {
     if (!piCtx || !preRoot) return;
     var v = {}, ed = false;
@@ -1262,7 +1202,7 @@ function renderPre() {
     if (st && st.k === k && st.v) PI_F.forEach(function (f) { if (typeof st.v[f] === 'string') cur[f] = st.v[f]; });
     function pr(f, l, note) {
       var ed = cur[f] !== ofp[f];
-      return '<tr><td>' + l + '</td><td class="v"><input type="text" inputmode="' + (f === 'zfw' || f === 'rsv' ? 'decimal' : f === 'ci' ? 'numeric' : 'text') + '" data-pi="' + f + '" readonly value="' + esc(cur[f]) + '" placeholder="---" class="' + (ed ? 'ed' : '') + '"></td><td class="t"><button class="undo' + (ed ? ' show' : '') + '" data-piundo="' + f + '" aria-label="Restore OFP value">OFP ' + esc(ofp[f] || '---') + '</button></td></tr>';
+      return '<tr><td>' + l + '</td><td class="v"><input type="text" inputmode="' + (f === 'zfw' || f === 'rsv' || f === 'ci' ? 'none' : 'text') + '"' + (f === 'zfw' || f === 'rsv' ? ' data-kp="dec"' : f === 'ci' ? ' data-kp="int"' : '') + ' data-pi="' + f + '" readonly value="' + esc(cur[f]) + '" placeholder="---" class="' + (ed ? 'ed' : '') + '"></td><td class="t"><button class="undo' + (ed ? ' show' : '') + '" data-piundo="' + f + '" aria-label="Restore OFP value">OFP ' + esc(ofp[f] || '---') + '</button></td></tr>';
     }
     C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0"><span>PERF INIT / PERF DATA<span class="actype">' + esc(h.type || '') + '</span></span></h3><div class="pih"><span>From OFP</span><button data-piedit="1">Edit</button></div><table class="kv pi">' +
       pr('zfw', 'ZFW (k lb)', 'Routing & profile \u203a Weights') + pr('crz', 'CRZ ALT', 'Routing & profile \u203a Cruise') + pr('ci', 'COST INDEX', 'Routing & profile \u203a Cost index') + pr('rsv', 'RESERVES (k lb)', 'Fuel ladder: ' + rsvNote(G)) + pr('df', 'DRAG / FF', 'Routing & profile \u203a Perf factor') + '</table><button class="piall' + (PI_F.some(function (f) { return cur[f] !== ofp[f]; }) ? ' show' : '') + '" data-piall="1">Reset all to OFP</button>');

@@ -319,6 +319,9 @@
   .in{width:100%;min-width:0;min-height:44px;background:var(--bg);color:var(--text);border:1px solid var(--border2);border-radius:6px;
     padding:8px 10px;font:16px var(--ui);-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
   .in:focus{outline:2px solid var(--blue);outline-offset:0}
+  .in[data-kp]:placeholder-shown{border-style:dashed}
+  .in[data-kp]:not(:placeholder-shown){border-color:var(--done);color:#fff}
+  .in[data-kp].kpsel{border-style:solid}
   select.in{padding-right:30px;background-repeat:no-repeat;background-position:right 10px center;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%236b7f96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")}
   .wrap[hidden],.flt[hidden]{display:none}
@@ -514,6 +517,7 @@
   <button class="tab" role="tab" id="nav-new" aria-selected="false">ORCA<small>checklist</small></button>
 </nav>
 
+<script src="fp-keypad.js"></script>
 <script src="navlog-calc.js"></script>
 <script src="fm-calc.js"></script>
 <script src="navlog-ui.js"></script>

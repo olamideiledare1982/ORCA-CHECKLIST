@@ -374,16 +374,6 @@ td.gov,th.gov{background:var(--warn-bg,rgba(240,170,40,.16))}
 .fdt span{display:block;font-size:10px;color:var(--muted);letter-spacing:.06em}
 
 /* on-screen keypad */
-#kpd{position:fixed;z-index:10050;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:8px 10px max(10px,env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.35)}
-#kpd[hidden]{display:none}
-#kpd .kph{font:11px var(--mono);letter-spacing:.06em;color:var(--muted);text-align:center;margin:0 0 6px;min-height:14px;text-transform:uppercase}
-#kpd .kpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#kpd .kk{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 24px var(--mono);touch-action:manipulation}
-#kpd .kk:active{background:var(--accent);color:#04121f}
-#kpd .kk.fn{font:600 16px var(--sans);color:var(--accent)}
-#kpd .kk.done{grid-column:1/-1;min-height:48px;font:600 16px var(--sans);background:var(--accent);color:#04121f;border-color:var(--accent)}
-@media (min-width:1040px){#kpd{left:auto;right:16px;bottom:16px;width:320px;border:1px solid var(--line);border-radius:16px}}
-input.kpsel{border-color:var(--accent)!important;box-shadow:0 0 0 2.5px var(--accent)!important}
 .mfw input.bx.at:not(:placeholder-shown),.mfw input.bx[data-fuel]:not(:placeholder-shown),.mfw input#sFob:not(:placeholder-shown),.mfw input#sAta:not(:placeholder-shown){border:1.5px solid var(--ok,#3ddc97);background:rgba(61,220,151,.12)}
 .mfw input.bx.at:placeholder-shown,.mfw input.bx[data-fuel]:placeholder-shown,.mfw input#sFob:placeholder-shown,.mfw input#sAta:placeholder-shown{border-style:dashed}
 
@@ -425,3 +415,5 @@ input.kpsel{border-color:var(--accent)!important;box-shadow:0 0 0 2.5px var(--ac
   .lb .sr .sb .tm2{display:none}
   .lb .sr .sc .ll{grid-column:3}
 }
+
+#kpd{--kp-bg:var(--panel);--kp-line:var(--line);--kp-dim:var(--muted);--kp-key:var(--panel2);--kp-text:var(--text);--kp-acc:var(--accent);--kp-mono:var(--mono);--kp-ui:var(--sans)}
