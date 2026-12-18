@@ -936,13 +936,13 @@
   window.addEventListener("orientationchange", function(){ setTimeout(fit, 200); });
 
   // ───────── WINDOWED-APP TOP SPACE ─────────
-  // In an iPadOS window (Split View / Stage Manager) the clock strip and the window dots overlay the top-left of the page.
-  // When the window is narrower than the screen, leave room below them so the header stays readable.
+  // In the installed app the iPadOS clock strip (and, in a window, the window dots) overlays and fades the top of the page,
+  // windowed or full screen. Leave room below it so the header stays readable.
   (function(){
     function chk(){
       var st = (navigator.standalone === true) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       var short = Math.min(screen.width || 0, screen.height || 0);
-      document.documentElement.classList.toggle("win", !!(st && short && window.innerWidth < short - 8));
+      document.documentElement.classList.toggle("win", !!st);   // installed app, windowed or full screen: iPadOS fades the top strip, so keep the header below it
     }
     chk(); window.addEventListener("resize", chk); window.addEventListener("orientationchange", chk);
   })();
