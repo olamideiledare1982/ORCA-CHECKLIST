@@ -928,10 +928,11 @@ function askKeep(title, nPass) {
 
 /* ======================= stored PDF viewer ======================= */
 var vstyle = document.createElement('style');
-vstyle.textContent = '#pv{position:fixed;inset:0;z-index:9999;background:#05090e;display:flex;flex-direction:column}#pv[hidden]{display:none}#pv .pvh{flex:none;display:flex;align-items:center;gap:12px;padding:10px 14px;background:#0d1928;border-bottom:2px solid #004b87;color:#e7eef6;font:700 14px -apple-system,Helvetica,Arial,sans-serif}#pv .pvh{padding-top:max(10px,env(safe-area-inset-top,0px));padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}#pv button{font:600 14px -apple-system,Helvetica,Arial,sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid #233245;background:#182534;color:#e7eef6;touch-action:manipulation;cursor:pointer}#pv button.primary{background:#4cc3ff;border-color:#4cc3ff;color:#04121c;font-weight:700}#pv .pvh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pv .pvb{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px;text-align:center}#pv .pvb{touch-action:pan-x pan-y;overscroll-behavior:contain;position:relative;text-align:left}#pv #pvw{transform-origin:0 0;width:max-content;min-width:100%}#pv canvas{max-width:none;background:#fff;margin:0;display:block}#pv .pvm{color:#8fa3b8;padding:30px;font:14px -apple-system,Helvetica,Arial,sans-serif}';
+vstyle.textContent = '#pv{position:fixed;inset:0;z-index:9999;background:#05090e;display:flex;flex-direction:column}#pv[hidden]{display:none}#pv .pvh{flex:none;display:flex;align-items:center;gap:12px;padding:10px 14px;background:#0d1928;border-bottom:2px solid #004b87;color:#e7eef6;font:700 14px -apple-system,Helvetica,Arial,sans-serif}#pv .pvh{padding-top:max(10px,env(safe-area-inset-top,0px));padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}#pv button{font:600 14px -apple-system,Helvetica,Arial,sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid #233245;background:#182534;color:#e7eef6;touch-action:manipulation;cursor:pointer}#pv button.primary{background:#4cc3ff;border-color:#4cc3ff;color:#04121c;font-weight:700}#pv .pvh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pv .pvb{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px;text-align:center}#pv .pvb{padding-top:max(44px,env(safe-area-inset-top,0px));touch-action:pan-x pan-y;overscroll-behavior:contain;position:relative;text-align:left}#pv #pvw{transform-origin:0 0;width:max-content;min-width:100%}#pv canvas{max-width:none;background:#fff;margin:0;display:block}#pv .pvm{color:#8fa3b8;padding:30px;font:14px -apple-system,Helvetica,Arial,sans-serif}';
+vstyle.textContent += '.pvf{position:absolute;right:14px;bottom:14px;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none}#pv .pvbub{width:56px;height:56px;min-width:56px;padding:0;border-radius:18px;background:rgba(30,40,56,.82);border:1px solid #4a6384;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px #0007;transition:opacity .25s}#pv .pvbub svg{width:26px;height:26px;stroke:#dbe9fb;fill:none;stroke-width:2;stroke-linecap:round;transition:transform .25s}.pvf.idle .pvbub{opacity:.45}.pvf.open .pvbub svg{transform:rotate(90deg)}.pvf .pvmenu{position:absolute;right:0;bottom:66px;display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transform:translateY(8px) scale(.96);transform-origin:bottom right;transition:opacity .18s,transform .18s}.pvf.left .pvmenu{right:auto;left:0;transform-origin:bottom left}.pvf.down .pvmenu{bottom:auto;top:66px;transform:translateY(-8px) scale(.96);transform-origin:top right}.pvf.down.left .pvmenu{transform-origin:top left}.pvf.open .pvmenu{opacity:1;pointer-events:auto;transform:none}#pv .pvmenu button{text-transform:none;letter-spacing:0;white-space:nowrap;min-width:150px;min-height:50px;border-radius:14px;border:1px solid #4a6384;background:rgba(24,34,48,.94);color:#e6eef9;font:600 15px -apple-system,Helvetica,Arial,sans-serif;display:flex;align-items:center;gap:10px;padding:0 14px}#pv .pvmenu button b{font:700 20px -apple-system,Helvetica,Arial,sans-serif;width:22px;text-align:center;color:#4cc3ff}#pv .pvmenu button.primary{background:#4cc3ff;border-color:#4cc3ff;color:#04121c}#pv .pvmenu button.primary b{color:#04121c}';
 document.head.appendChild(vstyle);
 var pv = document.createElement('div'); pv.id = 'pv'; pv.hidden = true;
-pv.innerHTML = '<div class="pvh"><span id="pvt">OFP</span><button class="btn" id="pvm" aria-label="Zoom out">\u2212</button><button class="btn" id="pvz">Fit width</button><button class="btn" id="pvp" aria-label="Zoom in">+</button><button class="btn primary" id="pvc">Close</button></div><div class="pvb" id="pvb"></div>';
+pv.innerHTML = '<span id="pvt" hidden>OFP</span><div class="pvb" id="pvb"></div><div class="pvf" id="pvf"><div class="pvmenu"><button class="btn" id="pvp"><b>+</b>Zoom in</button><button class="btn" id="pvm"><b>\u2212</b>Zoom out</button><button class="btn" id="pvz"><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></b><span>Fit width</span></button><button class="btn primary" id="pvc"><b>\u00d7</b>Close</button></div><button class="pvbub" id="pvbub" aria-label="Viewer menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>';
 document.body.appendChild(pv);
 var pvDoc = null, pvZoom = 1, pvToken = 0, pvIO = null, pvSlots = [], pvBase = 0, pvAsp = 1.294, pvVis = {}, pvTimer = 0, pvBusy = {};
 var PV_MAX = 4, PV_MAXPX = 9e6;
@@ -942,7 +943,7 @@ function pvLayout() {
     d.style.width = z.w + 'px'; d.style.height = z.h + 'px'; d.style.borderBottomWidth = z.gap + 'px';
     var c = d.firstChild; if (c) { c.style.width = z.w + 'px'; c.style.height = z.h + 'px'; }
   });
-  pv.querySelector('#pvz').textContent = pvZoom === 1 ? 'Fit width' : Math.round(pvZoom * 100) + '%';
+  pv.querySelector('#pvz span').textContent = pvZoom === 1 ? 'Fit width' : Math.round(pvZoom * 100) + '%';
 }
 async function pvDraw(d) {
   var n = +d.dataset.pg, z = pvSize(), tok = pvToken;
@@ -1055,12 +1056,49 @@ async function viewPdf() {
   } catch (e) { body.innerHTML = '<div class="pvm">Could not open the saved PDF: ' + esc(e && e.message || e) + '</div>'; }
 }
 pv.addEventListener('click', function (e) {
-  var id = e.target && e.target.id;
+  var bt = e.target && e.target.closest && e.target.closest('button'), id = bt ? bt.id : (e.target && e.target.id);
   if (id === 'pvc') { window.dispatchEvent(new Event('navlogpdfclosed')); pv.hidden = true; pvToken++; if (pvIO) { pvIO.disconnect(); pvIO = null; } pvDoc = null; pv.querySelector('#pvb').innerHTML = ''; }
   else if (id === 'pvz') { if (!pvDoc) return; setZoom(1); }
   else if (id === 'pvp') { if (!pvDoc) return; setZoom(pvZoom * 1.4); }
   else if (id === 'pvm') { if (!pvDoc) return; setZoom(pvZoom / 1.4); }
 });
+(function () {
+  var fab = pv.querySelector('#pvf'), bub = pv.querySelector('#pvbub'), idleT = 0, drag = null, KEYP = 'navlog:pvfab';
+  function wake() { fab.classList.remove('idle'); clearTimeout(idleT); if (!fab.classList.contains('open')) idleT = setTimeout(function () { fab.classList.add('idle'); }, 2500); }
+  function setOpen(o) { fab.classList.toggle('open', o); bub.setAttribute('aria-expanded', o ? 'true' : 'false'); wake(); }
+  function orient() { fab.classList.toggle('down', fab.offsetTop < 260); fab.classList.toggle('left', fab.offsetLeft + 28 < pv.clientWidth / 2); }
+  function put(left, top) {
+    fab.style.right = 'auto'; fab.style.bottom = 'auto';
+    fab.style.left = Math.max(6, Math.min(pv.clientWidth - 62, left)) + 'px'; fab.style.top = Math.max(40, Math.min(pv.clientHeight - 62, top)) + 'px'; orient();
+  }
+  function restore() {
+    var s = null; try { s = JSON.parse(localStorage.getItem(KEYP) || 'null'); } catch (e) { }
+    if (s && pv.clientWidth) put(s.side === 'l' ? 14 : pv.clientWidth - 70, s.y);
+    else { fab.style.left = ''; fab.style.top = ''; fab.style.right = '14px'; fab.style.bottom = '14px'; orient(); }
+  }
+  window.pvfabRestore = restore;
+  bub.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, l: fab.offsetLeft, t: fab.offsetTop, m: false }; try { bub.setPointerCapture(e.pointerId); } catch (x) { } wake(); });
+  bub.addEventListener('pointermove', function (e) {
+    if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.m && Math.abs(dx) + Math.abs(dy) > 6) { drag.m = true; setOpen(false); }
+    if (drag.m) put(drag.l + dx, drag.t + dy);
+  });
+  function up() {
+    if (!drag) return; var d = drag; drag = null;
+    if (d.m) {
+      var left = fab.offsetLeft + 28 < pv.clientWidth / 2;
+      fab.style.transition = 'left .2s'; fab.style.left = (left ? 14 : pv.clientWidth - 70) + 'px';
+      setTimeout(function () { fab.style.transition = ''; orient(); }, 220);
+      try { localStorage.setItem(KEYP, JSON.stringify({ side: left ? 'l' : 'r', y: fab.offsetTop })); } catch (e) { }
+    } else setOpen(!fab.classList.contains('open'));
+  }
+  bub.addEventListener('pointerup', up);
+  bub.addEventListener('pointercancel', function () { drag = null; });
+  fab.querySelector('.pvmenu').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b.id !== 'pvc') wake(); });
+  pv.querySelector('#pvb').addEventListener('pointerdown', function () { if (fab.classList.contains('open')) setOpen(false); });
+  window.addEventListener('resize', function () { if (!pv.hidden) restore(); });
+  new MutationObserver(function () { if (!pv.hidden) { setOpen(false); restore(); wake(); } }).observe(pv, { attributes: true, attributeFilter: ['hidden'] });
+})();
 function updView() {
   var b = $('#btnView'); if (!b) return;
   if (!KEY) { b.hidden = true; return; }
