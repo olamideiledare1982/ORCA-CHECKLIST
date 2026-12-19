@@ -427,3 +427,9 @@ table.kv.wt td.k .tg2{display:block;width:max-content;margin-top:3px}
 table.kv.wt td.r .flag{display:inline-block}
 table.kv.wt td.k,table.kv.wt th:first-child{border-right:1px solid var(--line)}
 table.kv.wt th.r:nth-child(2),table.kv.wt td.r:nth-child(2){padding-left:10px}
+/* collapsed Weights tile: one OFP-style line per weight, planned / max + limit letter */
+.pre .wtls{display:flex;flex-direction:column;margin-top:2px}
+.pre .wtl{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:3px 0}
+.pre .wtl small{font-size:11px;color:var(--muted);letter-spacing:.05em}
+.pre .wtl b{font-family:var(--mono);font-size:15px;font-weight:600;white-space:nowrap}
+.pre .wtl b i.fl{font-style:normal;font-size:10px;color:var(--muted);margin-left:5px;font-weight:600}
