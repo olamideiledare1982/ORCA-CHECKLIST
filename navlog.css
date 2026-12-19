@@ -361,7 +361,7 @@ td.gov,th.gov{background:var(--warn-bg,rgba(240,170,40,.16))}
 .pre .pph{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 8px}.pre .pph h2{margin:0;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
 .pre .ppx{background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:20px;line-height:1;width:36px;height:36px}
 .pre .pnote{font-size:12px;color:var(--muted);margin-top:8px}.pre .pnote.mono{font-family:var(--mono)}
-.pre td.mg{color:var(--accent);font-family:var(--mono)}
+.pre td.wmg{color:var(--accent);font-family:var(--mono)}
 .pre .kv.fl td,.pre .kv.fl th{font-family:var(--mono);font-size:13px;padding:3px 0}.pre .kv.fl tr.kr td{font-weight:700}.pre .kv.fl tr.zr{opacity:.4}
 .pre .kv.ci{margin-top:12px}
 .pre .fl2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pre .fl2 h4{margin:0 0 4px;font-size:10.5px;letter-spacing:.05em;color:var(--muted)}
@@ -417,3 +417,11 @@ td.gov,th.gov{background:var(--warn-bg,rgba(240,170,40,.16))}
 }
 
 #kpd{--kp-bg:var(--panel);--kp-line:var(--line);--kp-dim:var(--muted);--kp-key:var(--panel2);--kp-text:var(--text);--kp-acc:var(--accent);--kp-mono:var(--mono);--kp-ui:var(--sans)}
+
+/* Weights card: fixed columns so every number sits under its heading */
+table.kv.wt{table-layout:fixed}
+table.kv.wt td,table.kv.wt th{vertical-align:middle;padding:7px 4px}
+table.kv.wt th.r,table.kv.wt td.r{text-align:right}
+table.kv.wt td.k{width:auto;white-space:nowrap}
+table.kv.wt td.k .tg2{display:block;width:max-content;margin-top:3px}
+table.kv.wt td.r .flag{display:inline-block}
