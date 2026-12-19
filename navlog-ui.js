@@ -1072,6 +1072,13 @@ api.mountPre = function (host) {
   preRoot = host.attachShadow({ mode: 'open' });
   preRoot.innerHTML = CSS_LINK + '<style>.pre .pi td.v{font-family:var(--mono);font-size:19px;font-weight:600;white-space:nowrap}.pre .pi td.t{text-align:right}.pre .pi .tg{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:5px;border:1px solid currentColor;white-space:nowrap}.pre .pi .tg.up{color:var(--good)}.pre .pi .tg.man{color:var(--warn)}.pre .actype{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--muted);margin-left:8px}.pre .card>h3.fold{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:-12px -14px 6px;padding:14px;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.pre .card>h3.fold:active{background:rgba(43,140,255,.12)}.pre .card.col>h3.fold{margin-bottom:-12px}.pre .card>h3.fold:after{content:"\\25BE";color:var(--muted)}.pre .card.col>h3.fold:after{content:"\\25B8"}.pre .card.col>:not(h3.fold){display:none}.pre .src{font-size:12px;color:var(--muted);margin:0 2px 8px}.pre .grid{align-items:start}.pre .jump{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 10px;position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0 6px;-webkit-overflow-scrolling:touch}\n.pre .jump button{flex:none}.pre .jump button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 14px inherit;touch-action:manipulation}.pre .jump button:active{background:rgba(43,140,255,.2)}</style><div class="nl pre" style="height:auto;overflow:visible"></div>';
   FPKeypad.create({ root: preRoot, scroller: host });
+  preRoot.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-copyroute]'); if (!b) return;
+    e.stopPropagation();
+    var txt = (F && F.atc && F.atc.route) || '', done = function (ok) { b.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { b.textContent = 'Copy route'; }, 1600); };
+    var fb = function () { try { var t = document.createElement('textarea'); t.value = txt; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); var ok = document.execCommand('copy'); document.body.removeChild(t); done(ok); } catch (x) { done(false); } };
+    try { navigator.clipboard.writeText(txt).then(function () { done(true); }, fb); } catch (x) { fb(); }
+  });
   function piSave() {
     if (!piCtx || !preRoot) return;
     var v = {}, ed = false;
@@ -1208,8 +1215,9 @@ function renderPre() {
       pr('zfw', 'ZFW (k lb)', 'Routing & profile \u203a Weights') + pr('crz', 'CRZ ALT', 'Routing & profile \u203a Cruise') + pr('ci', 'COST INDEX', 'Routing & profile \u203a Cost index') + pr('rsv', 'RESERVES (k lb)', 'Fuel ladder: ' + rsvNote(G)) + pr('df', 'DRAG / FF', 'Routing & profile \u203a Perf factor') + '</table><button class="piall' + (PI_F.some(function (f) { return cur[f] !== ofp[f]; }) ? ' show' : '') + '" data-piall="1">Reset all to OFP</button>');
   })();
   function hlr(t) { return t.replace('<tr>', '<tr class="used">').replace('</td>', ' <span class="tg2">PERF INIT</span></td>'); }
-  C.route = card('route', '<h3 class="fold" role="button" tabindex="0">Routing &amp; profile</h3>' + (a && a.route ? '<h3 style="margin-top:2px">Filed flight plan</h3><div class="route">' + esc(a.route) + '</div>' : '') +
-    '<table class="kv" style="margin-top:8px">' + tr('Distance', esc(rt.dist) + ' NM', 'mono') +
+  C.route = card('route', '<h3 class="fold" role="button" tabindex="0">Routing &amp; profile</h3>' + (a && a.route ? '<div class="rh"><h3 style="margin:2px 0 0">Filed flight plan</h3><button class="btn" data-copyroute>Copy route</button></div><div class="route">' + esc(a.route) + '</div>' : '') +
+    (rt.dist ? '<div class="rdist card"><small>TOTAL DISTANCE</small><b>' + esc(rt.dist) + '</b><i>NM</i></div>' : '') +
+    '<table class="kv" style="margin-top:8px">' +
     tr('Avg wind comp', (rt.windCompLabel ? (rt.windCompLabel[0] === 'H' ? 'Headwind ' : 'Tailwind ') + esc(rt.windCompLabel.slice(1)) + ' kt' : ''), 'mono') +
     hlr(tr('Perf factor (' + esc(rt.perfLabel || '') + ')', esc(rt.perf || ''), 'mono')) +
     tr('FECO', esc(rt.feco || ''), 'mono') +
@@ -1240,7 +1248,7 @@ function renderPre() {
   C.wts = { inner: '<table class="kv wt"><colgroup><col style="width:25%"><col style="width:24%"><col style="width:30%"><col style="width:21%"></colgroup><tr><th></th><th class="r">Planned</th><th class="r">Max / Limit</th><th class="r">Margin</th></tr>' + hlr(wrow2('ZFW', wt.ZFW)) + wrow2('TOW', wt.TOW) + wrow2('LW', wt.LW) + '</table><div class="pnote">S = structural, L = landing-field limited. Margin = max minus planned. k lb.</div>' };
   // Routing tile: the filed plan when closed
   var rwy = (fm.tow && fm.tow.rwy ? 'T/O RWY ' + esc(fm.tow.rwy) : '') + (fm.lw && fm.lw.rwy ? (fm.tow && fm.tow.rwy ? ' · ' : '') + 'LDG RWY ' + esc(fm.lw.rwy) : '');
-  TS.route = ptile('route', 'ROUTING', '<span class="proute">' + (a && a.route ? esc(a.route) : '--') + '</span><span class="pfoot">Filed flight plan' + (rt.dist ? ' · ' + esc(rt.dist) + ' nm' : '') + (rt.windCompLabel ? ' · ' + (rt.windCompLabel[0] === 'H' ? 'Headwind ' : 'Tailwind ') + esc(rt.windCompLabel.slice(1)) + ' kt' : '') + '</span>' + (rwy ? '<span class="pfoot rw">' + rwy + '</span>' : ''));
+  TS.route = ptile('route', 'ROUTING', '<span class="proute">' + (a && a.route ? esc(a.route) : '--') + '</span>' + (rt.dist ? '<span class="rdist"><small>TOTAL DISTANCE</small><b>' + esc(rt.dist) + '</b><i>NM</i></span>' : '') + '<span class="pfoot">Filed flight plan' + (rt.windCompLabel ? ' · ' + (rt.windCompLabel[0] === 'H' ? 'Headwind ' : 'Tailwind ') + esc(rt.windCompLabel.slice(1)) + ' kt' : '') + '</span>' + (rwy ? '<span class="pfoot rw">' + rwy + '</span>' : ''));
   // Fuel tile: one ladder, FMC style (k lb, one decimal)
   var Lm = G.ladder || [], Li = G.ladderIntermediate || [], rd = G.redispatch;
   function frow(L, re) { return L.filter(function (r) { return re.test(r.label); })[0]; }
