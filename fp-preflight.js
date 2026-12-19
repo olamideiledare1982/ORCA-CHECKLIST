@@ -11,12 +11,12 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
   var ofpBar = el("div", "ofpbar full");
   var ofpTx = el("div", "ofptx");
   ofpTx.appendChild(el("div", "ofpt", "Flight plan"));
-  var ofpSt = el("div", "ofps", "Load the United OFP PDF here. It is read on this device and never uploaded. Flight, times, fuel ladder and ETOPS fill in here;");
+  var ofpSt = el("div", "ofps", "");
   ofpTx.appendChild(ofpSt);
   viewPre.appendChild(ofpBar);
   ofpBar.appendChild(ofpTx);
   var ofpFile = document.createElement("input"); ofpFile.type = "file"; ofpFile.accept = "application/pdf,.pdf"; ofpFile.style.display = "none";
-  var ofpBtn = el("button", "btn big", "Load flight plan PDF"); ofpBtn.id = "preLoadPdf";
+  var ofpBtn = el("button", "btn big", "Load OFP"); ofpBtn.id = "preLoadPdf";
   ofpBtn.addEventListener("click", function(){ ofpFile.click(); });
   ofpFile.addEventListener("change", function(){
     var f = ofpFile.files && ofpFile.files[0]; if(!f) return;
@@ -27,7 +27,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
   var pendingClear = false;
   function clearPicker(){ if(pendingClear){ pendingClear = false; try{ ofpFile.value = ""; }catch(e){} } }
   window.addEventListener("navlogbusy", function(ev){ if(ev.detail == null){ return; } if(pendingClear){ ofpSt.className = "ofps"; ofpSt.textContent = ev.detail; } });
-  var ofpView = el("button", "btn big", "View PDF"); ofpView.id = "preViewPdf"; ofpView.hidden = true;
+  var ofpView = el("button", "btn big", "View OFP"); ofpView.id = "preViewPdf"; ofpView.hidden = true;
   var viewBack = null;
   ofpView.addEventListener("click", function(){
     var cur = ["pre","nav","fuel","new","in"].filter(function(k){ var b = document.getElementById("nav-" + k); return b && b.getAttribute("aria-selected") === "true"; })[0];
