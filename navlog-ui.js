@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 var CSS_LINK = '<link rel="stylesheet" href="navlog.css">';
-var HTML = "<div id=\"top\" class=\"hide\">\n  <div class=\"bar\">\n    <span class=\"brand\">Nav Log</span>\n    <div class=\"flt\" id=\"fltInfo\"></div>\n    <span id=\"chkPill\" class=\"chk-pill\"></span>\n    <span class=\"zulu\" id=\"zulu\">----Z</span>\n    <button class=\"btn\" id=\"btnView\" hidden>View PDF</button>\n    <button class=\"btn\" id=\"btnTheme\" title=\"Day / night\">&#9728;</button>\n  </div>\n  <nav class=\"tabs\" id=\"tabs\"></nav>\n</div>\n<main id=\"main\">\n  <div id=\"empty\">\n    <h1>Digital Nav Log</h1>\n    <p>Load the flight plan PDF on the Preflight tab and it becomes the interactive nav log here.</p>\n    <div class=\"drop\" id=\"drop\">\n      <div class=\"ic\">\u2708\ufe0e</div>\n      <p style=\"color:var(--text);font-weight:600;margin:6px 0\">No flight plan loaded</p>\n      <p>Go to Preflight and tap Load flight plan PDF.</p>\n      <p style=\"font-size:12px;margin-top:14px\">Reads the OPERATIONAL FLIGHTPLAN pages from the briefing package. The file never leaves this device.</p>\n    </div>\n    <div id=\"emptyErr\"></div>\n    <div class=\"recent\" id=\"recent\"></div>\n  </div>\n  <div id=\"view\" class=\"hide\"></div>\n</main>\n<input type=\"file\" id=\"file\" accept=\"application/pdf,.pdf\" class=\"hide\">\n<div id=\"busy\" class=\"hide\"><div id=\"busyMsg\">Reading\u2026</div></div>"
+var HTML = "<div id=\"top\" class=\"hide\">\n  <div class=\"bar\">\n    <span class=\"brand\">Nav Log</span>\n    <div class=\"flt\" id=\"fltInfo\"></div>\n    <span id=\"chkPill\" class=\"chk-pill\"></span>\n    <span class=\"zulu\" id=\"zulu\">----Z</span>\n    <button class=\"btn\" id=\"btnView\" hidden>View OFP</button>\n    <button class=\"btn\" id=\"btnTheme\" title=\"Day / night\">&#9728;</button>\n  </div>\n  <nav class=\"tabs\" id=\"tabs\"></nav>\n</div>\n<main id=\"main\">\n  <div id=\"empty\">\n    <h1>Digital Nav Log</h1>\n    <div class=\"drop\" id=\"drop\">\n      <div class=\"ic\">\u2708\ufe0e</div>\n      <p style=\"color:var(--text);font-weight:600;margin:6px 0\">No flight plan loaded</p>\n      <p>Go to Preflight and tap Load OFP.</p>\n    </div>\n    <div id=\"emptyErr\"></div>\n    <div class=\"recent\" id=\"recent\"></div>\n  </div>\n  <div id=\"view\" class=\"hide\"></div>\n</main>\n<input type=\"file\" id=\"file\" accept=\"application/pdf,.pdf\" class=\"hide\">\n<div id=\"busy\" class=\"hide\"><div id=\"busyMsg\">Reading\u2026</div></div>"
 var api = {};
 var mounted = false;
 api.mount = function (host) {
@@ -931,7 +931,7 @@ var vstyle = document.createElement('style');
 vstyle.textContent = '#pv{position:fixed;inset:0;z-index:9999;background:#05090e;display:flex;flex-direction:column}#pv[hidden]{display:none}#pv .pvh{flex:none;display:flex;align-items:center;gap:12px;padding:10px 14px;background:#0d1928;border-bottom:2px solid #004b87;color:#e7eef6;font:700 14px -apple-system,Helvetica,Arial,sans-serif}#pv .pvh{padding-top:max(10px,env(safe-area-inset-top,0px));padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}#pv button{font:600 14px -apple-system,Helvetica,Arial,sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid #233245;background:#182534;color:#e7eef6;touch-action:manipulation;cursor:pointer}#pv button.primary{background:#4cc3ff;border-color:#4cc3ff;color:#04121c;font-weight:700}#pv .pvh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pv .pvb{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px;text-align:center}#pv .pvb{touch-action:pan-x pan-y;overscroll-behavior:contain;position:relative;text-align:left}#pv #pvw{transform-origin:0 0;width:max-content;min-width:100%}#pv canvas{max-width:none;background:#fff;margin:0;display:block}#pv .pvm{color:#8fa3b8;padding:30px;font:14px -apple-system,Helvetica,Arial,sans-serif}';
 document.head.appendChild(vstyle);
 var pv = document.createElement('div'); pv.id = 'pv'; pv.hidden = true;
-pv.innerHTML = '<div class="pvh"><span id="pvt">PDF</span><button class="btn" id="pvm" aria-label="Zoom out">\u2212</button><button class="btn" id="pvz">Fit width</button><button class="btn" id="pvp" aria-label="Zoom in">+</button><button class="btn primary" id="pvc">Close</button></div><div class="pvb" id="pvb"></div>';
+pv.innerHTML = '<div class="pvh"><span id="pvt">OFP</span><button class="btn" id="pvm" aria-label="Zoom out">\u2212</button><button class="btn" id="pvz">Fit width</button><button class="btn" id="pvp" aria-label="Zoom in">+</button><button class="btn primary" id="pvc">Close</button></div><div class="pvb" id="pvb"></div>';
 document.body.appendChild(pv);
 var pvDoc = null, pvZoom = 1, pvToken = 0, pvIO = null, pvSlots = [], pvBase = 0, pvAsp = 1.294, pvVis = {}, pvTimer = 0, pvBusy = {};
 var PV_MAX = 4, PV_MAXPX = 9e6;
@@ -1045,7 +1045,7 @@ async function viewPdf() {
   var rec = null, pk = pdfKey();
   try { rec = pk ? await pdfdb.get(pk) : null; } catch (e) {}
   pv.hidden = false; var body = pv.querySelector('#pvb');
-  if (!rec) { pv.querySelector('#pvt').textContent = 'PDF'; body.innerHTML = '<div class="pvm">The saved PDF is no longer on this device. Load it again on the Preflight tab.</div>'; return; }
+  if (!rec) { pv.querySelector('#pvt').textContent = 'OFP'; body.innerHTML = '<div class="pvm">The saved OFP is no longer on this device. Load it again on the Preflight tab.</div>'; return; }
   pv.querySelector('#pvt').textContent = rec.name || 'Flight plan';
   body.innerHTML = '<div class="pvm">Opening…</div>';
   try {
@@ -1133,7 +1133,7 @@ function renderLadder() {
     var key = { 'MIN T/O': 1, 'PLAN T/O': 1, 'PLAN GATE': 1, 'REMF': 1 };
     box.innerHTML = '<div class="card"><h3>Fuel ladder</h3><table class="kv fuelbig"><tr><th>Item</th><th class="r">Time</th><th class="r">Fuel</th></tr>' +
       blank.map(function (l) { return '<tr class="' + (key[l] ? 'hl' : '') + '"><td>' + l + '</td><td class="r">--:--</td><td class="r">---</td></tr>'; }).join('') +
-      '</table><div style="font-size:12px;color:var(--muted);margin-top:8px">Load the flight plan PDF on the Preflight tab.</div></div>';
+      '</table><div style="font-size:12px;color:var(--muted);margin-top:8px">Load the OFP on the Preflight tab.</div></div>';
     return;
   }
   var P = fuelParts(G);
@@ -1165,7 +1165,7 @@ function renderPre() {
   function ppanel(k, title, inner) { return '<div class="ppanel" data-panel="' + k + '"><div class="pph"><h2>' + title + '</h2><button type="button" class="ppx" data-pclose="' + k + '" aria-label="Close">\u00d7</button></div><div class="ppb">' + inner + '</div></div>'; }
   function psp(arr) { return '<span class="psp">' + arr.map(function (x) { return '<span><small>' + x[0] + '</small><b' + (x[2] ? ' class="' + x[2] + '"' : '') + (x[3] ? ' data-pis="' + x[3] + '"' : '') + '>' + x[1] + '</b></span>'; }).join('') + '</span>'; }
   function lines(arr, mono) { return arr.length ? arr.map(function (x) { return '<div' + (mono ? ' class="mono" style="font-size:12.5px"' : '') + '>' + esc(x) + '</div>'; }).join('') : '<div style="color:var(--muted)">None parsed \u2013 check the OFP</div>'; }
-  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new PDF here to replace it.</div>' : '') ;
+  var h = G.header, rt = G.routing, fm = G.fms, wt = fm.weights, a = G.atc, o = (stale ? '<div class="src">Last loaded flight ' + esc(h.callsign) + ' ' + esc(h.dateLocal) + '. Load a new OFP to replace it.</div>' : '') ;
   var remL = (h.remarks || []).concat(G.remarksContinued || []), melL = h.mel || [], sysL = h.systemInfo || [], basL = h.basis || [];
   C.disp = card('disp', '<h3 class="fold" role="button" tabindex="0">Dispatch</h3><table class="kv">' +
     tr('Released', esc(h.releasedRules || '') + ' to ' + esc(h.releasedTo || ''), 'mono') +
