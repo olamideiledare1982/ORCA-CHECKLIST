@@ -446,6 +446,3 @@ table.kv.wt th.r:nth-child(2),table.kv.wt td.r:nth-child(2){padding-left:10px}
 /* T/C and T/D advisory lines */
 .ev.adv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:34px;padding:4px 12px;margin:4px 0;font-size:12px;color:var(--muted);border-left:3px solid var(--warn)}
 .ev.adv .ic{color:var(--warn)}.ev.adv .tag{font:600 11px var(--mono);letter-spacing:.06em;color:var(--warn)}
-
-/* the takeoff / list controls live in the floating menu now; the elements stay for their handlers */
-.lb .ctl{display:none}
