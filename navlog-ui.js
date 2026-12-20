@@ -99,7 +99,7 @@ function lastFueled() { for (var i = W.length - 1; i >= 0; i--) { var p = ST.pas
 function mflCalc() { return C.mflCalc(W, ST, F.header.offZ); }
 function estAbs(i) { return mflCalc().est[i]; }
 function nextIdx() { for (var i = 0; i < W.length; i++) if (!ST.pass[i] && !W[i].pseudo) return i; return -1; }
-function firstOpenIdx() { for (var i = 0; i < W.length; i++) if (!ST.pass[i]) return i; return -1; }
+function firstOpenIdx() { for (var i = 0; i < W.length; i++) if (!ST.pass[i] && !W[i].pseudo) return i; return -1; }
 
 /* ======================= rendering: shell ======================= */
 var TABS = [];
@@ -285,10 +285,17 @@ function mflRow(w, card) {
     '<div class="bc"><label>FOB</label>' + fob + '<span class="bn">' + (w.zbo ? '\u2212' + fk(w.zbo) : '') + '</span></div></div>' +
     '<div class="sc"><span class="nb">' + (card ? '' : '<button class="notebtn" data-note="' + i + '" title="Note">\u270e</button>') + '</span><span class="ll">' + pos + '</span><span class="lt" data-late></span></div>' + wx + '</div>' + (card ? fixDetail(w) : '');
 }
+/* T/C and T/D are advisory lines (like FIR entries): no entry boxes, not counted as fixes, never the active fix */
+function advRow(w) {
+  var c = w.pseudo === 'T/C', fl = w.fl != null && w.fl !== '' ? String(w.fl).replace(/^F(?=\d)/, 'FL') : '';
+  return '<div class="ev adv"><span class="ic">' + (c ? '\u25b2' : '\u25bc') + '</span><span class="tag">' + (c ? 'TOP OF CLIMB' : 'TOP OF DESCENT') + '</span>' +
+    '<span class="mono">' + [fl, w.et ? 'ET ' + esc(w.et) : '', w.remDist != null ? fmtN(w.remDist) + ' NM to go' : '', w.fuel != null ? 'fuel ' + fk(w.fuel) : ''].filter(Boolean).join(' \u00b7 ') + '</span></div>';
+}
 function mflLog(log) {
   var h = '<div class="mfl"><div class="wth"><span></span><span>ARWY</span><span>POSITION</span><span>MC<small>MH</small></span><span>DIST<small>REM</small></span><span>ET</span><span>EST</span><span>ATA</span><span>FL<small>MORA</small></span><span>MACH<small>SAT</small></span><span>GS/TAS<small>WIND</small></span><span>FUEL<small>BURN</small></span><span>ACT FOB</span><span></span></div>';
   log.events.forEach(function (e) {
-    if (e.type === 'wp') h += '<div class="mw' + (e.pseudo ? ' pseudo' : '') + '" id="w' + e._w + '" data-w="' + e._w + '">' + mflRow(e, false) + '</div>';
+    if (e.type === 'wp' && e.pseudo) h += advRow(e);
+    else if (e.type === 'wp') h += '<div class="mw" id="w' + e._w + '" data-w="' + e._w + '">' + mflRow(e, false) + '</div>';
     else h += evRow(e, false);
   });
   return h + '</div>';
@@ -303,7 +310,6 @@ function renderNav(v) {
   html += '<div class="lw' + (ST.logCol ? ' col' : '') + '" id="lw"><div class="lh" data-lcol="1"><span class="t">WAYPOINTS</span><span class="sm" id="lsm"></span><span class="ch">▾</span></div><div class="lb">';
   html += '<div class="ctl"><label>Takeoff <input type="text" class="t4" id="offIn" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" value="' + esc(ST.off) + '"> Z</label>' +
     '<button class="btn small" id="offNow">Now</button><button class="btn small" id="offPlan" title="Reset to the release time">Plan ' + esc(h.offZ) + 'Z</button>' +
-    '<span class="tog' + (ST.hidePseudo ? ' on' : '') + '" data-opt="hidePseudo">Hide T/C · T/D</span>' +
     '<span class="tog' + (ST.hidePassed ? ' on' : '') + '" data-opt="hidePassed">Hide passed</span>' +
     '<button class="btn small" id="jumpNext">↓ Next waypoint</button>' +
     '<button class="btn small" data-copy="fixes" title="Copy the fixes, space separated: names for named points, lat/long for position points, no T/C or T/D">Copy fixes</button></div>';
@@ -314,11 +320,11 @@ function renderNav(v) {
 }
 function applyFilters() {
   var v = $('#view');
-  v.classList.toggle('hp', !!ST.hidePseudo);
+  v.classList.remove('hp');
   $$('.mw[data-w]', v).forEach(function (r) {
     if (r.dataset.card) return;
     var i = +r.dataset.w;
-    var hide = (ST.hidePseudo && W[i].pseudo) || (ST.hidePassed && ST.pass[i] && i !== lastPassedAny());
+    var hide = (ST.hidePassed && ST.pass[i] && i !== lastPassedAny());
     r.classList.toggle('hide', !!hide);
   });
 }
@@ -390,10 +396,10 @@ function refreshDynamic() {
   });
   var sb = $('[data-nxsub]');
   if (sb && nx >= 0) sb.textContent = nx === 0 ? 'Tap ✓ when airborne · plan OFF ' + esc(F.header.offZ) + 'Z' : fmtZ(C.est[nx]) + ' · ' + (W[nx].zoneDist != null ? W[nx].zoneDist + ' NM · ' : '') + 'MC ' + W[nx].mc;
-  var h = F.header, done = Object.keys(ST.pass).length;
+  var h = F.header, done = Object.keys(ST.pass).filter(function (k) { return W[k] && !W[k].pseudo; }).length;
   var sl = $('#sumln');
   if (sl && last >= 0) sl.innerHTML = '<span>ETA ' + esc(h.arr.icao) + ' <b>' + fmtZ(C.est[last]) + '</b></span><span>plan ' + fmtZ(planAbs(last)) + (h.onZ ? ' · sched ' + esc(h.onZ) + 'Z' : '') + '</span>';
-  var ls = $('#lsm'); if (ls) ls.textContent = done + ' / ' + W.length + ' passed';
+  var ls = $('#lsm'); if (ls) ls.textContent = done + ' / ' + W.filter(function (x) { return !x.pseudo; }).length + ' passed';
 }
 
 function togglePass(i) {
