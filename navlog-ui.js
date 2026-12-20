@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 var CSS_LINK = '<link rel="stylesheet" href="navlog.css">';
-var HTML = "<div id=\"top\" class=\"hide\">\n  <div class=\"bar\">\n    <span class=\"brand\">Nav Log</span>\n    <div class=\"flt\" id=\"fltInfo\"></div>\n    <span id=\"chkPill\" class=\"chk-pill\"></span>\n    <span class=\"zulu\" id=\"zulu\">----Z</span>\n    <button class=\"btn\" id=\"btnView\" hidden>View OFP</button>\n    <button class=\"btn\" id=\"btnTheme\" title=\"Day / night\">&#9728;</button>\n  </div>\n  <nav class=\"tabs\" id=\"tabs\"></nav>\n</div>\n<main id=\"main\">\n  <div id=\"empty\">\n    <h1>Digital Nav Log</h1>\n    <div class=\"drop\" id=\"drop\">\n      <div class=\"ic\">\u2708\ufe0e</div>\n      <p style=\"color:var(--text);font-weight:600;margin:6px 0\">No flight plan loaded</p>\n      <p>Go to Preflight and tap Load OFP.</p>\n    </div>\n    <div id=\"emptyErr\"></div>\n    <div class=\"recent\" id=\"recent\"></div>\n  </div>\n  <div id=\"view\" class=\"hide\"></div>\n</main>\n<input type=\"file\" id=\"file\" accept=\"application/pdf,.pdf\" class=\"hide\">\n<div id=\"busy\" class=\"hide\"><div id=\"busyMsg\">Reading\u2026</div></div>"
+var HTML = "<div id=\"top\" class=\"hide\">\n  <div class=\"bar\">\n    <span class=\"brand\">Nav Log</span>\n    <span class=\"zulu\" id=\"zulu\">----Z</span>\n    <div class=\"flt\" id=\"fltInfo\"></div>\n    <span id=\"chkPill\" class=\"chk-pill\"></span>\n    <button class=\"btn\" id=\"btnView\" hidden>OFP</button>\n    <button class=\"btn\" id=\"btnTheme\" title=\"Day / night\">&#9728;</button>\n    <button class=\"btn\" id=\"btnIdx\" title=\"Index\" aria-label=\"Index of all pages\">&#9776;</button>\n    <span class=\"sdot wait\" id=\"navDot\" title=\"Status\"></span>\n  </div>\n  <nav class=\"tabs\" id=\"tabs\"></nav>\n</div>\n<main id=\"main\">\n  <div id=\"empty\">\n    <h1>Digital Nav Log</h1>\n    <div class=\"drop\" id=\"drop\">\n      <div class=\"ic\">\u2708\ufe0e</div>\n      <p style=\"color:var(--text);font-weight:600;margin:6px 0\">No flight plan loaded</p>\n      <p>Go to Preflight and tap Load OFP.</p>\n    </div>\n    <div id=\"emptyErr\"></div>\n    <div class=\"recent\" id=\"recent\"></div>\n  </div>\n  <div id=\"view\" class=\"hide\"></div>\n</main>\n<input type=\"file\" id=\"file\" accept=\"application/pdf,.pdf\" class=\"hide\">\n<div id=\"busy\" class=\"hide\"><div id=\"busyMsg\">Reading\u2026</div></div>"
 var api = {};
 var mounted = false;
 api.mount = function (host) {
@@ -113,12 +113,12 @@ function renderTop() {
   var h = F.header;
   $('#fltInfo').innerHTML =
     '<b>' + esc(h.callsign) + '</b><span class="rt">' + esc(h.dep.icao) + ' → ' + esc(h.arr.icao) + '</span>' +
-    '<span class="sub">' + esc(h.type) + ' · ' + esc(h.tail) + ' · ' + esc(h.dateLocal) + ' · REL ' + esc(h.release) + '</span>';
+    '<span class="sub">' + esc(h.type) + ' · ' + esc(h.tail) + '<span class="x"> · ' + esc(h.dateLocal) + ' · REL ' + esc(h.release) + '</span></span>';
   var okc = F.checks.filter(function (c) { return c.ok; }).length;
   var pill = $('#chkPill');
   pill.className = 'chk-pill ' + (okc === F.checks.length ? 'ok' : 'bad');
-  pill.textContent = (okc === F.checks.length ? '✓ ' : '⚠ ') + 'Parse ' + okc + '/' + F.checks.length;
-  pill.title = 'Tap for details';
+  pill.textContent = okc === F.checks.length ? '✓' : '⚠ ' + okc + '/' + F.checks.length;
+  pill.title = 'Parse check ' + okc + '/' + F.checks.length + ' · tap for details';
   buildTabs();
   $('#tabs').innerHTML = TABS.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (t[0] === TAB ? 'on' : '') + '">' + t[1] + '</button>'; }).join('');
   requestAnimationFrame(function () { host.style.setProperty('--hdrh', $('#top').offsetHeight + 'px'); });
@@ -126,9 +126,11 @@ function renderTop() {
 function showApp() {
   $('#empty').classList.add('hide'); $('#view').classList.remove('hide'); $('#top').classList.remove('hide');
   if (!TABS.length || !TABS.some(function (t) { return t[0] === TAB; })) TAB = 'nav';
+  document.body.classList.add('navflt');
   renderTop(); renderTab(); host.scrollTo(0, 0);
 }
 function showEmpty(err) {
+  document.body.classList.remove('navflt');
   try { renderPre(); } catch (e1) {}
   try { var vb = $('#btnView'); if (vb) vb.hidden = true; } catch (e0) {}
   $('#top').classList.add('hide'); $('#view').classList.add('hide'); $('#empty').classList.remove('hide');
@@ -1110,6 +1112,17 @@ function updView() {
   if (!KEY) { b.hidden = true; return; }
   var k = KEY; pdfdb.get(k).then(function (r) { if (k === KEY) b.hidden = !r; }).catch(function () { b.hidden = true; });
 }
+/* Index button and status dot: mirror the main header controls (hidden there while the Nav Log is showing) */
+(function () {
+  function wire() {
+    var bi = $('#btnIdx'), dot = $('#navDot'); if (!bi || !dot) return;
+    bi.addEventListener('click', function () { var m = document.getElementById('idxBtn'); if (m) m.click(); });
+    var st = document.getElementById('status'); if (!st) return;
+    function sync() { dot.className = 'sdot ' + (st.classList.contains('ok') ? 'ok' : st.classList.contains('bad') ? 'bad' : 'wait'); dot.title = st.textContent; }
+    new MutationObserver(sync).observe(st, { attributes: true, childList: true, characterData: true, subtree: true }); sync();
+  }
+  wire();
+})();
 var preRoot = null;
 api.mountPre = function (host) {
   if (preRoot) return;

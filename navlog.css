@@ -446,3 +446,15 @@ table.kv.wt th.r:nth-child(2),table.kv.wt td.r:nth-child(2){padding-left:10px}
 /* T/C and T/D advisory lines */
 .ev.adv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:34px;padding:4px 12px;margin:4px 0;font-size:12px;color:var(--muted);border-left:3px solid var(--warn)}
 .ev.adv .ic{color:var(--warn)}.ev.adv .tag{font:600 11px var(--mono);letter-spacing:.06em;color:var(--warn)}
+
+/* Nav Log top strip: zulu, aircraft, parse check, OFP, theme, index, status dot on one row */
+.bar{flex-wrap:nowrap;gap:6px;min-height:46px}
+.zulu{min-width:0;text-align:left}
+.flt{min-width:0;flex:1}
+.flt .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chk-pill{flex:none;padding:3px 8px}
+.bar .btn{flex:none;padding:6px 9px;min-height:34px}
+#btnTheme,#btnIdx{width:32px;padding:6px 0;text-align:center}
+.sdot{flex:none;width:11px;height:11px;border-radius:50%;background:var(--warn)}
+.sdot.ok{background:var(--good)}.sdot.bad{background:#ff6b6b}
+@media (max-width:520px){.flt .sub .x{display:none}}

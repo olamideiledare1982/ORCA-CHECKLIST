@@ -42,6 +42,7 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
       btns[k].setAttribute("aria-selected", (k === v || (v === "orca" && k === "new")) ? "true" : "false");
     });
     $("orcatools").hidden = (v !== "orca");
+    document.body.classList.toggle("onnav", v === "nav");
     if(v === "nav") ensureNav();
     updFbar();
     foot.textContent = (v === "orca") ? footOrca : footNew;
