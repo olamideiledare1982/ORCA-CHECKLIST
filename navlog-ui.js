@@ -1331,6 +1331,7 @@ function renderPre() {
   box.innerHTML = o; try { rsvRecalc(); } catch (eR) {}
 }
 api.viewPdf = viewPdf;
+api.q = function (s) { return root.querySelector(s); };
 api.hasPdf = function () { var k = pdfKey(); return k ? pdfdb.get(k).then(function (r) { return !!r; }).catch(function () { return false; }) : Promise.resolve(false); };
 api.reset = function () {
   ['navlog:pinit', RSV_KEY].forEach(function (k) { store.del(k); });
