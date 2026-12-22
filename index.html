@@ -283,8 +283,13 @@
   .ofpbar .ofps.err{color:#ff9b9b}
   .ofpbar.loaded{padding:6px 10px;gap:8px}
   .ofpbar.loaded .ofpt{display:none}
-  .ofpbar.loaded .ofps{margin:0;font-size:13px}
-  .ofpbar.loaded .btn.big{min-height:38px;padding:6px 10px}
+  .ofpbar.loaded .ofps{margin:0;font-size:12px}
+  .ofpbar.loaded{flex-wrap:nowrap}
+  .ofpbar.loaded .ofptx{min-width:0}
+  .ofpbar.loaded .btn.big{min-height:32px;padding:4px 9px;font-size:11px;flex:none;white-space:nowrap}
+  .ofpbar.loaded:has(.ofps.err){border:1px solid rgba(240,165,0,.55);background:rgba(240,165,0,.08)}
+  .ofpbar.loaded:has(.ofps.ok){border:1px solid rgba(0,212,160,.45);background:var(--done-bg)}
+  .ofpbar.loaded .ofps.err{color:var(--wp)}
   @media (max-width:760px){.fbar{gap:10px;margin-left:0;width:100%}.fb b{font-size:13px}.fb:first-child b{font-size:16px}.mainnav .tab small{display:none}.mainnav .tab{font-size:11px;padding:4px 2px}}
   .fb span{color:#a9bbd0}
   @media (max-width:520px){

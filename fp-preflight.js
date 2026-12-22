@@ -75,25 +75,24 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     var etn = d.etops && ((d.etops.cps && d.etops.cps.length) || (d.etops.windows && d.etops.windows.length));
     // Date check: the OFP date is local; allow yesterday and tomorrow for time zones.
     var MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
-    var dm = /^(\d{2})([A-Z]{3})(\d{2})$/.exec(String(h.dateLocal || "")), old = "";
+    var dm = /^(\d{2})([A-Z]{3})(\d{2})$/.exec(String(h.dateLocal || "")), old = "", diff = null;
     if(dm){
       var od = new Date(2000 + +dm[3], MON.indexOf(dm[2]), +dm[1]), now = new Date();
-      var diff = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - od) / 86400000);
-      if(Math.abs(diff) > 1) old = "OFP dated " + h.dateLocal + ", not today";
+      diff = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - od) / 86400000);
+      if(Math.abs(diff) > 1) old = "OFP " + h.dateLocal + " \u00B7 not today";
     }
     var bad = d.checks && d.checks[0] !== d.checks[1];
-    var what = fno + " " + (h.dep ? h.dep.icao : "") + " to " + (h.arr ? h.arr.icao : "");
+    var pc = d.checks ? "parse " + d.checks[0] + "/" + d.checks[1] : "";
+    ofpBar.classList.add("loaded");
     if(bad || old){
       var why = [];
-      if(bad) why.push("parse checks " + d.checks[0] + "/" + d.checks[1]);
       if(old) why.push(old);
-      ofpBar.classList.add("loaded");
+      if(bad) why.push("parse checks " + d.checks[0] + "/" + d.checks[1]);
       ofpSt.className = "ofps err";
-      ofpSt.textContent = "\u25CF Please check that all the information is correct. " + what + " loaded (" + why.join("; ") + ").";
+      ofpSt.textContent = "\u26A0 " + why.join(" \u00B7 ");
     }else{
-      ofpBar.classList.add("loaded");
       ofpSt.className = "ofps ok";
-      ofpSt.textContent = "\u25CF " + what + " loaded";
+      ofpSt.textContent = "\u2713 OFP " + (dm ? "dated " + (diff === 0 ? "today" : h.dateLocal) : "loaded") + (pc ? " \u00B7 " + pc : "");
     }
   });
   (function(){
