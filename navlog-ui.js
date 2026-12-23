@@ -1268,8 +1268,22 @@ function renderPre() {
       var ed = cur[f] !== ofp[f];
       return '<tr><td>' + l + '</td><td class="v"><input type="text" inputmode="' + (f === 'zfw' || f === 'rsv' || f === 'ci' ? 'none' : 'text') + '"' + (f === 'zfw' || f === 'rsv' ? ' data-kp="dec"' : f === 'ci' ? ' data-kp="int"' : '') + ' data-pi="' + f + '" readonly value="' + esc(cur[f]) + '" placeholder="---" class="' + (ed ? 'ed' : '') + '"></td><td class="t"><button class="undo' + (ed ? ' show' : '') + '" data-piundo="' + f + '" aria-label="Restore OFP value">OFP ' + esc(ofp[f] || '---') + '</button></td></tr>';
     }
-    C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0"><span>PERF INIT / PERF DATA<span class="actype">' + esc(h.type || '') + '</span></span></h3><div class="pih"><span>From OFP</span><button data-piedit="1">Edit</button></div><table class="kv pi">' +
-      pr('zfw', 'ZFW (k lb)', 'Routing & profile \u203a Weights') + pr('crz', 'CRZ ALT', 'Routing & profile \u203a Cruise') + pr('ci', 'COST INDEX', 'Routing & profile \u203a Cost index') + pr('rsv', 'RESERVES (k lb)', 'Fuel ladder: ' + rsvNote(G)) + pr('df', 'DRAG / FF', 'Routing & profile \u203a Perf factor') + '</table><button class="piall' + (PI_F.some(function (f) { return cur[f] !== ofp[f]; }) ? ' show' : '') + '" data-piall="1">Reset all to OFP</button>');
+    var cs = String((a && a.callsign) || h.callsign || '').replace(/^([A-Z]{2,3})0+(?=\d)/, '$1');
+    var towP = wt && wt.TOW && wt.TOW.planned ? wt.TOW.planned : null;
+    function kk1(n) { return (n / 1000).toFixed(1); }
+    var nfd = '<span style="color:var(--muted)">not found</span>';
+    C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0">FMC LOAD</h3><div class="pih"><span>From OFP \u00b7 load order</span><button data-piedit="1">Edit</button></div>' +
+      '<h4 class="fmch">IDENT</h4><table class="kv pi">' + pr('df', 'DRAG / FF', '') + '</table>' +
+      '<h4 class="fmch">RTE 1</h4><table class="kv fmv">' + tr('FLT NO', cs ? esc(cs) : nfd, 'mono') + '</table>' +
+      '<h4 class="fmch">LEGS \u203a RTE DATA \u203a WIND levels</h4><table class="kv fmv">' + tr('Enter', '<b data-wlist>' + windAlts(cur.crz, h.type) + '</b>', 'mono') + '</table>' +
+      '<h4 class="fmch">DEP / ARR</h4><table class="kv fmv">' + tr('RWY SID STAR APP', '<span style="color:var(--muted)">from clearance</span>') + '</table>' +
+      '<h4 class="fmch">PERF INIT</h4><table class="kv pi">' +
+      pr('zfw', 'ZFW (k lb)', '') + pr('rsv', 'RESERVES (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + '</table>' +
+      '<table class="kv fmv">' + tr('STEP SIZE', '2000 dom \u00b7 1000 ocean', 'mono') + '</table>' +
+      '<h4 class="fmch">APPROACH REF</h4><table class="kv fmv">' + tr('Planned TOW (k lb)', towP ? kk1(towP) : nfd, 'mono') + '</table>' +
+      '<h4 class="fmch">TAKEOFF DATA REQUEST</h4><table class="kv fmv">' + tr('TOGW (k lb)', towP ? 'at least ' + kk1(towP) + ' (up to ' + kk1(towP + 2000) + ')' : nfd, 'mono') + '</table>' +
+      '<button class="piall' + (PI_F.some(function (f) { return cur[f] !== ofp[f]; }) ? ' show' : '') + '" data-piall="1">Reset all to OFP</button>' +
+      '<div class="pnote">Order follows FM 5.40. Reference aid only. The Flight Manual and OFP govern.</div>');
   })();
   function hlr(t) { return t.replace('<tr>', '<tr class="used">').replace('</td>', ' <span class="tg2">PERF INIT</span></td>'); }
   C.route = card('route', '<h3 class="fold" role="button" tabindex="0">Routing &amp; profile</h3>' + (a && a.route ? '<div class="rh"><h3 style="margin:2px 0 0">Filed flight plan</h3><button class="btn" data-copyroute>Copy route</button></div><div class="route">' + esc(a.route) + '</div>' : '') +
@@ -1294,9 +1308,10 @@ function renderPre() {
   } catch (e) {}
   var P1 = function (lb) { return lb == null ? '---' : kf(lb); };
   var cnt = function (n, w) { return n ? n + ' ' + w + (n === 1 ? '' : 's') : 'None'; };
-  // Perf Init tile: the five FMC numbers on one line
+  // FMC LOAD tile (was Perf Init): the five FMC numbers on one line; the panel lists every value in load order
+  var cs = String((a && a.callsign) || h.callsign || '').replace(/^([A-Z]{2,3})0+(?=\d)/, '$1');
   var pc = (piCtx && piCtx.cur) || {}, pedited = piCtx && PI_F.some(function (f) { return pc[f] !== piCtx.ofp[f]; });
-  TS.pinit = ptile('pinit', 'PERF INIT <span class="actype">' + esc(h.type || '') + '</span>', '<span class="psp one">' + [['ZFW', 'zfw'], ['CRZ', 'crz'], ['CI', 'ci'], ['RES', 'rsv'], ['DRAG/FF', 'df']].map(function (x) { return '<span><small>' + x[0] + '</small><b data-pis="' + x[1] + '">' + esc(pc[x[1]] || '---') + '</b></span>'; }).join('') + '</span><span class="wl"><small>LEGS WINDS</small><b data-wlist>' + windAlts(pc.crz, h.type) + '</b></span><span class="pfoot" data-pisrc="1">' + (pedited ? 'Edited' : 'From OFP · k lb') + '</span>');
+  TS.pinit = ptile('pinit', 'FMC LOAD <span class="actype">' + esc(h.type || '') + (cs ? ' \u00b7 ' + esc(cs) : '') + '</span>', '<span class="psp one">' + [['ZFW', 'zfw'], ['CRZ', 'crz'], ['CI', 'ci'], ['RES', 'rsv'], ['DRAG/FF', 'df']].map(function (x) { return '<span><small>' + x[0] + '</small><b data-pis="' + x[1] + '">' + esc(pc[x[1]] || '---') + '</b></span>'; }).join('') + '</span><span class="wl"><small>LEGS WINDS</small><b data-wlist>' + windAlts(pc.crz, h.type) + '</b></span><span class="pfoot" data-pisrc="1">' + (pedited ? 'Edited' : 'From OFP · k lb') + '</span>');
   if (C.route) C.route.inner = C.route.inner.replace('<b data-wlist></b>', '<b data-wlist>' + windAlts(pc.crz, h.type) + '</b>');
   // Weights tile
   function wline(k, w) { return '<span class="wtl"><small>' + k + '</small><b>' + (w ? P1(w.planned) + ' / ' + P1(w.max) + '<i class="fl">' + esc(w.limit || '') + '</i>' : '---') + '</b></span>'; }
@@ -1334,7 +1349,7 @@ function renderPre() {
   TS.mel = ptile('mel', 'MEL / PLACARD', '<span class="pcnt' + (melL.length ? ' am' : ' dim') + '">' + cnt(melL.length, 'item') + '</span>', melL.length);
   TS.rem = ptile('rem', 'REMARKS', '<span class="pcnt' + (remL.length ? '' : ' dim') + '">' + cnt(remL.length, 'line') + '</span>');
   TS.sys = ptile('sys', 'SYSTEM INFO', '<span class="pcnt' + (sysL.length ? '' : ' dim') + '">' + cnt(sysL.length, 'line') + '</span>');
-  var TITLE = { pinit: 'Perf Init / Perf Data', wts: 'Weights', route: 'Routing', fuel: 'Fuel', disp: 'Dispatch', mel: 'MEL / Placard', rem: 'Dispatcher remarks', sys: 'System info' };
+  var TITLE = { pinit: 'FMC Load', wts: 'Weights', route: 'Routing', fuel: 'Fuel', disp: 'Dispatch', mel: 'MEL / Placard', rem: 'Dispatcher remarks', sys: 'System info' };
   var rows = [['disp', 'mel'], ['rem', 'sys'], ['route'], ['pinit'], ['wts'], ['fuel']], anyOpen = false;
   o += '<div class="pcall"><button type="button" data-pcall="1"' + (Object.keys(opened).some(function (k) { return opened[k]; }) || ftOpen() ? '' : ' hidden') + '>Collapse all</button></div>';
   rows.forEach(function (r) {
