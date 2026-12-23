@@ -1275,9 +1275,9 @@ function renderPre() {
     C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0">FMC LOAD</h3><div class="pih"><span>From OFP \u00b7 load order</span><button data-piedit="1">Edit</button></div>' +
       '<h4 class="fmch">IDENT</h4><table class="kv pi">' + pr('df', 'DRAG / FF', '') + '</table>' +
       '<h4 class="fmch">RTE 1</h4><table class="kv fmv">' + tr('FLT NO', cs ? esc(cs) : nfd, 'mono') + '</table>' +
-      '<h4 class="fmch">LEGS \u203a RTE DATA \u203a WIND levels</h4><table class="kv fmv">' + tr('Enter', '<b data-wlist>' + windAlts(cur.crz, h.type) + '</b>', 'mono') + '</table>' +
-      '<h4 class="fmch">DEP / ARR</h4><table class="kv fmv">' + tr('RWY SID STAR APP', '<span style="color:var(--muted)">from clearance</span>') + '</table>' +
+      '<h4 class="fmch">Filed flight plan</h4>' + (a && a.route ? '<div class="route">' + esc(a.route) + '</div>' : '<div>' + nfd + '</div>') +
       '<h4 class="fmch">LEGS \u203a step points (OFP vertical profile)</h4>' + (vertical.length ? '<div class="chips">' + vertical.map(function (x) { return '<span class="chip">' + esc(x.fix) + ' \u2192 <b>' + esc(String(x.level).replace(/^F/, '')) + 'S</b></span>'; }).join('') + '</div>' : '<div style="color:var(--muted)">none parsed</div>') +
+      '<h4 class="fmch">LEGS \u203a RTE DATA \u203a WIND levels</h4><table class="kv fmv">' + tr('Enter', '<b data-wlist>' + windAlts(cur.crz, h.type) + '</b>', 'mono') + '</table>' +
       '<h4 class="fmch">PERF INIT</h4><table class="kv pi">' +
       pr('zfw', 'ZFW (k lb)', '') + pr('rsv', 'RESERVES (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + '</table>' +
       '<table class="kv fmv">' + tr('STEP SIZE', '2000 dom \u00b7 1000 ocean', 'mono') + '</table>' +
