@@ -1319,6 +1319,20 @@ function renderPre() {
         return '<h4 class="fmch">RTE 2 \u203a ETOPS alternates and critical points</h4><table class="kv fmv">' + rows + '</table><div class="pnote">Load in this order as the TO waypoints; do not activate RTE 2 (FM 4.50.4). EA = ETOPS alternate.</div>';
       } catch (eR2) { return ''; }
     })();
+    // Critical point display (FM 4.50.9): each CP as a short N-S segment, points 1 degree north and south, entered on LEGS after a discontinuity
+    var cpdHtml = (function () {
+      try {
+        var cpE = ((G.navlogs && G.navlogs[0] && G.navlogs[0].events) || []).filter(function (e) { return e.type === 'cp'; });
+        if (!cpE.length) return '';
+        function shift(ls, d) { var m = /^([NS])(\d{2})(\d{2})(\.\d)?$/.exec(ls || ''); if (!m) return ''; var dd = (+m[2]) * (m[1] === 'N' ? 1 : -1) + d; if (dd < 0 || dd > 89 || (+m[2] === 0)) return ''; return m[1] + String(dd).padStart(2, '0') + m[3] + (m[4] || ''); }
+        var rows = '';
+        cpE.forEach(function (c) {
+          var n = shift(c.latStr, 1), so = shift(c.latStr, -1);
+          rows += tr('CP-' + c.n + ' N', n ? esc(latLonFmc(n, c.lonStr)) : nfd, 'mono') + tr('CP-' + c.n + ' S', so ? esc(latLonFmc(so, c.lonStr)) : nfd, 'mono');
+        });
+        return '<h4 class="fmch">LEGS \u203a critical point display</h4><table class="kv fmv">' + rows + '</table><div class="pnote">Points 1\u00b0 north and south of each CP. Add after the last waypoint on LEGS, after a discontinuity, with the destination runway in place; delete when no longer needed (FM 4.50.9).</div>';
+      } catch (eCp) { return ''; }
+    })();
     var tL = (G.ladder || []), tG = tL.filter(function (r) { return /^PLAN GATE/.test(r.label); })[0], tT = tL.filter(function (r) { return /^PLAN T\/O/.test(r.label); })[0];
     var taxi = tG && tT && typeof tG.fuel === 'number' && typeof tT.fuel === 'number' && tG.fuel >= tT.fuel && tG.fuel - tT.fuel < 2000 ? tG.fuel - tT.fuel : null;   // planned taxi fuel: PLAN GATE minus PLAN T/O
     var nfd = '<span style="color:var(--muted)">not found</span>';
@@ -1332,7 +1346,7 @@ function renderPre() {
       pr('zfw', 'ZFW (k lb)', '') + '</table><table class="kv pi pifx">' + pr('rsv', 'RESERVES (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + '</table>' + rdNote +
       '<h4 class="fmch">APPROACH REF</h4><table class="kv fmv">' + tr('Planned TOW (k lb)', towP ? kk1(towP) : nfd, 'mono') + '</table>' +
       '<h4 class="fmch">TAKEOFF DATA REQUEST</h4><table class="kv fmv">' + tr('TOGW at least (TOW + taxi' + (taxi != null ? ' ' + kk1(taxi) : '') + ')', towP && taxi != null ? kk1(towP + taxi) : nfd, 'mono') + tr('TOGW no more than (TOW + 2.0)', towP ? kk1(towP + 2000) : nfd, 'mono') + '</table>' +
-      ringHtml + rteHtml +
+      ringHtml + rteHtml + cpdHtml +
       '<button class="piall' + (PI_F.some(function (f) { return cur[f] !== ofp[f]; }) ? ' show' : '') + '" data-piall="1">Reset all to OFP</button>' +
       '<div class="pnote">Order follows FM 5.40. Reference aid only. The Flight Manual and OFP govern.</div>');
   })();
