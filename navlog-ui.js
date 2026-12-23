@@ -433,7 +433,7 @@ function perfCompare(t, l, dep, arr) {
 
 // ── RESERVES (PERF INIT RSV) build: FAR scaled to 45 min + the highest alternate fuel + any extra, rounded up to 0.1 k lb ──
 var RSV_KEY = 'navlog:rsv', rsvCtx = null, piCtx = null, PI_F = ['zfw', 'crz', 'ci', 'rsv', 'df'];
-var rsvBase = C.rsvBase;
+var rsvBase = C.rsvBase, latLonFmc = C.latLon;
 function rsvKey(G) { var h = G.header || {}; return [h.callsign, h.dateLocal, h.dep && h.dep.icao, h.arr && h.arr.icao].join('|'); }
 function rsvOfp(b) { return { farLb: b.farLb, farMin: b.farMin, target: b.farMin, altLb: b.altLb, extra: 0 }; }
 function rsvVals(G, b) {
@@ -1301,6 +1301,24 @@ function renderPre() {
       var bI = G.redispatch && G.ladderIntermediate && G.ladderIntermediate.length ? rsvBase({ ladder: G.ladderIntermediate }) : null;
       if (bI) rdNote = '<div class="pnote">If redispatch is not accepted and you continue to <b>' + esc(String(bI.dest).split('/')[0]) + '</b>: RESERVES <b>' + rsvCalc(rsvOfp(bI)).entry + '</b> (FAR ' + kk1(bI.farLb) + (bI.alt ? ' + ' + esc(bI.alt.split('/')[0]) + ' ' + kk1(bI.altLb) : '') + ')</div>';
     } catch (eRd) {}
+    // RTE 2 ETOPS display (FM 4.50.4): ETOPS alternate, CP lat/long, next alternate, next CP ... then E.EXT to bracket
+    var rteHtml = (function () {
+      try {
+        var evs = (G.navlogs && G.navlogs[0] && G.navlogs[0].events) || [], cpE = evs.filter(function (e) { return e.type === 'cp'; }), ee = evs.filter(function (e) { return e.type === 'etops'; });
+        if (!cpE.length && !ee.length) return '';
+        function pos(e) { return esc(latLonFmc(e.latStr, e.lonStr) || ((e.latStr || '') + ' ' + (e.lonStr || ''))); }
+        var rows = '', ent = ee.filter(function (e) { return e.kind === 'entry'; })[0], ext = ee.filter(function (e) { return e.kind === 'exit'; }).pop(), last = '';
+        if (ent) rows += tr('E.ENT (' + esc(ent.apt) + ')', pos(ent), 'mono');
+        cpE.forEach(function (c) {
+          var al = (c.alts || []).map(function (x) { return x.apt; });
+          if (al[0] && al[0] !== last) { rows += tr('EA', esc(al[0]), 'mono'); last = al[0]; }
+          rows += tr('CP-' + c.n, pos(c), 'mono');
+          if (al[1]) { rows += tr('EA', esc(al[1]), 'mono'); last = al[1]; }
+        });
+        if (ext) rows += tr('E.EXT (' + esc(ext.apt) + ')', pos(ext), 'mono');
+        return '<h4 class="fmch">RTE 2 \u203a ETOPS alternates and critical points</h4><table class="kv fmv">' + rows + '</table><div class="pnote">Load in this order as the TO waypoints; do not activate RTE 2 (FM 4.50.4). EA = ETOPS alternate.</div>';
+      } catch (eR2) { return ''; }
+    })();
     var tL = (G.ladder || []), tG = tL.filter(function (r) { return /^PLAN GATE/.test(r.label); })[0], tT = tL.filter(function (r) { return /^PLAN T\/O/.test(r.label); })[0];
     var taxi = tG && tT && typeof tG.fuel === 'number' && typeof tT.fuel === 'number' && tG.fuel >= tT.fuel && tG.fuel - tT.fuel < 2000 ? tG.fuel - tT.fuel : null;   // planned taxi fuel: PLAN GATE minus PLAN T/O
     var nfd = '<span style="color:var(--muted)">not found</span>';
@@ -1314,7 +1332,7 @@ function renderPre() {
       pr('zfw', 'ZFW (k lb)', '') + '</table><table class="kv pi pifx">' + pr('rsv', 'RESERVES (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + '</table>' + rdNote +
       '<h4 class="fmch">APPROACH REF</h4><table class="kv fmv">' + tr('Planned TOW (k lb)', towP ? kk1(towP) : nfd, 'mono') + '</table>' +
       '<h4 class="fmch">TAKEOFF DATA REQUEST</h4><table class="kv fmv">' + tr('TOGW at least (TOW + taxi' + (taxi != null ? ' ' + kk1(taxi) : '') + ')', towP && taxi != null ? kk1(towP + taxi) : nfd, 'mono') + tr('TOGW no more than (TOW + 2.0)', towP ? kk1(towP + 2000) : nfd, 'mono') + '</table>' +
-      ringHtml +
+      ringHtml + rteHtml +
       '<button class="piall' + (PI_F.some(function (f) { return cur[f] !== ofp[f]; }) ? ' show' : '') + '" data-piall="1">Reset all to OFP</button>' +
       '<div class="pnote">Order follows FM 5.40. Reference aid only. The Flight Manual and OFP govern.</div>');
   })();
