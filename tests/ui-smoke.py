@@ -1,0 +1,65 @@
+"""UI smoke test: loads sample OFPs in headless Chromium at phone width and checks the Preflight / FMC LOAD panel.
+Sample OFPs are NOT in the repo (they hold real flight data). Point ORCA_OFP_DIR at a folder with PDFs; samples that are missing are skipped.
+Run: python3 tests/ui-smoke.py   (needs: pip install playwright; playwright install chromium)"""
+import glob, os, re, subprocess, sys, time, urllib.request
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DIR = os.environ.get('ORCA_OFP_DIR', '/mnt/user-data/uploads')
+PORT = 8799
+# name, file-name pattern, expects ETOPS page
+SAMPLES = [('767 ETOPS', '*0b836ce5*', True), ('757 non-ETOPS', '*03f1f864*', False), ('redispatch', '*b891a10e*', True), ('PMD 757/767', '*7cb522a0*', None)]
+BAD = re.compile(r'undefined|NaN|\[object')
+fails, ran = [], 0
+
+def check(ok, msg):
+    if not ok: fails.append(msg)
+
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+try:
+    for _ in range(30):
+        try: urllib.request.urlopen('http://localhost:%d/' % PORT); break
+        except Exception: time.sleep(0.2)
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for name, pat, etops in SAMPLES:
+            hits = glob.glob(os.path.join(DIR, pat))
+            if not hits: print('skip  %s (sample not found)' % name); continue
+            ran += 1; n0 = len(fails)
+            ctx = b.new_context(viewport={'width': 400, 'height': 1500}, service_workers='block'); pg = ctx.new_page()
+            errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+            pg.goto('http://localhost:%d/' % PORT); pg.wait_for_timeout(600)
+            pg.set_input_files('input[type=file] >> nth=0', hits[0]); pg.wait_for_timeout(14000)
+            pg.click('#nav-pre'); pg.wait_for_timeout(600)
+            tile = pg.locator('#preBrief >> css=[data-tile=pinit]'); check(tile.count() == 1, name + ': FMC LOAD tile missing')
+            if tile.count() == 1:
+                tile.click(); pg.wait_for_timeout(300)
+                pan = pg.locator('#preBrief >> css=[data-panel=pinit]')
+                for tab in ('load', 'tko', 'etp'):
+                    pan.locator('[data-fmtab=%s]' % tab).click()
+                    for f in pan.locator('[data-fmtp=%s]:visible [data-fmfold]' % tab).all(): f.click()   # open each fold in turn
+                    txt = pan.inner_text()
+                    check(not BAD.search(txt), '%s: %s tab shows undefined/NaN' % (name, tab))
+                pan.locator('[data-fmtab=etp]').click()
+                has_cp = pan.locator('[data-fmfold="etp:cpd"]').count() == 1
+                if etops is True: check(has_cp, name + ': CP DISPLAY missing on an ETOPS OFP')
+                if etops is False: check(not has_cp, name + ': CP DISPLAY shown on a non-ETOPS OFP')
+                # ZFW edit moves LW, TOW and both TOGW lines by the same amount; reset restores them
+                pan.locator('[data-fmtab=tko]').click()
+                w0 = [float(x) for x in pan.locator('[data-fmw]').all_inner_texts()]
+                pan.locator('[data-fmtab=load]').click(); pan.locator('[data-piedit]').click()
+                z = pan.locator('[data-pi=zfw]'); z0 = float(z.input_value()); z.fill('%.1f' % (z0 + 2)); z.dispatch_event('input')
+                pan.locator('[data-fmtab=tko]').click()
+                w1 = [float(x) for x in pan.locator('[data-fmw]').all_inner_texts()]
+                check(len(w0) > 0 and all(abs((b1 - a1) - 2.0) < 0.11 for a1, b1 in zip(w0, w1)), '%s: ZFW +2.0 did not move weights by 2.0 (rounding to 0.1 allowed) (%s -> %s)' % (name, w0, w1))
+                pan.locator('[data-fmtab=load]').click(); pan.locator('[data-piall]').click(); pan.locator('[data-fmtab=tko]').click()
+                check([float(x) for x in pan.locator('[data-fmw]').all_inner_texts()] == w0, name + ': reset did not restore weights')
+            check(not errs, '%s: page errors %s' % (name, errs))
+            print('%s  %s' % ('FAIL' if len(fails) > n0 else 'ok  ', name))
+            ctx.close()
+        b.close()
+finally:
+    srv.terminate()
+if not ran: print('no sample OFPs found in %s: nothing was tested' % DIR); sys.exit(2)
+for f in fails: print('  -', f)
+print('%d sample(s) run, %d failure(s)' % (ran, len(fails))); sys.exit(1 if fails else 0)
