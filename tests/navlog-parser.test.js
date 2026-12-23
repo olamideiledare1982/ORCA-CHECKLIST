@@ -123,4 +123,10 @@ t('nav-log check-line classifier accepts the printed redispatch line (RDSP MSG) 
   eq(re.test('RDSP SOMETHING ELSE'), false);
 });
 
+t('additional dispatcher release remarks (before the OFP) come out as paragraphs split at the asterisk rows', () => {
+  const rr = pageItems('**********\n* ADDITIONAL DISPATCHER RELEASE REMARKS *\n**********\nMADE UP REMARK ONE LINE A\nCONTINUES ON LINE B\n**********\nMADE UP REMARK TWO\n**********\n* END - ADDITIONAL DISPATCHER RELEASE REMARKS *\n**********\n*NEXT - OFP    *\n', 800);
+  const r = P.parsePages([rr, ofp()]);
+  eq(JSON.stringify(r.releaseRemarks), JSON.stringify(['MADE UP REMARK ONE LINE A CONTINUES ON LINE B', 'MADE UP REMARK TWO']));
+});
+
 console.log('\n' + n + ' tests passed');

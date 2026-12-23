@@ -46,7 +46,7 @@
       L.items.forEach(function (it) {
         var cw = it.w / it.s.length;
         var re = /\S+/g, m;
-        while ((m = re.exec(it.s))) toks.push({ s: m[0], x: it.x + m.index * cw });
+        while ((m = re.exec(it.s))) toks.push({ s: m[0], x: it.x + m.index * cw, w: m[0].length * cw });
       });
       return { y: L.y, page: pageNo, toks: toks, text: toks.map(function (t) { return t.s; }).join(' ') };
     });
@@ -151,9 +151,24 @@
       if (/END - ADDITIONAL DISPATCHER RELEASE REMARKS/.test(all[i].text)) { rrEnd = i; break; }
     }
     if (rrStart >= 0 && rrEnd > rrStart) {
-      out.releaseRemarks = all.slice(rrStart, rrEnd)
-        .map(function (l) { return l.text; })
-        .filter(function (t) { return t && !/^\*+$/.test(t) && !/^CONTINUED ON NEXT PAGE/.test(t) && t !== 'B'; });
+      /* paragraphs are separated by rows of asterisks; the lines inside one paragraph are joined with a space */
+      var paras = [], cur = [];
+      all.slice(rrStart, rrEnd).forEach(function (l) {
+        var t = l.text;
+        /* this block is set in a justified font: a word can arrive in pieces that sit almost touching ("OPERATI" "NG"), so close pieces are glued back together */
+        if (l.toks && l.toks.length > 1) {
+          t = l.toks.reduce(function (acc, k, ix) {
+            if (!ix) return k.s;
+            var pv = l.toks[ix - 1], cw = (pv.w || 0) / Math.max(1, pv.s.length), gap = k.x - (pv.x + (pv.w || 0));
+            return acc + (cw && gap < cw * 0.45 ? '' : ' ') + k.s;
+          }, '');
+        }
+        if (/^\*{5,}$/.test(t)) { if (cur.length) paras.push(cur.join(' ')); cur = []; return; }
+        if (!t || /^CONTINUED ON NEXT PAGE/.test(t) || t === 'B') return;
+        cur.push(t);
+      });
+      if (cur.length) paras.push(cur.join(' '));
+      out.releaseRemarks = paras;
     }
 
     /* per-page column anchors from the nav-log table header */
@@ -375,6 +390,8 @@
       else if ((q = /^DOM\s*(.*)$/.exec(rr))) capt.dom = q[1];
       else if ((q = /^MIN\s*(.*)$/.exec(rr))) capt.min = q[1];
     });
+    /* the dispatcher's reason for extra fuel is printed to the right of the EXTRA line, above CAPT */
+    out.extraReason = cIdx > 0 ? rightRows.slice(0, cIdx).filter(function (rr) { return /^(NONE|ENRTE-WX AVOIDNC|ENRTE-TURBULENCE|ENRTE-WX\+TURBC|ATC CONSTRAINTS|DESTINATION WX|ANALYZED CF|SWAP\/CDR|CAPTAIN ADD|FUEL ON BOARD|TANKERING)$/.test(rr.trim()); }).join(' ') : ''; /* only the reasons FOM 4.80 lists: anything else in that column (redispatch text) is not a reason */
     if (cIdx >= 0) {
       var nx = rightRows[cIdx + 1];
       if (nx && !/^(DOM|MIN|SIGNED)/.test(nx) && !/^[A-Z0-9]{4}\s+\d+\s+\d\d:\d\d/.test(nx)) capt.name = nx;
