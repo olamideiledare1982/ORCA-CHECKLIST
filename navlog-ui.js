@@ -1278,14 +1278,23 @@ function renderPre() {
         if (!FMd || !FMd.airplanes) return null;
         var tm = /(75[23]|76[34])/.exec(String(h.type || '')), ap = FMd.airplanes.filter(function (x) { return tm && x.id === tm[1]; })[0];
         if (!ap) return null;
-        var sp = FMd.speeds[sv.sp] ? sv.sp : FMd.defaultSpeed, mins = h.sys && h.sys.etopsMinutes, ix = FMd.ruleTimes.indexOf(mins);
-        return { name: ap.name, d60: ap.d60, mins: mins || 0, ix: ix, dist: ix > 0 ? ap[sp][ix - 1] : null, tag: FMd.speeds[sp].tag, d60Speed: FMd.d60Speed };
+        var sp = FMd.speeds[sv.sp] ? sv.sp : FMd.defaultSpeed, mins = h.sys && h.sys.etopsMinutes, ix = FMd.ruleTimes.indexOf(mins), why = '';
+        // Ring speed from the OFP's one-engine speeds (ETOPS analysis, 1ENG line of each critical point): all within 5 kt of 290 = .80/290, of 310 = .80/310; otherwise keep the selector
+        var ks = ((G.etopsAnalysis && G.etopsAnalysis.cps) || []).map(function (c) { var m = /^(\d+)\//.exec(c.prof1 || ''); return m ? +m[1] : null; }).filter(function (k) { return k != null; });
+        if (ks.length) {
+          var all = function (t) { return ks.every(function (k) { return Math.abs(k - t) <= 5; }); };
+          var shown = ks.filter(function (k, i) { return ks.indexOf(k) === i; }).join(' / ');
+          if (all(290)) { sp = 'm290'; why = '1ENG ' + shown + ' KIAS on OFP \u2192 ' + FMd.speeds.m290.tag; }
+          else if (all(310)) { sp = 'm310'; why = '1ENG ' + shown + ' KIAS on OFP \u2192 ' + FMd.speeds.m310.tag; }
+          else why = '1ENG ' + shown + ' KIAS on OFP is unclear, using ' + FMd.speeds[sp].tag + ' (Differences card setting)';
+        } else if (mins) why = 'No 1ENG speed found on OFP, using ' + FMd.speeds[sp].tag + ' (Differences card setting)';
+        return { name: ap.name, d60: ap.d60, mins: mins || 0, ix: ix, dist: ix > 0 ? ap[sp][ix - 1] : null, tag: FMd.speeds[sp].tag, d60Speed: FMd.d60Speed, why: why };
       } catch (e) { return null; }
     })();
     function ringRow(l, v, tag) { return tr(l, v == null ? nfd : v + ' NM' + (v > 511 ? ' <span style="color:var(--warn)">(FIX max 511)</span>' : '') + (tag ? ' <span style="color:var(--muted)">' + tag + '</span>' : ''), 'mono'); }
     var ringHtml = '<h4 class="fmch">FIX PAGE \u203a ETOPS rings</h4><table class="kv fmv">' + ringRow('60 min', rings ? rings.d60 : null, rings ? rings.d60Speed : '') +
       (rings && rings.mins ? (rings.ix > 0 ? ringRow(rings.mins + ' min (dispatched)', rings.dist, rings.tag) : tr(rings.mins + ' min (dispatched)', '<span style="color:var(--muted)">not in the ring table</span>')) : '') + '</table>' +
-      '<div class="pnote">' + (rings ? esc(rings.name) + ' \u00b7 ' + (rings.mins ? 'ETOPS minutes from this OFP \u00b7 ' : 'No ETOPS minutes on this OFP \u00b7 ') : '') + 'Rings above 511 NM cannot be set on the FIX page; a 420 NM ring around the airport marks approximate ETOPS entry and exit (FM 4.50.2).</div>';
+      '<div class="pnote">' + (rings && rings.why ? esc(rings.why) + '. ' : '') + (rings ? esc(rings.name) + ' \u00b7 ' + (rings.mins ? 'ETOPS minutes from this OFP \u00b7 ' : 'No ETOPS minutes on this OFP \u00b7 ') : '') + 'Rings above 511 NM cannot be set on the FIX page; a 420 NM ring around the airport marks approximate ETOPS entry and exit (FM 4.50.2).</div>';
     var tL = (G.ladder || []), tG = tL.filter(function (r) { return /^PLAN GATE/.test(r.label); })[0], tT = tL.filter(function (r) { return /^PLAN T\/O/.test(r.label); })[0];
     var taxi = tG && tT && typeof tG.fuel === 'number' && typeof tT.fuel === 'number' && tG.fuel >= tT.fuel && tG.fuel - tT.fuel < 2000 ? tG.fuel - tT.fuel : null;   // planned taxi fuel: PLAN GATE minus PLAN T/O
     var nfd = '<span style="color:var(--muted)">not found</span>';
