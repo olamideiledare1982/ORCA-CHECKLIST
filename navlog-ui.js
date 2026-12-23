@@ -1271,6 +1271,21 @@ function renderPre() {
     var cs = String((a && a.callsign) || h.callsign || '').replace(/^([A-Z]{2,3})0+(?=\d)/, '$1');
     var towP = wt && wt.TOW && wt.TOW.planned ? wt.TOW.planned : null;
     function kk1(n) { return (n / 1000).toFixed(1); }
+    // ETOPS ring radii for the FIX page, from the FM data block the ETOPS Rings card uses (FP.FM); aircraft from the OFP type, speed from that card
+    var rings = (function () {
+      try {
+        var FMd = window.FP && window.FP.FM, sv = (window.FP.lsJSON && window.FP.lsJSON(window.FP.AOA_KEY)) || {};
+        if (!FMd || !FMd.airplanes) return null;
+        var tm = /(75[23]|76[34])/.exec(String(h.type || '')), ap = FMd.airplanes.filter(function (x) { return tm && x.id === tm[1]; })[0];
+        if (!ap) return null;
+        var sp = FMd.speeds[sv.sp] ? sv.sp : FMd.defaultSpeed, mins = h.sys && h.sys.etopsMinutes, ix = FMd.ruleTimes.indexOf(mins);
+        return { name: ap.name, d60: ap.d60, mins: mins || 0, ix: ix, dist: ix > 0 ? ap[sp][ix - 1] : null, tag: FMd.speeds[sp].tag, d60Speed: FMd.d60Speed };
+      } catch (e) { return null; }
+    })();
+    function ringRow(l, v, tag) { return tr(l, v == null ? nfd : v + ' NM' + (v > 511 ? ' <span style="color:var(--warn)">(FIX max 511)</span>' : '') + (tag ? ' <span style="color:var(--muted)">' + tag + '</span>' : ''), 'mono'); }
+    var ringHtml = '<h4 class="fmch">FIX PAGE \u203a ETOPS rings</h4><table class="kv fmv">' + ringRow('60 min', rings ? rings.d60 : null, rings ? rings.d60Speed : '') +
+      (rings && rings.mins ? (rings.ix > 0 ? ringRow(rings.mins + ' min (dispatched)', rings.dist, rings.tag) : tr(rings.mins + ' min (dispatched)', '<span style="color:var(--muted)">not in the ring table</span>')) : '') + '</table>' +
+      '<div class="pnote">' + (rings ? esc(rings.name) + ' \u00b7 ' + (rings.mins ? 'ETOPS minutes from this OFP \u00b7 ' : 'No ETOPS minutes on this OFP \u00b7 ') : '') + 'Rings above 511 NM cannot be set on the FIX page; a 420 NM ring around the airport marks approximate ETOPS entry and exit (FM 4.50.2).</div>';
     var tL = (G.ladder || []), tG = tL.filter(function (r) { return /^PLAN GATE/.test(r.label); })[0], tT = tL.filter(function (r) { return /^PLAN T\/O/.test(r.label); })[0];
     var taxi = tG && tT && typeof tG.fuel === 'number' && typeof tT.fuel === 'number' && tG.fuel >= tT.fuel && tG.fuel - tT.fuel < 2000 ? tG.fuel - tT.fuel : null;   // planned taxi fuel: PLAN GATE minus PLAN T/O
     var nfd = '<span style="color:var(--muted)">not found</span>';
@@ -1284,6 +1299,7 @@ function renderPre() {
       pr('zfw', 'ZFW (k lb)', '') + pr('rsv', 'RESERVES (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + '</table>' +
       '<h4 class="fmch">APPROACH REF</h4><table class="kv fmv">' + tr('Planned TOW (k lb)', towP ? kk1(towP) : nfd, 'mono') + '</table>' +
       '<h4 class="fmch">TAKEOFF DATA REQUEST</h4><table class="kv fmv">' + tr('TOGW at least (TOW + taxi' + (taxi != null ? ' ' + kk1(taxi) : '') + ')', towP && taxi != null ? kk1(towP + taxi) : nfd, 'mono') + tr('TOGW no more than (TOW + 2.0)', towP ? kk1(towP + 2000) : nfd, 'mono') + '</table>' +
+      ringHtml +
       '<button class="piall' + (PI_F.some(function (f) { return cur[f] !== ofp[f]; }) ? ' show' : '') + '" data-piall="1">Reset all to OFP</button>' +
       '<div class="pnote">Order follows FM 5.40. Reference aid only. The Flight Manual and OFP govern.</div>');
   })();
