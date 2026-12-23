@@ -1277,6 +1277,7 @@ function renderPre() {
       '<h4 class="fmch">RTE 1</h4><table class="kv fmv">' + tr('FLT NO', cs ? esc(cs) : nfd, 'mono') + '</table>' +
       '<h4 class="fmch">LEGS \u203a RTE DATA \u203a WIND levels</h4><table class="kv fmv">' + tr('Enter', '<b data-wlist>' + windAlts(cur.crz, h.type) + '</b>', 'mono') + '</table>' +
       '<h4 class="fmch">DEP / ARR</h4><table class="kv fmv">' + tr('RWY SID STAR APP', '<span style="color:var(--muted)">from clearance</span>') + '</table>' +
+      '<h4 class="fmch">LEGS \u203a step points (OFP vertical profile)</h4><table class="kv fmv">' + (vertical.length ? vertical.map(function (x) { return tr(esc(x.fix), esc(String(x.level).replace(/^F/, '')) + 'S', 'mono'); }).join('') : tr('Step points', '<span style="color:var(--muted)">none parsed</span>')) + '</table>' +
       '<h4 class="fmch">PERF INIT</h4><table class="kv pi">' +
       pr('zfw', 'ZFW (k lb)', '') + pr('rsv', 'RESERVES (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + '</table>' +
       '<table class="kv fmv">' + tr('STEP SIZE', '2000 dom \u00b7 1000 ocean', 'mono') + '</table>' +
