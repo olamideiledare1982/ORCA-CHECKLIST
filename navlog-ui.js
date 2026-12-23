@@ -1311,7 +1311,7 @@ function renderPre() {
   // FMC LOAD tile (was Perf Init): the five FMC numbers on one line; the panel lists every value in load order
   var cs = String((a && a.callsign) || h.callsign || '').replace(/^([A-Z]{2,3})0+(?=\d)/, '$1');
   var pc = (piCtx && piCtx.cur) || {}, pedited = piCtx && PI_F.some(function (f) { return pc[f] !== piCtx.ofp[f]; });
-  TS.pinit = ptile('pinit', 'FMC LOAD <span class="actype">' + esc(h.type || '') + (cs ? ' \u00b7 ' + esc(cs) : '') + '</span>', '<span class="psp one">' + [['ZFW', 'zfw'], ['CRZ', 'crz'], ['CI', 'ci'], ['RES', 'rsv'], ['DRAG/FF', 'df']].map(function (x) { return '<span><small>' + x[0] + '</small><b data-pis="' + x[1] + '">' + esc(pc[x[1]] || '---') + '</b></span>'; }).join('') + '</span><span class="wl"><small>LEGS WINDS</small><b data-wlist>' + windAlts(pc.crz, h.type) + '</b></span><span class="pfoot" data-pisrc="1">' + (pedited ? 'Edited' : 'From OFP · k lb') + '</span>');
+  TS.pinit = ptile('pinit', 'FMC LOAD <span class="actype">' + esc(h.type || '') + (cs ? ' \u00b7 ' + esc(cs) : '') + '</span>', '<span class="psp one">' + [['ZFW', 'zfw'], ['CRZ', 'crz'], ['CI', 'ci'], ['RES', 'rsv'], ['DRAG/FF', 'df']].map(function (x) { return '<span><small>' + x[0] + '</small><b data-pis="' + x[1] + '">' + esc(pc[x[1]] || '---') + '</b></span>'; }).join('') + '</span><span class="pfoot" data-pisrc="1">' + (pedited ? 'Edited' : 'From OFP · k lb') + '</span>');
   if (C.route) C.route.inner = C.route.inner.replace('<b data-wlist></b>', '<b data-wlist>' + windAlts(pc.crz, h.type) + '</b>');
   // Weights tile
   function wline(k, w) { return '<span class="wtl"><small>' + k + '</small><b>' + (w ? P1(w.planned) + ' / ' + P1(w.max) + '<i class="fl">' + esc(w.limit || '') + '</i>' : '---') + '</b></span>'; }
