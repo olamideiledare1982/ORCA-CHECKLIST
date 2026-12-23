@@ -1271,6 +1271,8 @@ function renderPre() {
     var cs = String((a && a.callsign) || h.callsign || '').replace(/^([A-Z]{2,3})0+(?=\d)/, '$1');
     var towP = wt && wt.TOW && wt.TOW.planned ? wt.TOW.planned : null;
     function kk1(n) { return (n / 1000).toFixed(1); }
+    var tL = (G.ladder || []), tG = tL.filter(function (r) { return /^PLAN GATE/.test(r.label); })[0], tT = tL.filter(function (r) { return /^PLAN T\/O/.test(r.label); })[0];
+    var taxi = tG && tT && typeof tG.fuel === 'number' && typeof tT.fuel === 'number' && tG.fuel >= tT.fuel && tG.fuel - tT.fuel < 2000 ? tG.fuel - tT.fuel : null;   // planned taxi fuel: PLAN GATE minus PLAN T/O
     var nfd = '<span style="color:var(--muted)">not found</span>';
     C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0">FMC LOAD</h3><div class="pih"><span>From OFP \u00b7 load order</span><button data-piedit="1">Edit</button></div>' +
       '<h4 class="fmch">IDENT</h4><table class="kv pi">' + pr('df', 'DRAG / FF', '') + '</table>' +
@@ -1281,7 +1283,7 @@ function renderPre() {
       '<h4 class="fmch">PERF INIT</h4><table class="kv pi">' +
       pr('zfw', 'ZFW (k lb)', '') + pr('rsv', 'RESERVES (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + '</table>' +
       '<h4 class="fmch">APPROACH REF</h4><table class="kv fmv">' + tr('Planned TOW (k lb)', towP ? kk1(towP) : nfd, 'mono') + '</table>' +
-      '<h4 class="fmch">TAKEOFF DATA REQUEST</h4><table class="kv fmv">' + tr('TOGW (k lb)', towP ? 'at least ' + kk1(towP) + ' (up to ' + kk1(towP + 2000) + ')' : nfd, 'mono') + '</table>' +
+      '<h4 class="fmch">TAKEOFF DATA REQUEST</h4><table class="kv fmv">' + tr('TOGW at least (TOW + taxi' + (taxi != null ? ' ' + kk1(taxi) : '') + ')', towP && taxi != null ? kk1(towP + taxi) : nfd, 'mono') + tr('TOGW no more than (TOW + 2.0)', towP ? kk1(towP + 2000) : nfd, 'mono') + '</table>' +
       '<button class="piall' + (PI_F.some(function (f) { return cur[f] !== ofp[f]; }) ? ' show' : '') + '" data-piall="1">Reset all to OFP</button>' +
       '<div class="pnote">Order follows FM 5.40. Reference aid only. The Flight Manual and OFP govern.</div>');
   })();
