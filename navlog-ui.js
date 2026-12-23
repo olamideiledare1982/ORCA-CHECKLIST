@@ -1148,6 +1148,11 @@ api.mountPre = function (host) {
     PI_F.forEach(function (f) { var sp = preRoot.querySelector('[data-pis="' + f + '"]'); if (sp) sp.textContent = v[f] || '---'; });
     preRoot.querySelectorAll('[data-wlist]').forEach(function (wl) { wl.textContent = windAlts(v.crz, piCtx.type); });
     PI_F.forEach(function (f) { var q = preRoot.querySelector('[data-pisum="' + f + '"]'); if (q) q.textContent = v[f] || '---'; });
+    (function () {   // planned weights follow a ZFW edit by the same amount (fuel unchanged)
+      var z = parseFloat(v.zfw), d = piCtx.zfw0 != null && isFinite(z) && v.zfw !== piCtx.ofp.zfw ? Math.round(z * 1000 - piCtx.zfw0) : 0;
+      preRoot.querySelectorAll('[data-fmw]').forEach(function (q) { q.textContent = ((+q.dataset.base + (+q.dataset.add) + d) / 1000).toFixed(1); q.style.color = d ? 'var(--warn)' : ''; });
+      var wn = preRoot.querySelector('[data-fmwn]'); if (wn) { wn.hidden = !d; var wd = wn.querySelector('[data-fmwd]'); if (wd) wd.textContent = (d > 0 ? '+' : '\u2212') + (Math.abs(d) / 1000).toFixed(1); }
+    })();
     var wq = preRoot.querySelector('[data-wsum]'); if (wq) { var wa = windAlts(v.crz, piCtx.type).split(' '); wq.textContent = wa.length > 1 ? wa[0] + '\u2013' + wa[wa.length - 1] : wa[0]; }
     var ps = preRoot.querySelector('[data-pisrc]'); if (ps) ps.textContent = ed ? 'Edited' : 'From OFP \u00b7 k lb';
     var pa = preRoot.querySelector('[data-piall]'); if (pa) pa.classList.toggle('show', ed);
@@ -1266,7 +1271,7 @@ function renderPre() {
   (function () {
     var rsv = rsvEntry(G), df = rt.perf ? String(rt.perf) : '', k = rsvKey(G), st = store.get('navlog:pinit');
     var ofp = { zfw: wt && wt.ZFW && wt.ZFW.planned ? (wt.ZFW.planned / 1000).toFixed(1) : '', crz: fm.cruiseFL ? 'FL' + fm.cruiseFL : '', ci: rt.ci != null && rt.ci !== '' ? String(rt.ci) : '', rsv: rsv == null ? '' : String(rsv), df: df };
-    piCtx = { ofp: ofp, k: k };
+    piCtx = { ofp: ofp, k: k, zfw0: wt && wt.ZFW && wt.ZFW.planned ? wt.ZFW.planned : null };
     var cur = {}; PI_F.forEach(function (f) { cur[f] = ofp[f]; });
     piCtx.cur = cur;
     piCtx.type = h.type;
@@ -1348,8 +1353,12 @@ function renderPre() {
       '<h4 class="fmh">STEP POINTS</h4>' + (nSteps ? ch(vertical, function (x) { return '<span class="chip">' + esc(x.fix) + ' <b>' + esc(String(x.level).replace(/^F/, '')) + 'S</b></span>'; }) : '<div style="color:var(--muted)">none parsed</div>') +
       '<h4 class="fmh">WIND LEVELS</h4><b class="fmw" data-wlist>' + windAlts(cur.crz, h.type) + '</b>';
     var perfBody = '<table class="kv pi">' + pr('zfw', 'ZFW (k lb)', '') + '</table><table class="kv pi pifx">' + pr('rsv', 'RESERVES (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + '</table>' + rdNote;
-    var tkoBody = '<h4 class="fmh">APPROACH REF</h4><table class="kv fmv">' + tr('Planned TOW (k lb)', towP ? kk1(towP) : nfd, 'mono') + '</table>' +
-      '<h4 class="fmh">TAKEOFF DATA REQUEST</h4><table class="kv fmv">' + tr('TOGW at least (TOW + taxi' + (taxi != null ? ' ' + kk1(taxi) : '') + ')', towP && taxi != null ? kk1(towP + taxi) : nfd, 'mono') + tr('TOGW no more than (TOW + 2.0)', towP ? kk1(towP + 2000) : nfd, 'mono') + '</table>';
+    var lwP = wt && wt.LW && wt.LW.planned ? wt.LW.planned : null;
+    var zN = parseFloat(cur.zfw), dz = piCtx.zfw0 != null && isFinite(zN) && cur.zfw !== ofp.zfw ? Math.round(zN * 1000 - piCtx.zfw0) : 0;   // a saved ZFW edit shifts the weights below
+    var wtCell = function (key, base, add) { return base == null ? nfd : '<span data-fmw="' + key + '" data-base="' + base + '" data-add="' + (add || 0) + '"' + (dz ? ' style="color:var(--warn)"' : '') + '>' + kk1(base + (add || 0) + dz) + '</span>'; };
+    var tkoBody = '<h4 class="fmh">APPROACH REF</h4><table class="kv fmv">' + tr('Planned LW (k lb)', wtCell('lw', lwP), 'mono') + tr('Planned TOW (k lb)', wtCell('tow', towP), 'mono') + '</table>' +
+      '<h4 class="fmh">TAKEOFF DATA REQUEST</h4><table class="kv fmv">' + tr('TOGW at least (TOW + taxi' + (taxi != null ? ' ' + kk1(taxi) : '') + ')', towP && taxi != null ? wtCell('lo', towP, taxi) : nfd, 'mono') + tr('TOGW no more than (TOW + 2.0)', towP ? wtCell('hi', towP, 2000) : nfd, 'mono') + '</table>' +
+      '<div class="pnote" data-fmwn="1"' + (dz ? '' : ' hidden') + '>Weights follow your ZFW edit: ZFW <span data-fmwd>' + (dz ? (dz > 0 ? '+' : '\u2212') + (Math.abs(dz) / 1000).toFixed(1) : '') + '</span> k lb, fuel unchanged.</div>';
     var tabs = [['load', 'Load'], ['tko', 'Takeoff'], ['etp', 'ETOPS']];
     C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0">FMC LOAD</h3><div class="pih"><span>From OFP \u00b7 FM 5.40 load order</span><button data-piedit="1">Edit</button></div>' +
       '<div class="fmtabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" aria-selected="' + (ui.tab === t[0]) + '" data-fmtab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
