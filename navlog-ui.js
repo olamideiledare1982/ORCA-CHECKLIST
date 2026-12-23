@@ -1305,7 +1305,7 @@ function renderPre() {
       '<h4 class="fmch">LEGS \u203a step points (OFP vertical profile)</h4>' + (vertical.length ? '<div class="chips">' + vertical.map(function (x) { return '<span class="chip">' + esc(x.fix) + ' \u2192 <b>' + esc(String(x.level).replace(/^F/, '')) + 'S</b></span>'; }).join('') + '</div>' : '<div style="color:var(--muted)">none parsed</div>') +
       '<h4 class="fmch">LEGS \u203a RTE DATA \u203a WIND levels</h4><table class="kv fmv">' + tr('Enter', '<b data-wlist>' + windAlts(cur.crz, h.type) + '</b>', 'mono') + '</table>' +
       '<h4 class="fmch">PERF INIT</h4><table class="kv pi">' +
-      pr('zfw', 'ZFW (k lb)', '') + pr('rsv', 'RESERVES (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + '</table>' +
+      pr('zfw', 'ZFW (k lb)', '') + '</table><table class="kv pi pifx">' + pr('rsv', 'RESERVES (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + '</table>' +
       '<h4 class="fmch">APPROACH REF</h4><table class="kv fmv">' + tr('Planned TOW (k lb)', towP ? kk1(towP) : nfd, 'mono') + '</table>' +
       '<h4 class="fmch">TAKEOFF DATA REQUEST</h4><table class="kv fmv">' + tr('TOGW at least (TOW + taxi' + (taxi != null ? ' ' + kk1(taxi) : '') + ')', towP && taxi != null ? kk1(towP + taxi) : nfd, 'mono') + tr('TOGW no more than (TOW + 2.0)', towP ? kk1(towP + 2000) : nfd, 'mono') + '</table>' +
       ringHtml +
