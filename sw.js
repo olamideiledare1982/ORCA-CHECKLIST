@@ -1,12 +1,13 @@
 // ORCA Checklist service worker
 // Bump VERSION whenever you change any file so devices pick up the update.
-const VERSION = "orca-v204";
+const VERSION = "orca-v205";
 const ASSETS = [
   "./",
   "./index.html",
   "./navlog-calc.js",
   "./fm-calc.js",
   "./navlog.css",
+  "./fmc-load.js",
   "./navlog-ui.js",
   "./fp-keypad.js",
   "./fp-core.js",

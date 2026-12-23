@@ -37,4 +37,6 @@ Item order within a section should stay stable, or saved checks will shift to di
 - `manifest.webmanifest`: install metadata
 - `icons/`: app icons
 - `navlog-calc.js`: Nav Log time and fuel maths (no DOM)
+- `fmc-load.js`: FMC LOAD maths (rings, weights, wind levels, CP display; no DOM), tested by `tests/fmc-load.test.js`
+- `tests/ui-smoke.py` and `tests/run-all.sh`: browser smoke test on sample OFPs (kept outside the repo) and the run-everything script
 - `tests/navlog-calc.test.js`: tests for the maths, run with `node tests/navlog-calc.test.js`
