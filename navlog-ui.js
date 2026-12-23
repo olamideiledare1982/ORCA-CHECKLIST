@@ -1280,7 +1280,6 @@ function renderPre() {
       '<h4 class="fmch">LEGS \u203a RTE DATA \u203a WIND levels</h4><table class="kv fmv">' + tr('Enter', '<b data-wlist>' + windAlts(cur.crz, h.type) + '</b>', 'mono') + '</table>' +
       '<h4 class="fmch">PERF INIT</h4><table class="kv pi">' +
       pr('zfw', 'ZFW (k lb)', '') + pr('rsv', 'RESERVES (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + '</table>' +
-      '<table class="kv fmv">' + tr('STEP SIZE', '2000 dom \u00b7 1000 ocean', 'mono') + '</table>' +
       '<h4 class="fmch">APPROACH REF</h4><table class="kv fmv">' + tr('Planned TOW (k lb)', towP ? kk1(towP) : nfd, 'mono') + '</table>' +
       '<h4 class="fmch">TAKEOFF DATA REQUEST</h4><table class="kv fmv">' + tr('TOGW (k lb)', towP ? 'at least ' + kk1(towP) + ' (up to ' + kk1(towP + 2000) + ')' : nfd, 'mono') + '</table>' +
       '<button class="piall' + (PI_F.some(function (f) { return cur[f] !== ofp[f]; }) ? ' show' : '') + '" data-piall="1">Reset all to OFP</button>' +
