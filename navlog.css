@@ -459,3 +459,25 @@ table.kv.wt th.r:nth-child(2),table.kv.wt td.r:nth-child(2){padding-left:10px}
 .sdot{flex:none;width:11px;height:11px;border-radius:50%;background:var(--warn)}
 .sdot.ok{background:var(--good)}.sdot.bad{background:#ff6b6b}
 @media (max-width:520px){.flt .sub .x{display:none}}
+
+.pre .fmtabs{display:flex;gap:4px;background:var(--panel2);border-radius:10px;padding:3px;margin:8px 0}
+.pre .fmtabs button{flex:1;border:0;background:none;border-radius:8px;padding:8px 0;font-size:14px;color:var(--muted)}
+.pre .fmtabs button[aria-selected=true]{background:var(--panel);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.pre .fmph{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--text);text-align:left;font-size:14px}
+.pre .fmph b{font-weight:600;min-width:68px}
+.pre .fmph span{flex:1;text-align:right;color:var(--muted);font-family:var(--mono);font-size:12px}
+.pre .fmph i{font-style:normal;font-size:18px;color:var(--muted);transition:transform .15s}
+.pre .fmph[aria-expanded=true] i{transform:rotate(90deg)}
+.pre .fmph[aria-expanded=true] span{visibility:hidden}
+.pre .fmpb{padding:2px 0 12px}
+.pre .fmh{font-size:11px;letter-spacing:.04em;color:var(--muted);font-weight:600;margin:12px 0 4px}
+.pre .fmw{font-family:var(--mono);font-size:15px}
+.pre .fmap{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:8px 0}
+.pre .fmap small{font-size:11px;color:var(--muted)}.pre .fmap b{font-family:var(--mono);font-size:14px;color:var(--accent)}
+.pre .fmcp{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:8px 0}
+.pre .fmk{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0}
+.pre .fmk small{font-size:12px;color:var(--muted)}.pre .fmk b{font-family:var(--mono);font-size:15px}
+.pre .fmm small{padding-left:14px}.pre .fmm b{font-weight:400;font-size:14px;color:var(--muted)}
+.pre .fmea{display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.pre .fmea small{font-size:11px;color:var(--muted);margin-right:auto}
+.pre .fmea span{font-family:var(--mono);font-size:13px;color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:2px 9px}
