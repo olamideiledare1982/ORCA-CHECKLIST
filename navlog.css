@@ -417,7 +417,6 @@ td.gov,th.gov{background:var(--warn-bg,rgba(240,170,40,.16))}
   .lb .sr .sc .ll{grid-column:3}
 }
 
-#kpd{--kp-bg:var(--panel);--kp-line:var(--line);--kp-dim:var(--muted);--kp-key:var(--panel2);--kp-text:var(--text);--kp-acc:var(--accent);--kp-mono:var(--mono);--kp-ui:var(--sans)}
 
 /* Weights card: fixed columns so every number sits under its heading */
 table.kv.wt{table-layout:fixed}

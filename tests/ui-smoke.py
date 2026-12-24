@@ -56,6 +56,11 @@ try:
                 check([float(x) for x in pan.locator('[data-fmw]').all_inner_texts()] == w0, name + ': reset did not restore weights')
             # Nav Log: collapsing the waypoint list shows the position report; passing a waypoint moves it on; reopening restores the Next waypoint card
             pg.click('#nav-nav'); pg.wait_for_timeout(800)
+            # Number pad: built in the page body (not inside the scrolling Nav Log, where iOS clips it) with every key on screen and on top
+            pg.locator('#sAta').click(); pg.wait_for_timeout(300)
+            kpi = pg.evaluate("() => { const k = [...document.querySelectorAll('.kpd')].filter(x => !x.hidden)[0]; if (!k) return null; const d = k.querySelector('.done').getBoundingClientRect(), z = k.querySelector('[data-kd=\"0\"]').getBoundingClientRect(); const top = document.elementFromPoint(d.left + d.width / 2, d.top + d.height / 2), topz = document.elementFromPoint(z.left + z.width / 2, z.top + z.height / 2); return { inBody: k.parentElement === document.body, doneBottom: d.bottom, h: innerHeight, doneTop: !!(top && top.closest('.kpd')), zeroTop: !!(topz && topz.closest('.kpd')) }; }")
+            check(kpi is not None and kpi['inBody'] and kpi['doneBottom'] <= kpi['h'] and kpi['doneTop'] and kpi['zeroTop'], name + ': number pad not fully visible and on top: %s' % kpi)
+            pg.locator('.kpd:visible [data-kx=done]').click(); pg.wait_for_timeout(200)
             card = pg.locator('#nxc'); pg.locator('[data-lcol]').click(); pg.wait_for_timeout(200)
             check('POSITION REPORT' in card.inner_text(), name + ': no position report when the list is collapsed')
             pg.locator('#sAta').evaluate("e=>e.value='0011'"); pg.locator('#nxc [data-passcard]').click(); pg.wait_for_timeout(300)
