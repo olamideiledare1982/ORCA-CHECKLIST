@@ -334,10 +334,11 @@ function lastPassedAny() { for (var i = W.length - 1; i >= 0; i--) if (ST.pass[i
 
 function renderCard() {
   var el = $('#nxc'); if (!el) return;
-  var nx = nextIdx(), lp = lastPassedAny(), key = nx + '|' + lp;
+  var nx = nextIdx(), lp = lastPassedAny(), key = nx + '|' + lp + '|' + (ST.logCol ? 'r' : 'c');
   if (key === cardKey && el.innerHTML) return;
   cardKey = key;
   var ub = lp >= 0 ? '<button class="ubtn" data-undo="1">Undo ' + esc(W[lp].ident) + '</button>' : '';
+  if (nx >= 0 && ST.logCol) { el.innerHTML = reportHtml(nx, lp, ub); return; }
   if (nx >= 0) {
     var w = W[nx], tag = nx === 0 ? 'RWY ' + esc((F.fms && F.fms.tow && F.fms.tow.rwy) || '') : esc(w.airway);
     el.innerHTML = '<div class="top"><div><div class="k">' + (nx === 0 ? 'Departure' : 'Next waypoint') + '</div><div class="v">' + esc(w.ident) + ' <span style="font-size:14px;color:var(--muted)">' + tag + '</span></div><div class="s" data-nxsub></div></div>' +
@@ -346,6 +347,33 @@ function renderCard() {
   } else {
     el.innerHTML = '<div class="top"><div><div class="k">Status</div><div class="v mok">Arrived</div><div class="s">All waypoints passed</div></div><div class="btns">' + ub + '</div></div>';
   }
+}
+/* Position report card, shown in place of the Next waypoint card while the waypoint list is collapsed:
+   POS (last passed), NEXT with ATA/FOB entry, THEN, fuel against plan, destination ETA. Times are filled by refreshDynamic (data-prx). */
+function reportHtml(nx, lp, ub) {
+  var th = -1, last = W.length - 1, h = F.header;
+  for (var i = nx + 1; i < W.length; i++) if (!W[i].pseudo) { th = i; break; }
+  function pos(w) { return esc(((w.latStr || '') + ' ' + (w.lonStr || '')).trim()); }
+  function fix(w) { var q = pos(w); return '<div><b>' + esc(w.ident) + '</b>' + (q ? '<em>' + q + '</em>' : '') + '</div>'; }
+  function tm(key, sub) { return '<div class="t"><span data-prx="' + key + '">---</span><small>' + sub + ' <span data-prx="' + key + '-late"></span></small></div>'; }
+  var out = '<div class="rpt"><div class="rh2"><span>POSITION REPORT</span><small>Z</small></div>';
+  if (lp >= 0) {
+    var pw = W[lp], pp = ST.pass[lp] || {}, fl = flNum(pw.fl), fob = pp.fuel !== '' && pp.fuel != null && !isNaN(+pp.fuel) ? +pp.fuel : null, plan = pw.fuel, df = fob != null && plan != null ? fob - plan : null;
+    out += '<div class="rr"><small>POS</small>' + fix(pw) + '<div class="t">' + (pp.ata ? esc(pp.ata) : '----') + '<small>' + (fl != null ? 'FL' + fl + ' \u00b7 ' : '') + 'ATA</small></div></div>';
+  } else out += '<div class="rr"><small>POS</small><div><b style="color:var(--muted)">Not airborne</b></div><div class="t"></div></div>';
+  var w = W[nx];
+  out += '<div class="rr rn"><div class="rl"><small>' + (nx === 0 ? 'DEP' : 'NEXT') + '</small>' + fix(w) + tm('nx', 'ETA') + '</div>' +
+    '<div class="ent"><div><label for="sAta">ATA Z</label><input type="text" class="bx at" id="sAta" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" placeholder="----" aria-label="ATA Z"></div>' +
+    '<div><label for="sFob">FOB k lb</label><input type="text" class="bx" id="sFob" inputmode="none" readonly data-kp="fuel" maxlength="6" placeholder="FOB" aria-label="FOB k lb"></div>' +
+    '<button class="pbtn" data-passcard="1">\u2713 Pass</button></div>' + (ub ? '<div class="ul">' + ub + '</div>' : '') + '</div>';
+  if (th >= 0) out += '<div class="rr"><small>THEN</small>' + fix(W[th]) + tm('th', 'ETA') + '</div>';
+  if (lp >= 0) {
+    var pw2 = W[lp], pp2 = ST.pass[lp] || {}, f2 = pp2.fuel !== '' && pp2.fuel != null && !isNaN(+pp2.fuel) ? +pp2.fuel : null, d2 = f2 != null && pw2.fuel != null ? f2 - pw2.fuel : null;
+    out += '<div class="fu"><div><small>FOB (' + esc(pw2.ident) + ')</small><b>' + (f2 != null ? fk(f2) : '<span style="color:var(--muted)">not entered</span>') + '</b></div><div><small>PLAN</small><b>' + (pw2.fuel != null ? fk(pw2.fuel) : '---') + '</b></div>' +
+      '<div><small>DIFF</small><b class="' + (d2 == null ? '' : d2 >= 0 ? 'mok' : 'mlo') + '">' + (d2 == null ? '---' : (d2 > 0 ? '+' : d2 < 0 ? '\u2212' : '') + (Math.round(Math.abs(d2) / 100) / 10).toFixed(1)) + '</b></div></div>';
+  }
+  if (last > nx) out += '<div class="rr"><small>DEST</small><div><b>' + esc(h.arr.icao) + '</b></div>' + tm('de', 'ETA') + '</div>';
+  return out + '</div>';
 }
 function passCard() {
   var i = nextIdx(); if (i < 0) return;
@@ -395,6 +423,12 @@ function refreshDynamic() {
     }
     var nb = $('.notebtn', r);
     if (nb) nb.classList.toggle('has', !!(ST.note && ST.note[i]));
+  });
+  [['nx', nx], ['th', (function () { for (var q = nx + 1; q < W.length; q++) if (!W[q].pseudo) return q; return -1; })()], ['de', last > nx ? last : -1]].forEach(function (pr2) {
+    var ix = pr2[1], te = $('[data-prx="' + pr2[0] + '"]'); if (!te || ix < 0) return;
+    te.textContent = fmtZ(C.est[ix]).replace('Z', '');
+    var lq = $('[data-prx="' + pr2[0] + '-late"]'), lt2 = Math.round(C.est[ix] - planAbs(ix));
+    if (lq) { lq.textContent = lt2 === 0 ? 'on plan' : (lt2 > 0 ? '+' : '\u2212') + Math.abs(lt2) + 'm'; lq.className = lt2 > 0 ? 'mbd' : 'mok'; }
   });
   var sb = $('[data-nxsub]');
   if (sb && nx >= 0) sb.textContent = nx === 0 ? 'Tap ✓ when airborne · plan OFF ' + esc(F.header.offZ) + 'Z' : fmtZ(C.est[nx]) + ' · ' + (W[nx].zoneDist != null ? W[nx].zoneDist + ' NM · ' : '') + 'MC ' + W[nx].mc;
@@ -829,7 +863,7 @@ root.addEventListener('click', function (e) {
   if (t.dataset.tap != null) { var ti = +t.dataset.tap; if (!ST.pass[ti]) togglePass(ti); return; }
   if (t.dataset.passcard != null) { passCard(); return; }
   if (t.dataset.undo != null) { undoLast(); return; }
-  if (t.dataset.lcol != null) { ST.logCol = !ST.logCol; saveState(); var lw = $('#lw'); if (lw) lw.classList.toggle('col', !!ST.logCol); return; }
+  if (t.dataset.lcol != null) { ST.logCol = !ST.logCol; saveState(); var lw = $('#lw'); if (lw) lw.classList.toggle('col', !!ST.logCol); cardKey = ''; refreshDynamic(); return; }
   if (t.dataset.tab) { TAB = t.dataset.tab; renderTab(); host.scrollTo(0, 0); return; }
   if (t.dataset.opt) { ST[t.dataset.opt] = !ST[t.dataset.opt]; saveState(); t.classList.toggle('on', ST[t.dataset.opt]); applyFilters(); return; }
   if (t.dataset.note != null) {
@@ -854,7 +888,7 @@ root.addEventListener('click', function (e) {
     case 'chkPill': TAB = 'notes'; renderTab(); host.scrollTo(0, 0); break;
     case 'offNow': ST.off = nowZ(); saveState(); $('#offIn').value = ST.off; refreshDynamic(); break;
     case 'offPlan': ST.off = F.header.offZ; saveState(); $('#offIn').value = ST.off; refreshDynamic(); break;
-    case 'jumpNext': if (ST.logCol) { ST.logCol = false; saveState(); var lw2 = $('#lw'); if (lw2) lw2.classList.remove('col'); } var nx = firstOpenIdx(); if (nx >= 0) { var r = $('#w' + nx); if (r) { var off = $('#top').offsetHeight + 60; host.scrollTo({ top: r.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop - off - 60, behavior: 'smooth' }); } } break;
+    case 'jumpNext': if (ST.logCol) { ST.logCol = false; saveState(); var lw2 = $('#lw'); if (lw2) lw2.classList.remove('col'); cardKey = ''; refreshDynamic(); } var nx = firstOpenIdx(); if (nx >= 0) { var r = $('#w' + nx); if (r) { var off = $('#top').offsetHeight + 60; host.scrollTo({ top: r.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop - off - 60, behavior: 'smooth' }); } } break;
     case 'clearEntries': if (confirm('Clear all ATA, fuel, checklist ticks and notes for this flight?')) { var off2 = ST.off; ST = newState(); ST.off = off2; saveState(); renderTab(); } break;
     case 'delFlight': if (confirm('Remove this flight from this device?')) { pdfdb.del(KEY).catch(function () {}); store.del('navlog:f:' + KEY); store.del('navlog:s:' + KEY); store.set('navlog:recent', (store.get('navlog:recent') || []).filter(function (r) { return r.key !== KEY; })); F = null; ST = null; showEmpty(); } break;
   }
