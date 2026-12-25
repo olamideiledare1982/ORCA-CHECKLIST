@@ -57,7 +57,7 @@ var TAB = 'nav';
 var W = [];              // main-log waypoints
 var wpIndex = {};        // event index -> waypoint index
 
-function newState() { return { off: '', pass: {}, eta: {}, note: {}, chk: {}, txt: {}, hidePseudo: false, hidePassed: false, detail: false, logCol: false }; }
+function newState() { return { off: '', pass: {}, eta: {}, note: {}, chk: {}, txt: {}, hidePseudo: false, hidePassed: false, detail: false, logCol: true, colv2: 1 }; }
 function saveState() { if (KEY) store.set('navlog:s:' + KEY, ST); }
 function flightKey(f) { var h = f.header; return [h.flightKey, h.dateLocal, h.tail, 'R' + h.release].join('|'); }
 
@@ -65,6 +65,7 @@ function setFlight(parsed, persist) {
   store.del('navlog:blank');
   F = parsed; KEY = flightKey(F);
   ST = Object.assign(newState(), store.get('navlog:s:' + KEY) || {});
+  if (!ST.colv2) { ST.logCol = true; ST.colv2 = 1; }   // the position report (list collapsed) is the in-flight default
   if (!ST.off) ST.off = F.header.offZ;
   W = []; wpIndex = {};
   F.navlogs.forEach(function (log) {
@@ -348,32 +349,32 @@ function renderCard() {
     el.innerHTML = '<div class="top"><div><div class="k">Status</div><div class="v mok">Arrived</div><div class="s">All waypoints passed</div></div><div class="btns">' + ub + '</div></div>';
   }
 }
-/* Position report card, shown in place of the Next waypoint card while the waypoint list is collapsed:
-   POS (last passed), NEXT with ATA/FOB entry, THEN, fuel against plan, destination ETA. Times are filled by refreshDynamic (data-prx). */
+/* Position report card, shown in place of the Next waypoint card while the waypoint list is collapsed. A small log table, one row per fix:
+   LAST (your ATA and POS fuel against plan), TO and NEXT (ETA and estimated fuel), destination (ETA, estimated fuel, minimum arrival fuel).
+   Estimated fuel = OFP planned fuel at the fix plus your last entered difference from plan; it stays "----" until you have entered a fuel. Times are filled by refreshDynamic (data-prx). */
 function reportHtml(nx, lp, ub) {
-  var th = -1, last = W.length - 1, h = F.header;
+  var th = -1, last = W.length - 1, h = F.header, dash = '<span style="color:var(--muted)">----</span>', Cc = mflCalc(), b = null;
+  try { b = rsvBase(F); } catch (e) {}
+  var minArr = b ? b.farLb + b.altLb : null;
   for (var i = nx + 1; i < W.length; i++) if (!W[i].pseudo) { th = i; break; }
-  function pos(w) { return esc(((w.latStr || '') + ' ' + (w.lonStr || '')).trim()); }
-  function fix(w) { var q = pos(w); return '<div><b>' + esc(w.ident) + '</b>' + (q ? '<em>' + q + '</em>' : '') + '</div>'; }
-  function tm(key, sub) { return '<div class="t"><span data-prx="' + key + '">---</span><small>' + sub + ' <span data-prx="' + key + '-late"></span></small></div>'; }
-  var out = '<div class="rpt"><div class="rh2"><span>POSITION REPORT</span><small>Z</small></div>';
-  if (lp >= 0) {
-    var pw = W[lp], pp = ST.pass[lp] || {}, fl = flNum(pw.fl), fob = pp.fuel !== '' && pp.fuel != null && !isNaN(+pp.fuel) ? +pp.fuel : null, plan = pw.fuel, df = fob != null && plan != null ? fob - plan : null;
-    out += '<div class="rr"><small>POS</small>' + fix(pw) + '<div class="t">' + (pp.ata ? esc(pp.ata) : '----') + '<small>' + (fl != null ? 'FL' + fl + ' \u00b7 ' : '') + 'ATA</small></div></div>';
-  } else out += '<div class="rr"><small>POS</small><div><b style="color:var(--muted)">Not airborne</b></div><div class="t"></div></div>';
-  var w = W[nx];
-  out += '<div class="rr rn"><div class="rl"><small>' + (nx === 0 ? 'DEP' : 'NEXT') + '</small>' + fix(w) + tm('nx', 'ETA') + '</div>' +
-    '<div class="ent"><div><label for="sAta">ATA Z</label><input type="text" class="bx at" id="sAta" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" placeholder="----" aria-label="ATA Z"></div>' +
-    '<div><label for="sFob">FOB k lb</label><input type="text" class="bx" id="sFob" inputmode="none" readonly data-kp="fuel" maxlength="6" placeholder="FOB" aria-label="FOB k lb"></div>' +
-    '<button class="pbtn" data-passcard="1">\u2713 Pass</button></div>' + (ub ? '<div class="ul">' + ub + '</div>' : '') + '</div>';
-  if (th >= 0) out += '<div class="rr"><small>THEN</small>' + fix(W[th]) + tm('th', 'ETA') + '</div>';
-  if (lp >= 0) {
-    var pw2 = W[lp], pp2 = ST.pass[lp] || {}, f2 = pp2.fuel !== '' && pp2.fuel != null && !isNaN(+pp2.fuel) ? +pp2.fuel : null, d2 = f2 != null && pw2.fuel != null ? f2 - pw2.fuel : null;
-    out += '<div class="fu"><div><small>FOB (' + esc(pw2.ident) + ')</small><b>' + (f2 != null ? fk(f2) : '<span style="color:var(--muted)">not entered</span>') + '</b></div><div><small>PLAN</small><b>' + (pw2.fuel != null ? fk(pw2.fuel) : '---') + '</b></div>' +
-      '<div><small>DIFF</small><b class="' + (d2 == null ? '' : d2 >= 0 ? 'mok' : 'mlo') + '">' + (d2 == null ? '---' : (d2 > 0 ? '+' : d2 < 0 ? '\u2212' : '') + (Math.round(Math.abs(d2) / 100) / 10).toFixed(1)) + '</b></div></div>';
-  }
-  if (last > nx) out += '<div class="rr"><small>DEST</small><div><b>' + esc(h.arr.icao) + '</b></div>' + tm('de', 'ETA') + '</div>';
-  return out + '</div>';
+  function pos(w) { var q = ((w.latStr || '') + ' ' + (w.lonStr || '')).trim(); return q ? '<span class="rp">' + esc(q) + '</span>' : ''; }
+  function est(i) { return Cc.d[i] != null && W[i].fuel != null ? W[i].fuel + Cc.d[i] : null; }
+  function tmCell(key, sub) { return '<td><span data-prx="' + key + '">---</span><em>' + sub + ' <span data-prx="' + key + '-late"></span></em></td>'; }
+  function fuCell(i, sub, cls) { var e = est(i); return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + (e != null ? fk(e) : dash) + '<em>' + sub + '</em></td>'; }
+  var pp = lp >= 0 ? (ST.pass[lp] || {}) : {}, pw = lp >= 0 ? W[lp] : null;
+  var fob = pw && pp.fuel !== '' && pp.fuel != null && !isNaN(+pp.fuel) ? +pp.fuel : null, df = fob != null && pw.fuel != null ? fob - pw.fuel : null;
+  var dE = est(last), dCls = dE != null && minArr != null ? (dE < minArr ? 'mbd' : 'mok') : '';
+  var out = '<div class="rpt"><div class="rh2"><span>' + esc((h.callsign || '') + ' POS REPORT') + '</span><small>Z</small></div>' +
+    '<table class="rtb"><tr><th>FIX</th><th>TIME</th><th>FUEL</th></tr>' +
+    '<tr class="rls"><td><b>' + (pw ? esc(pw.ident) : dash) + '</b>' + (pw ? pos(pw) : '') + '<em>LAST</em></td><td>' + (pw && pp.ata ? esc(pp.ata) : dash) + '<em>ATA</em></td>' +
+      '<td>' + (fob != null ? fk(fob) : dash) + '<em class="' + (df == null ? '' : df >= 0 ? 'mok' : 'mlo') + '">' + (df == null ? 'POS' : (df > 0 ? '+' : df < 0 ? '\u2212' : '') + (Math.round(Math.abs(df) / 100) / 10).toFixed(1) + ' vs plan') + '</em></td></tr>' +
+    '<tr class="rto"><td><b>' + esc(W[nx].ident) + '</b>' + pos(W[nx]) + '<em>TO</em></td>' + tmCell('nx', 'ETA') + fuCell(nx, 'est') + '</tr>' +
+    (th >= 0 ? '<tr><td><b>' + esc(W[th].ident) + '</b>' + pos(W[th]) + '<em>NEXT</em></td>' + tmCell('th', 'ETA') + fuCell(th, 'est') + '</tr>' : '') +
+    (last > nx ? '<tr><td><b>' + esc(h.arr.icao) + '</b><em>DEST</em></td>' + tmCell('de', 'ETA') + fuCell(last, minArr != null ? 'est \u00b7 min ' + fk(minArr) : 'est', dCls) + '</tr>' : '') +
+    '</table><div class="ent"><div><label for="sAta">ATA Z</label><input type="text" class="bx at" id="sAta" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" placeholder="now" aria-label="ATA Z"></div>' +
+    '<div><label for="sFob">POS FUEL</label><input type="text" class="bx" id="sFob" inputmode="none" readonly data-kp="fuel" maxlength="6" placeholder="k lb" aria-label="POS FUEL k lb"></div></div>' +
+    '<button class="pbtn rpass" data-passcard="1">\u2713 ' + (nx === 0 ? 'Airborne ' : 'Pass ') + esc(W[nx].ident) + '</button>' + (ub ? '<div class="ul">' + ub + '</div>' : '') + '</div>';
+  return out;
 }
 function passCard() {
   var i = nextIdx(); if (i < 0) return;
