@@ -49,7 +49,8 @@ function areasCard(){
   var w = areasCard(), dw = FP.diffWrap;
   if(!dw){ FP.viewPre.appendChild(w); return; }
   w.classList.add("full");
-  dw.parentNode.insertBefore(w, dw.nextSibling);
+  var after = FP.etpRings && FP.etpRings.parentNode === dw.parentNode ? FP.etpRings : dw;   // order: Differences, ETOPS Rings, Oceanic areas
+  after.parentNode.insertBefore(w, after.nextSibling);
   function sync(){ w.hidden = dw.hidden; }
   new MutationObserver(sync).observe(dw, { attributes: true, attributeFilter: ["hidden"] }); sync();
 })();

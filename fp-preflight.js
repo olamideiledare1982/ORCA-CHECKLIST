@@ -361,14 +361,12 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     function addOne(id){
       var pt = PIT[id], ru = RU[id]; if(!pt) return "";
       function r(l, v, c){ return '<tr' + (c ? ' class="' + c + '"' : '') + '><th class="rl">' + l + '</th><td>' + v + '</td></tr>'; }
-      return '<div style="overflow-x:auto;margin-top:14px"><table class="dtab"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th>Pitch (&deg;)</th><th>' + id + '</th></tr></thead><tbody>' + r("Normal liftoff", pt[0], "nor") + r("Eng out liftoff", pt[2], "eor") + r("Tail strike", pt[1], "tsr") + '</tbody></table></div>' + '<div class="dnote">Normal: liftoff attitude in about 4 sec using the standard rotation technique (FCTM 3.7). Engine out: about 5 sec (FCTM 3.36).</div>' +
-        '<div class="dnote" style="margin:14px 0 4px">Run-ups apply with engine anti-ice ON and OAT 3&deg;C or below.</div><div style="overflow-x:auto"><table class="dtab"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th>Run-ups</th><th>' + id + '</th></tr></thead><tbody>' + ru.map(function(v, i){ return r(RUL[i], v); }).join("") + '</tbody></table></div>' + ruNotes(id === "763", false) + aiOne(id);
+      return { pit: '<div style="overflow-x:auto;margin-top:14px"><table class="dtab"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th>Pitch (&deg;)</th><th>' + id + '</th></tr></thead><tbody>' + r("Normal liftoff", pt[0], "nor") + r("Eng out liftoff", pt[2], "eor") + r("Tail strike", pt[1], "tsr") + '</tbody></table></div>' + '<div class="dnote">Normal: liftoff attitude in about 4 sec using the standard rotation technique (FCTM 3.7). Engine out: about 5 sec (FCTM 3.36).</div>', rest: '<div class="dnote" style="margin:14px 0 4px">Run-ups apply with engine anti-ice ON and OAT 3&deg;C or below.</div><div style="overflow-x:auto"><table class="dtab"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th>Run-ups</th><th>' + id + '</th></tr></thead><tbody>' + ru.map(function(v, i){ return r(RUL[i], v); }).join("") + '</tbody></table></div>' + ruNotes(id === "763", false) + aiOne(id) };
     }
     function addAll(){
       var ids = ["752", "753", "763", "764"], cg = '<colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>';
       function row(l, f, c){ return '<tr' + (c ? ' class="' + c + '"' : '') + '><th class="rl">' + l + '</th>' + ids.map(function(i){ return '<td>' + f(i) + '</td>'; }).join("") + '</tr>'; }
-      return '<div style="overflow-x:auto;margin-top:14px"><table class="dtab">' + cg + '<thead><tr><th>Pitch (&deg;)</th><th>752</th><th>753</th><th>763</th><th>764</th></tr></thead><tbody>' + row("Normal liftoff", function(i){ return PIT[i][0]; }, "nor") + row("Eng out liftoff", function(i){ return PIT[i][2]; }, "eor") + row("Tail strike", function(i){ return PIT[i][1]; }, "tsr") + '</tbody></table></div>' + '<div class="dnote">Normal: liftoff attitude in about 4 sec using the standard rotation technique (FCTM 3.7). Engine out: about 5 sec (FCTM 3.36).</div>' +
-        '<div class="dnote" style="margin:14px 0 4px">Run-ups apply with engine anti-ice ON and OAT 3&deg;C or below.</div><div style="overflow-x:auto"><table class="dtab">' + cg + '<thead><tr><th>Run-ups</th><th>752</th><th>753</th><th>763</th><th>764</th></tr></thead><tbody>' + RUL.map(function(l, k){ return row(l, function(i){ return RU[i][k]; }); }).join("") + '</tbody></table></div>' + ruNotes(false, true) + aiAll();
+      return { pit: '<div style="overflow-x:auto;margin-top:14px"><table class="dtab">' + cg + '<thead><tr><th>Pitch (&deg;)</th><th>752</th><th>753</th><th>763</th><th>764</th></tr></thead><tbody>' + row("Normal liftoff", function(i){ return PIT[i][0]; }, "nor") + row("Eng out liftoff", function(i){ return PIT[i][2]; }, "eor") + row("Tail strike", function(i){ return PIT[i][1]; }, "tsr") + '</tbody></table></div>' + '<div class="dnote">Normal: liftoff attitude in about 4 sec using the standard rotation technique (FCTM 3.7). Engine out: about 5 sec (FCTM 3.36).</div>', rest: '<div class="dnote" style="margin:14px 0 4px">Run-ups apply with engine anti-ice ON and OAT 3&deg;C or below.</div><div style="overflow-x:auto"><table class="dtab">' + cg + '<thead><tr><th>Run-ups</th><th>752</th><th>753</th><th>763</th><th>764</th></tr></thead><tbody>' + RUL.map(function(l, k){ return row(l, function(i){ return RU[i][k]; }); }).join("") + '</tbody></table></div>' + ruNotes(false, true) + aiAll() };
     }
     var FLARE = '<div style="overflow-x:auto;margin-top:14px"><table class="dtab"><colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup><thead><tr><th>Flare height</th><th colspan="3">All types: 757 and 767</th></tr></thead><tbody>' +
       '<tr><th class="rl">Vertical speed (fpm)</th><td>600</td><td>750</td><td>900</td></tr>' +
@@ -397,8 +395,8 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       '<tr><th class="rl">ZFW</th><td>185.4</td><td>211.7</td><td>291.3</td><td>330.0</td></tr>' +
       '<tr><th class="rl">Wingspan</th><td colspan="2">135 ft<small>41.1 m</small></td><td>167 ft<small>50.9 m</small></td><td>171 ft<small>52.0 m</small></td></tr>' +
       '<tr><th class="rl">180&deg; Turn</th><td>120 ft<small>36.6 m</small></td><td>141 ft<small>43.0 m</small></td><td>146 ft<small>44.6 m</small></td><td>165 ft<small>50.3 m</small></td></tr>' +
-      '</tbody></table></div>' + addAll() + FLARE +
-      '<div class="dnote">Reference copy of the 757/767 Differences card (19 SEP 25, 756DIFF). Max limit weights in thousands of pounds. The card and the Flight Manual govern.</div>' + HOLDH;
+      '</tbody></table></div>' + addAll().rest + addAll().pit + HOLDH + FLARE +
+      '<div class="dnote">Reference copy of the 757/767 Differences card (19 SEP 25, 756DIFF). Max limit weights in thousands of pounds. The card and the Flight Manual govern.</div>';
     var DT = { "752": { n: "757-200", fa: "4", dom: "16 qt", et: "18 qt", gs: "25% N3, 10% N2, EGT&lt;100<sup>1</sup><small>(&ge;15% N3 MM, N2 MM)</small>", cd: "3 min", lim: ["256.0","255.0","198.0","185.4"], ws: "135 ft<small>41.1 m</small>", tn: "120 ft<small>36.6 m</small>" },
       "753": { n: "757-300", fa: "5", dom: "16 qt", et: "18 qt", gs: "25% N3, 10% N2, EGT&lt;100<sup>1</sup><small>(&ge;15% N3 MM, N2 MM)</small>", cd: "3 min", lim: ["273.5","272.5","224.0","211.7"], ws: "135 ft<small>41.1 m</small>", tn: "141 ft<small>43.0 m</small>" },
       "763": { n: "767-300", fa: "5", dom: "15 qt", et: "15 qt", gs: "MM N2, &gt;Fuel On Cmd bug", cd: "5 min", lim: ["408.4","407.0","320.0","291.3"], ws: "167 ft<small>50.9 m</small>", tn: "146 ft<small>44.6 m</small>" },
@@ -412,8 +410,8 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
         r("Turbulence", ".78M/290 (&ge;10K) / 250 (&lt;10K)") + '</tbody></table></div>' +
         '<div class="dnote"><sup>1</sup>Rich until idle if EGT=0 &nbsp; <sup>2</sup>Should for 757 / Rec. for 767 &nbsp; <sup>3</sup>Rec. for all</div>' +
         '<div style="overflow-x:auto;margin-top:14px"><table class="dtab"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th>Max Limit</th><th>' + id + '</th></tr></thead><tbody>' +
-        r("Taxi", t.lim[0]) + r("Takeoff", t.lim[1]) + r("Landing", t.lim[2]) + r("ZFW", t.lim[3]) + r("Wingspan", t.ws) + r("180&deg; Turn", t.tn) + '</tbody></table></div>' + addOne(id) + FLARE +
-        '<div class="dnote">Reference copy of the 757/767 Differences card (19 SEP 25, 756DIFF). Max limit weights in thousands of pounds. The card and the Flight Manual govern.</div>' + HOLDH;
+        r("Taxi", t.lim[0]) + r("Takeoff", t.lim[1]) + r("Landing", t.lim[2]) + r("ZFW", t.lim[3]) + r("Wingspan", t.ws) + r("180&deg; Turn", t.tn) + '</tbody></table></div>' + (addOne(id).rest || "") + (addOne(id).pit || "") + HOLDH + FLARE +
+        '<div class="dnote">Reference copy of the 757/767 Differences card (19 SEP 25, 756DIFF). Max limit weights in thousands of pounds. The card and the Flight Manual govern.</div>';
     }
     var dSeg = el("div", "preseg full"); var dMine = el("button", "btn", ""); var dAll = el("button", "btn", "All types"); dSeg.appendChild(dMine); dSeg.appendChild(dAll);
     var dbox = document.createElement("div"), dwrap = document.createElement("div"), dall = document.createElement("div");
@@ -439,7 +437,8 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       D.body.querySelectorAll("[data-rulim]").forEach(function(x){ x.setAttribute("aria-expanded", o ? "true" : "false"); });
       D.body.querySelectorAll(".runotes:not(.ainotes)").forEach(function(x){ x.hidden = !o; });
     });
-    D.body.appendChild(FP.etpRings);   // ETOPS Rings: last item inside the Differences card (order to be revisited)
+    // ETOPS Rings: its own card directly under the Differences card (shown with it)
+    FP.etpRings.classList.add("full"); D.wrap.parentNode.insertBefore(FP.etpRings, D.wrap.nextSibling);
 
     window.preRenderRoute = function(){ render(); };
     function render(){
@@ -454,7 +453,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       
       fmsBtn.setAttribute("aria-pressed", open && !diffOn ? "true" : "false"); flightBtn.setAttribute("aria-pressed", !open && !diffOn ? "true" : "false");
       diffBtn.setAttribute("aria-pressed", diffOn ? "true" : "false");
-      F.wrap.hidden = !open || diffOn; C.wrap.hidden = open || diffOn; preBrief.hidden = open || diffOn; D.wrap.hidden = !diffOn;
+      F.wrap.hidden = !open || diffOn; C.wrap.hidden = open || diffOn; preBrief.hidden = open || diffOn; D.wrap.hidden = !diffOn; FP.etpRings.hidden = !diffOn;
     }
     function saveRoute(){
       var any = Object.keys(r).some(function(k){ return r[k].trim(); });
