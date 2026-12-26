@@ -1,5 +1,5 @@
 /* Flight Plan app, part: oceanic reference. Loaded after fp-nav.js; shares helpers through window.FP.
-   1) Oceanic areas card (bottom of Preflight, collapsed): HF radio callsign and RCL timing per OCA.
+   1) Oceanic areas card (bottom of Preflight and under the HF box on the ORCA tab, collapsed): HF radio callsign and RCL timing per OCA.
       Source: WOM NAT.30.13 to NAT.30.17 (RCL), GLO.30.43 to GLO.30.45 (GP radio), PAC.30.12 (Pacific clearance), 17 APR 26.
    2) HF Frequencies box (ORCA tab, under the ORCA Checklist button): station rows with PRI/SEC, a NOW marker, Back / Next station. */
 (function(){
@@ -23,8 +23,8 @@ var AREAS = [
   { n: "Oakland Oceanic", fir: "KZAK", radio: "San Francisco Radio", clr: "With domestic clearance" }
 ];
 
-// ───────── 1) Oceanic areas card (Preflight) ─────────
-(function(){
+// ───────── 1) Oceanic areas card (Preflight and ORCA tab; one list feeds both) ─────────
+function areasCard(){
   var C = mkCard("Oceanic areas");
   var ch = C.card.querySelector(".ch");
   ch.classList.add("ocx"); ch.setAttribute("role", "button"); ch.setAttribute("tabindex", "0"); ch.setAttribute("aria-expanded", "false");
@@ -42,8 +42,9 @@ var AREAS = [
   function tog(){ var o = C.body.hidden; C.body.hidden = !o; ch.setAttribute("aria-expanded", o ? "true" : "false"); arrow.textContent = o ? "\u25be" : "\u25b8"; }
   ch.addEventListener("click", tog);
   ch.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tog(); } });
-  FP.viewPre.appendChild(C.wrap);
-})();
+  return C.wrap;
+}
+FP.viewPre.appendChild(areasCard());
 
 // ───────── 2) HF Frequencies box (ORCA tab) ─────────
 (function(){
@@ -131,5 +132,7 @@ var AREAS = [
   build(); setEdited(edited, t);
   // under the ORCA Checklist button
   FP.viewNew.insertBefore(C.wrap, FP.etpFuel);
+  // Oceanic areas card: its own card under the HF box
+  FP.viewNew.insertBefore(areasCard(), FP.etpFuel);
 })();
 })();

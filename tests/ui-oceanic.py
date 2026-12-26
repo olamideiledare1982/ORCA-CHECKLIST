@@ -35,6 +35,13 @@ try:
         check(not BAD.search(t), 'Oceanic areas card shows undefined/NaN')
         # HF box on the ORCA tab
         pg.click('#nav-new'); pg.wait_for_timeout(300)
+        oc = pg.locator('#view-new .ocx'); check(oc.count() == 1, 'Oceanic areas card missing on the ORCA tab')
+        ob = pg.locator('#view-new .ocx >> xpath=following-sibling::div[contains(@class,"body")]')
+        check(ob.count() == 1 and not ob.is_visible(), 'ORCA tab Oceanic areas card should start collapsed')
+        oc.click(); pg.wait_for_timeout(150)
+        check('Shanwick Radio' in ob.inner_text() and '90\u201330 min before OEP' in ob.inner_text(), 'ORCA tab Oceanic areas card has wrong content')
+        check(pg.evaluate("() => { const a = document.querySelector('#view-new .hfx').getBoundingClientRect().top, b = document.querySelector('#view-new .ocx').getBoundingClientRect().top; return b > a; }"), 'Oceanic areas card should sit under the HF box')
+        oc.click()
         hf = pg.locator('#view-new .hfx'); check(hf.count() == 1, 'HF Frequencies box missing on the ORCA tab')
         rows = lambda: pg.locator('#view-new .hfxr')
         check(rows().count() == 2, 'HF box should start with two rows')
