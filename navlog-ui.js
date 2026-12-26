@@ -57,7 +57,7 @@ var TAB = 'nav';
 var W = [];              // main-log waypoints
 var wpIndex = {};        // event index -> waypoint index
 
-function newState() { return { off: '', pass: {}, eta: {}, note: {}, chk: {}, txt: {}, hidePseudo: false, hidePassed: false, detail: false, logCol: true, colv2: 1 }; }
+function newState() { return { off: '', pass: {}, eta: {}, note: {}, chk: {}, txt: {}, hidePseudo: false, hidePassed: false, detail: false, logCol: false, colv3: 1 }; }
 function saveState() { if (KEY) store.set('navlog:s:' + KEY, ST); }
 function flightKey(f) { var h = f.header; return [h.flightKey, h.dateLocal, h.tail, 'R' + h.release].join('|'); }
 
@@ -65,7 +65,7 @@ function setFlight(parsed, persist) {
   store.del('navlog:blank');
   F = parsed; KEY = flightKey(F);
   ST = Object.assign(newState(), store.get('navlog:s:' + KEY) || {});
-  if (!ST.colv2) { ST.logCol = true; ST.colv2 = 1; }   // the position report (list collapsed) is the in-flight default
+  if (!ST.colv3) { ST.logCol = false; ST.colv3 = 1; }   // the full waypoint list is the default view; collapsing it shows the position report
   if (!ST.off) ST.off = F.header.offZ;
   W = []; wpIndex = {};
   F.navlogs.forEach(function (log) {
@@ -349,7 +349,7 @@ function renderCard() {
     el.innerHTML = '<div class="top"><div><div class="k">Status</div><div class="v mok">Arrived</div><div class="s">All waypoints passed</div></div><div class="btns">' + ub + '</div></div>';
   }
 }
-/* Position report card, shown in place of the Next waypoint card while the waypoint list is collapsed. A small log table, one row per fix:
+/* Position report card, shown in place of the Next waypoint card when you collapse the waypoint list. A small log table, one row per fix:
    LAST (your ATA and POS fuel against plan), TO and NEXT (ETA and estimated fuel), destination (ETA, estimated fuel, minimum arrival fuel).
    Estimated fuel = OFP planned fuel at the fix plus your last entered difference from plan; it stays "----" until you have entered a fuel. Times are filled by refreshDynamic (data-prx). */
 function reportHtml(nx, lp, ub) {

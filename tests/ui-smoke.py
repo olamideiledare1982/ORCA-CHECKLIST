@@ -60,19 +60,19 @@ try:
             kpi = pg.evaluate("() => { const k = [...document.querySelectorAll('.kpd')].filter(x => !x.hidden)[0]; if (!k) return null; const d = k.querySelector('.done').getBoundingClientRect(), z = k.querySelector('[data-kd=\"0\"]').getBoundingClientRect(); const top = document.elementFromPoint(d.left + d.width / 2, d.top + d.height / 2), topz = document.elementFromPoint(z.left + z.width / 2, z.top + z.height / 2); return { inBody: k.parentElement === document.body, doneBottom: d.bottom, h: innerHeight, doneTop: !!(top && top.closest('.kpd')), zeroTop: !!(topz && topz.closest('.kpd')) }; }")
             check(kpi is not None and kpi['inBody'] and kpi['doneBottom'] <= kpi['h'] and kpi['doneTop'] and kpi['zeroTop'], name + ': number pad not fully visible and on top: %s' % kpi)
             pg.locator('.kpd:visible [data-kx=done]').click(); pg.wait_for_timeout(200)
-            # Nav Log: the list opens collapsed, so the card is the position report (FMC POS REPORT order). Before takeoff LAST is empty and TO is the departure airport.
+            # Nav Log: the full list is the default view; collapsing it gives the position report. Before takeoff LAST is empty and TO is the departure airport.
             card = pg.locator('#nxc'); pg.wait_for_timeout(200)
+            check('POS REPORT' not in card.inner_text(), name + ': position report shown although the full list should be the default')
+            pg.locator('[data-lcol]').click(); pg.wait_for_timeout(200)
             t0 = card.inner_text(); check('POS REPORT' in t0 and 'AIRBORNE' in t0.upper() and 'LAST' in t0 and 'DEST' in t0, name + ': position report not shown by default / wrong ground state: ' + t0[:100].replace('\n', ' | '))
             pg.locator('#sAta').evaluate("e=>e.value='0011'"); pg.locator('#nxc [data-passcard]').click(); pg.wait_for_timeout(300)
             pg.locator('#sAta').evaluate("e=>e.value='0014'"); pg.locator('#sFob').evaluate("e=>e.value='100.0'"); pg.locator('#nxc [data-passcard]').click(); pg.wait_for_timeout(300)
             rt = card.inner_text(); check('0014' in rt and '100.0' in rt and 'vs plan' in rt and 'WIND' not in rt and 'min' in rt and not BAD.search(rt), name + ': position report did not move on after Pass: ' + rt[:160].replace('\n', ' | '))
             pg.locator('#nxc [data-undo]').click(); pg.wait_for_timeout(200); pg.locator('#nxc [data-undo]').click(); pg.wait_for_timeout(200)
             check('AIRBORNE' in card.inner_text().upper(), name + ': Undo did not return to the ground state')
-            # opening the list brings back the full Next waypoint card; collapsing returns to the report
+            # opening the list brings back the full Next waypoint card
             pg.locator('[data-lcol]').click(); pg.wait_for_timeout(200)
             check('POS REPORT' not in card.inner_text() and any(k in card.inner_text().upper() for k in ('NEXT WAYPOINT', 'DEPARTURE')), name + ': Next waypoint card not shown when the list is open')
-            pg.locator('[data-lcol]').click(); pg.wait_for_timeout(200)
-            check('POS REPORT' in card.inner_text(), name + ': report not restored when the list is collapsed again')
             check(not errs, '%s: page errors %s' % (name, errs))
             print('%s  %s' % ('FAIL' if len(fails) > n0 else 'ok  ', name))
             ctx.close()
