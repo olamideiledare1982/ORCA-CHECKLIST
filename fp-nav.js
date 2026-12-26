@@ -119,7 +119,7 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
   };
   viewPre.appendChild(newFlt);
   resetBtn.addEventListener("click", function(){
-    if(!window.confirm("Clear the flight plan?\n\nThis clears the ORCA checks, flight number, route and times, FMS data, critical fuel, FMC EO values, HF frequencies, fuel ladder, bingo fuel, time fields, Perf Init and reserve edits, the ETOPS dispatched time and diversion speed, so the screen is empty for the next OFP.\n\nYour recent flights, their PDFs and the times and fuel you entered on them stay on this device, so reopening one brings its entries back. The airplane selection is kept.")) return;
+    if(!window.confirm("Clear the flight plan?\n\nThis clears the ORCA checks, flight number, route and times, FMS data, critical fuel, FMC EO values, HF frequencies, notes, fuel ladder, bingo fuel, time fields, Perf Init and reserve edits, the ETOPS dispatched time and diversion speed, so the screen is empty for the next OFP.\n\nYour recent flights, their PDFs and the times and fuel you entered on them stay on this device, so reopening one brings its entries back. The airplane selection is kept.")) return;
     if(window.orcaResetChecks) window.orcaResetChecks();
     resetters.forEach(function(f){ try{ f(); }catch(e){} });
     try{ if(navMounted) window.NavLog.reset(); }catch(e){}
