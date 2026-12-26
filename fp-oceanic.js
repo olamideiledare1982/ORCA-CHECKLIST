@@ -54,54 +54,67 @@ function areasCard(){
   new MutationObserver(sync).observe(dw, { attributes: true, attributeFilter: ["hidden"] }); sync();
 })();
 
-// ───────── 2) HF Frequencies box (ORCA tab) ─────────
-(function(){
-  var KEY = "orca_hf2";
-  var C = mkCard("HF Frequencies");
-  C.card.classList.add("hfx");
-  var rows = [], now = 0, t = 0;
-  function blank(){ return { s: "", p: "", q: "" }; }
-  (function load(){
-    var o = lsJSON(KEY);
-    if(o && Array.isArray(o.rows) && o.rows.length){
-      o.rows.slice(0, 20).forEach(function(r){
-        r = r && typeof r === "object" ? r : {};
-        rows.push({ s: STATIONS.indexOf(r.s) >= 0 ? r.s : "", p: r.p == null ? "" : String(r.p), q: r.q == null ? "" : String(r.q) });
-      });
-      now = Math.max(0, Math.min(rows.length - 1, +o.now || 0));
-      if(typeof o.t === "number") t = o.t;
-    }
-    if(!rows.length){ rows.push(blank(), blank()); }
-  })();
+// ───────── 2) HF Frequencies (ORCA tab card, and a sheet opened from the chip in the Nav Log and the checklist) ─────────
+// One saved set of rows feeds every place. window.OrcaHF.summary() gives the NOW / NEXT lines for the chips; the "orcahf" event fires on every change.
+var HFKEY = "orca_hf2";
+var HS = { rows: [], now: 0, t: 0 };
+function hfBlank(){ return { s: "", p: "", q: "" }; }
+(function load(){
+  var o = lsJSON(HFKEY);
+  if(o && Array.isArray(o.rows) && o.rows.length){
+    o.rows.slice(0, 20).forEach(function(r){
+      r = r && typeof r === "object" ? r : {};
+      HS.rows.push({ s: STATIONS.indexOf(r.s) >= 0 ? r.s : "", p: r.p == null ? "" : String(r.p), q: r.q == null ? "" : String(r.q) });
+    });
+    HS.now = Math.max(0, Math.min(HS.rows.length - 1, +o.now || 0));
+    if(typeof o.t === "number") HS.t = o.t;
+  }
+  if(!HS.rows.length){ HS.rows.push(hfBlank(), hfBlank()); }
+})();
+function hfPersist(){
+  var empty = HS.rows.every(function(r){ return !r.s && !r.p.trim() && !r.q.trim(); });
+  if(empty && HS.now === 0 && HS.rows.length <= 2){ lsDel(HFKEY); HS.t = 0; }
+  else{ HS.t = Date.now(); lsSet(HFKEY, JSON.stringify({ rows: HS.rows, now: HS.now, t: HS.t })); }
+  refreshStale();
+  try{ window.dispatchEvent(new Event("orcahf")); }catch(e){}
+}
+function hfLine(r){
+  if(!r) return null;
+  var f = (r.p.trim() || "---") + " / " + (r.q.trim() || "---");
+  return (r.s || "Select station") + " " + f;
+}
+function hfSummary(){
+  var n = HS.rows[HS.now], x = HS.rows[HS.now + 1];
+  var emptyNow = !n || (!n.s && !n.p.trim() && !n.q.trim());
+  var emptyNext = !x || (!x.s && !x.p.trim() && !x.q.trim());
+  return { now: emptyNow ? null : hfLine(n), next: emptyNext ? null : hfLine(x) };
+}
 
+// Builds the editable rows and buttons into `body`. Returns { build, edited } (build redraws from the saved rows).
+function hfEditor(body, withClear){
   var list = el("div", "hfxl");
   var edited = el("div", "edited");
   var bBack = el("button", "btn hfxb", "\u21b6 Back"); bBack.type = "button";
   var bNext = el("button", "btn hfxb hfxn", "Next station"); bNext.type = "button";
   var bAdd = el("button", "btn hfxb hfxa", "+ Add station"); bAdd.type = "button";
   var bar = el("div", "hfxbar"); bar.appendChild(bBack); bar.appendChild(bNext);
-  var clr = el("button", "dbtn", "Clear all HF"); clr.type = "button";
-  C.body.appendChild(list); C.body.appendChild(bar); C.body.appendChild(bAdd); C.body.appendChild(edited); C.body.appendChild(clr);
-  C.body.appendChild(el("div", "hint", "kHz. Saved on this device. Next station moves NOW down one row; Back moves it up. Earlier rows stay for fallback. Clear between flights."));
-  addStale(C.warn, function(){ return t; }, "HF frequencies");
-
-  function empty(){ return rows.every(function(r){ return !r.s && !r.p.trim() && !r.q.trim(); }); }
-  function persist(){
-    if(empty() && now === 0 && rows.length <= 2){ lsDel(KEY); t = 0; }
-    else{ t = Date.now(); lsSet(KEY, JSON.stringify({ rows: rows, now: now, t: t })); }
-    setEdited(edited, t); refreshStale();
+  body.appendChild(list); body.appendChild(bar); body.appendChild(bAdd); body.appendChild(edited);
+  var clr = null;
+  if(withClear){
+    clr = el("button", "dbtn", "Clear all HF"); clr.type = "button"; body.appendChild(clr);
   }
+  body.appendChild(el("div", "hint", "kHz. Saved on this device. Next station moves NOW down one row; Back moves it up. Earlier rows stay for fallback." + (withClear ? " Clear between flights." : "")));
   function tags(){
     Array.prototype.forEach.call(list.children, function(n, i){
-      var c = i === now ? "now" : (i < now ? "past" : "");
+      var c = i === HS.now ? "now" : (i < HS.now ? "past" : "");
       n.className = "hfxr" + (c ? " " + c : "");
-      n.firstChild.firstChild.textContent = i === now ? "NOW" : (i === now + 1 ? "NEXT" : (i < now ? "PAST" : ""));
+      n.firstChild.firstChild.textContent = i === HS.now ? "NOW" : (i === HS.now + 1 ? "NEXT" : (i < HS.now ? "PAST" : ""));
     });
-    bBack.classList.toggle("dim", now === 0);
+    bBack.classList.toggle("dim", HS.now === 0);
   }
   function build(){
     list.textContent = "";
-    rows.forEach(function(r, i){
+    HS.rows.forEach(function(r, i){
       var n = el("div", "hfxr");
       var top = el("div", "hfxt");
       top.appendChild(el("span", "hfxg", ""));
@@ -109,13 +122,13 @@ function areasCard(){
       var o0 = el("option", null, "Select station"); o0.value = ""; s.appendChild(o0);
       STATIONS.forEach(function(nm){ var o = el("option", null, nm); o.value = nm; s.appendChild(o); });
       s.value = r.s;
-      s.addEventListener("change", function(){ r.s = s.value; persist(); });
+      s.addEventListener("change", function(){ r.s = s.value; hfPersist(); setEdited(edited, HS.t); });
       top.appendChild(s);
       var x = el("button", "hfxx", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Remove HF station " + (i + 1));
       x.addEventListener("click", function(){
-        if(rows.length <= 1){ rows[0] = blank(); now = 0; }
-        else{ rows.splice(i, 1); if(i < now) now--; if(now > rows.length - 1) now = rows.length - 1; }
-        build(); persist();
+        if(HS.rows.length <= 1){ HS.rows[0] = hfBlank(); HS.now = 0; }
+        else{ HS.rows.splice(i, 1); if(i < HS.now) HS.now--; if(HS.now > HS.rows.length - 1) HS.now = HS.rows.length - 1; }
+        build(); hfPersist(); setEdited(edited, HS.t);
       });
       top.appendChild(x);
       n.appendChild(top);
@@ -123,24 +136,74 @@ function areasCard(){
       var p = inp({ inputmode: "numeric", placeholder: "---", "aria-label": "HF " + (i + 1) + " primary kHz" });
       var q = inp({ inputmode: "numeric", placeholder: "---", "aria-label": "HF " + (i + 1) + " secondary kHz" });
       p.value = r.p; q.value = r.q;
-      p.addEventListener("input", function(){ r.p = p.value; persist(); });
-      q.addEventListener("input", function(){ r.q = q.value; persist(); });
+      p.addEventListener("input", function(){ r.p = p.value; hfPersist(); setEdited(edited, HS.t); });
+      q.addEventListener("input", function(){ r.q = q.value; hfPersist(); setEdited(edited, HS.t); });
       var lp = el("label", "fl"); lp.appendChild(el("span", null, "PRI")); lp.appendChild(p);
       var lq = el("label", "fl"); lq.appendChild(el("span", null, "SEC")); lq.appendChild(q);
       f.appendChild(lp); f.appendChild(lq); n.appendChild(f);
       list.appendChild(n);
     });
-    tags();
+    tags(); setEdited(edited, HS.t);
   }
-  bAdd.addEventListener("click", function(){ if(rows.length < 20){ rows.push(blank()); build(); persist(); } });
-  bNext.addEventListener("click", function(){ if(now >= rows.length - 1){ if(rows.length >= 20) return; rows.push(blank()); build(); } now++; tags(); persist(); });
-  bBack.addEventListener("click", function(){ if(now > 0){ now--; tags(); persist(); } });
-  clr.addEventListener("click", function(){ rows = [blank(), blank()]; now = 0; build(); lsDel(KEY); t = 0; setEdited(edited, 0); refreshStale(); });
-  resetters.push(function(){ clr.click(); });
-  build(); setEdited(edited, t);
-  // under the ORCA Checklist button
-  FP.viewNew.insertBefore(C.wrap, FP.etpFuel);
-  // Oceanic areas card: its own card under the HF box
-  FP.viewNew.insertBefore(areasCard(), FP.etpFuel);
+  bAdd.addEventListener("click", function(){ if(HS.rows.length < 20){ HS.rows.push(hfBlank()); build(); hfPersist(); setEdited(edited, HS.t); } });
+  bNext.addEventListener("click", function(){ if(HS.now >= HS.rows.length - 1){ if(HS.rows.length >= 20) return; HS.rows.push(hfBlank()); build(); } HS.now++; tags(); hfPersist(); setEdited(edited, HS.t); });
+  bBack.addEventListener("click", function(){ if(HS.now > 0){ HS.now--; tags(); hfPersist(); setEdited(edited, HS.t); } });
+  if(clr) clr.addEventListener("click", function(){ HS.rows = [hfBlank(), hfBlank()]; HS.now = 0; build(); lsDel(HFKEY); HS.t = 0; setEdited(edited, 0); refreshStale(); try{ window.dispatchEvent(new Event("orcahf")); }catch(e){} });
+  return { build: build, clear: clr };
+}
+
+// ORCA tab card
+var hfCard = (function(){
+  var C = mkCard("HF Frequencies");
+  C.card.classList.add("hfx");
+  var ed = hfEditor(C.body, true);
+  addStale(C.warn, function(){ return HS.t; }, "HF frequencies");
+  resetters.push(function(){ ed.clear.click(); });
+  ed.build();
+  window.addEventListener("orcahfclose", ed.build);
+  FP.viewNew.insertBefore(C.wrap, FP.etpFuel);     // under the ORCA Checklist button
+  FP.viewNew.insertBefore(areasCard(), FP.etpFuel); // Oceanic areas: its own card under the HF box
+  return C;
 })();
+
+// Sheet: opened from the HF chips. Built in the page body (like the number pad) so it sits above whichever page is showing.
+var sheet = null, sheetEd = null;
+function openSheet(){
+  if(!sheet){
+    sheet = el("div", "hfsh"); sheet.hidden = true; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "HF Frequencies");
+    var bd = el("div", "hfsbd"); var pn = el("div", "hfsp");
+    var hd = el("div", "hfsh2"); hd.appendChild(el("span", "ct", "HF Frequencies"));
+    var cl = el("button", "btn", "Close"); cl.type = "button"; hd.appendChild(cl);
+    var bdy = el("div", "hfsb");
+    pn.appendChild(hd); pn.appendChild(bdy); sheet.appendChild(bd); sheet.appendChild(pn);
+    document.body.appendChild(sheet);
+    sheetEd = hfEditor(bdy, false);
+    function close(){ sheet.hidden = true; window.dispatchEvent(new Event("orcahfclose")); }
+    cl.addEventListener("click", close); bd.addEventListener("click", close);
+    sheet.close = close;
+  }
+  sheetEd.build(); sheet.hidden = false;
+}
+function closeSheet(){ if(sheet && !sheet.hidden) sheet.close(); }
+
+// Checklist pages: chip under the progress bar, plus a way back to where you came from
+(function(){
+  var host = document.getElementById("orcatools"); if(!host) return;
+  var row = el("div", "hfcr");
+  var chip = el("button", "hfchip"); chip.type = "button";
+  var back = el("button", "hfback", "Back \u2197"); back.type = "button"; back.hidden = true;
+  row.appendChild(chip); row.appendChild(back); host.appendChild(row);
+  function draw(){
+    var s = hfSummary();
+    chip.textContent = "";
+    var a = el("span", "hfk", "HF"), b = el("b", null, s.now || "tap to set"), c = el("span", "hfnx", s.next ? "Next: " + s.next : "");
+    chip.appendChild(a); chip.appendChild(b); if(s.next) chip.appendChild(c);
+  }
+  draw(); window.addEventListener("orcahf", draw);
+  chip.addEventListener("click", openSheet);
+  back.addEventListener("click", function(){ if(window.OrcaNav) window.OrcaNav.back(); });
+  window.addEventListener("orcaretchange", function(e){ back.hidden = !(e.detail && e.detail.label); back.textContent = (e.detail && e.detail.label ? e.detail.label : "Back") + " \u2197"; try{ window.dispatchEvent(new Event("resize")); }catch(x){} });
+})();
+
+window.OrcaHF = { summary: hfSummary, open: openSheet, close: closeSheet };
 })();

@@ -1,6 +1,6 @@
 // ORCA Checklist service worker
 // Bump VERSION whenever you change any file so devices pick up the update.
-const VERSION = "orca-v212";
+const VERSION = "orca-v213";
 const ASSETS = [
   "./",
   "./index.html",

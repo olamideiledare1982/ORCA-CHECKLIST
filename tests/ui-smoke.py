@@ -55,6 +55,16 @@ try:
                 pan.locator('[data-fmtab=load]').click(); pan.locator('[data-piall]').click(); pan.locator('[data-fmtab=tko]').click()
                 check([float(x) for x in pan.locator('[data-fmw]').all_inner_texts()] == w0, name + ': reset did not restore weights')
             pg.click('#nav-nav'); pg.wait_for_timeout(800)
+            # HF chip above the next-waypoint card: opens the HF sheet; ORCA button goes to the checklist and Back returns to the Nav Log
+            hfr = pg.locator('#view-nav >> css=#hfr'); check(hfr.count() == 1 and 'HF' in hfr.inner_text() and 'ORCA' in hfr.inner_text(), name + ': HF chip / ORCA button missing in the Nav Log')
+            pg.locator('#view-nav >> css=[data-hfopen]').click(); pg.wait_for_timeout(250)
+            check(pg.locator('.hfsh:visible').count() == 1 and 'HF FREQUENCIES' in pg.locator('.hfsh').inner_text().upper(), name + ': HF sheet did not open from the chip')
+            pg.locator('.hfsh .btn:text("Close")').click(); pg.wait_for_timeout(200)
+            check(pg.locator('.hfsh:visible').count() == 0, name + ': HF sheet did not close')
+            pg.locator('#view-nav >> css=[data-orcago]').click(); pg.wait_for_timeout(300)
+            check(pg.locator('#view-orca').is_visible() and pg.locator('.hfback:visible').count() == 1 and 'Nav Log' in pg.locator('.hfback').inner_text(), name + ': ORCA button did not open the checklist with a Back to Nav Log')
+            pg.locator('.hfback').click(); pg.wait_for_timeout(300)
+            check(pg.locator('#view-nav').is_visible() and not pg.locator('#view-orca').is_visible(), name + ': Back did not return to the Nav Log')
             # Number pad: built in the page body (not inside the scrolling Nav Log, where iOS clips it) with every key on screen and on top
             pg.locator('#sAta').click(); pg.wait_for_timeout(300)
             kpi = pg.evaluate("() => { const k = [...document.querySelectorAll('.kpd')].filter(x => !x.hidden)[0]; if (!k) return null; const d = k.querySelector('.done').getBoundingClientRect(), z = k.querySelector('[data-kd=\"0\"]').getBoundingClientRect(); const top = document.elementFromPoint(d.left + d.width / 2, d.top + d.height / 2), topz = document.elementFromPoint(z.left + z.width / 2, z.top + z.height / 2); return { inBody: k.parentElement === document.body, doneBottom: d.bottom, h: innerHeight, doneTop: !!(top && top.closest('.kpd')), zeroTop: !!(topz && topz.closest('.kpd')) }; }")

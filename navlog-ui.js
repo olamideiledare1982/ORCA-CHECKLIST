@@ -309,7 +309,7 @@ function renderNav(v) {
     html += '<div class="warnbox"><b>Check this nav log against the PDF.</b> Some self-checks failed (tap “Parse” at the top for detail). Raw text is under “Remarks &amp; Raw”.</div>';
   }
   html += mflHeader();
-  html += '<div class="nxc" id="nxc"></div><div class="mfe" id="mfe"></div><div class="sumln" id="sumln"></div>';
+  html += '<div class="hfr" id="hfr"></div><div class="nxc" id="nxc"></div><div class="mfe" id="mfe"></div><div class="sumln" id="sumln"></div>';
   html += '<div class="lw' + (ST.logCol ? ' col' : '') + '" id="lw"><div class="lh" data-lcol="1"><span class="t">WAYPOINTS</span><span class="sm" id="lsm"></span><span class="ch">▾</span></div><div class="lb">';
   html += '<div class="ctl"><label>Takeoff <input type="text" class="t4" id="offIn" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" value="' + esc(ST.off) + '"> Z</label>' +
     '<button class="btn small" id="offNow">Now</button><button class="btn small" id="offPlan" title="Reset to the release time">Plan ' + esc(h.offZ) + 'Z</button>' +
@@ -319,8 +319,17 @@ function renderNav(v) {
   html += mflLog(F.navlogs[0]) + '</div></div></div>';
   cardKey = '';
   v.innerHTML = html;
+  fillHf();
   applyFilters();
 }
+// HF chip (current and next station from the HF Frequencies box) and the ORCA Checklist button
+function fillHf() {
+  var el = $('#hfr'); if (!el) return;
+  var s = window.OrcaHF ? window.OrcaHF.summary() : { now: null, next: null };
+  el.innerHTML = '<button class="hfc" data-hfopen="1"><small>HF · NOW</small><b>' + esc(s.now || 'tap to set') + '</b>' + (s.next ? '<span>Next: ' + esc(s.next) + '</span>' : '') + '</button>' +
+    '<button class="hfo" data-orcago="1">ORCA ↗</button>';
+}
+window.addEventListener('orcahf', fillHf);
 function applyFilters() {
   var v = $('#view');
   v.classList.remove('hp');
@@ -858,10 +867,12 @@ function openRecent(key) {
 
 /* ======================= events ======================= */
 root.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-pass],[data-tap],[data-passcard],[data-undo],[data-lcol],[data-tab],[data-opt],[data-note],[data-recent],[data-copy],#btnOpen,#btnChoose,#btnView,#clearRecent,#btnTheme,#chkPill,#offNow,#offPlan,#jumpNext,#clearEntries,#delFlight');
+  var t = e.target.closest('[data-pass],[data-tap],[data-hfopen],[data-orcago],[data-passcard],[data-undo],[data-lcol],[data-tab],[data-opt],[data-note],[data-recent],[data-copy],#btnOpen,#btnChoose,#btnView,#clearRecent,#btnTheme,#chkPill,#offNow,#offPlan,#jumpNext,#clearEntries,#delFlight');
   if (!t) return;
   if (t.dataset.pass != null) { togglePass(+t.dataset.pass); return; }
   if (t.dataset.tap != null) { var ti = +t.dataset.tap; if (!ST.pass[ti]) togglePass(ti); return; }
+  if (t.dataset.hfopen != null) { if (window.OrcaHF) window.OrcaHF.open(); return; }
+  if (t.dataset.orcago != null) { if (window.OrcaNav) window.OrcaNav.toChecklist(); return; }
   if (t.dataset.passcard != null) { passCard(); return; }
   if (t.dataset.undo != null) { undoLast(); return; }
   if (t.dataset.lcol != null) { ST.logCol = !ST.logCol; saveState(); var lw = $('#lw'); if (lw) lw.classList.toggle('col', !!ST.logCol); cardKey = ''; refreshDynamic(); return; }

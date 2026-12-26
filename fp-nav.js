@@ -34,7 +34,12 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
   var footNew = "Reference aid only. The Flight Manual and OFP govern.";
   var REF = { pre: "PREFLIGHT", nav: "NAV LOG", fuel: "CALC", "new": "ORCA" };
 
+  var cur = "", ret = null;
+  function retEvent(){ try{ window.dispatchEvent(new CustomEvent("orcaretchange", { detail: { label: ret ? ret.label : "" } })); }catch(e){} }
   function showView(v, persist){
+    if(window.OrcaHF) window.OrcaHF.close();
+    if(v !== "orca" && ret){ ret = null; retEvent(); }
+    cur = v;
     Object.keys(views).forEach(function(k){
       views[k].hidden = (k !== v);
     });
@@ -53,6 +58,22 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
   Object.keys(btns).forEach(function(k){
     btns[k].addEventListener("click", function(){ showView(k, true); });
   });
+  // Jump to the ORCA Checklist from another page and come back to the same spot (Nav Log "ORCA" button; "Back" on the checklist).
+  var NAMES = { pre: "Preflight", nav: "Nav Log", fuel: "Calc", "new": "ORCA" };
+  window.OrcaNav = {
+    toChecklist: function(){
+      if(cur === "orca") return;
+      var from = cur, y = window.pageYOffset || 0, hn = $("view-nav"), hy = hn ? hn.scrollTop : 0;
+      showView("orca", true);
+      ret = { v: from, y: y, hy: hy, label: NAMES[from] || "Back" }; retEvent();
+    },
+    back: function(){
+      if(!ret) return;
+      var r = ret; ret = null; retEvent();
+      showView(r.v, true);
+      setTimeout(function(){ try{ window.scrollTo(0, r.y); var hn = $("view-nav"); if(hn && r.hy) hn.scrollTop = r.hy; }catch(e){} }, 0);
+    }
+  };
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) refreshStale(); });
 
   // Flight number: one field in the header, shared by every view, saved on the device.
