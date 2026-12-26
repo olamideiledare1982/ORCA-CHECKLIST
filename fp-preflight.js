@@ -428,7 +428,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     dAll.addEventListener("click", function(){ lsSet("orca_diff_all", "1"); dView(); });
     apSel.addEventListener("change", dView); window.addEventListener("apsync", dView);
     dView();
-    D.wrap.classList.add("full"); viewPre.appendChild(D.wrap);
+    D.wrap.classList.add("full"); viewPre.appendChild(D.wrap); FP.diffWrap = D.wrap;
     D.body.addEventListener("click", function(e){
       var ab = e.target.closest && e.target.closest("[data-ainotes]");
       if(ab){ var ao = !aiOpen(); lsSet("orca_ai_notes", ao ? "1" : "0");

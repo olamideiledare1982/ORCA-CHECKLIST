@@ -1,5 +1,5 @@
 /* Flight Plan app, part: oceanic reference. Loaded after fp-nav.js; shares helpers through window.FP.
-   1) Oceanic areas card (bottom of Preflight and under the HF box on the ORCA tab, collapsed): HF radio callsign and RCL timing per OCA.
+   1) Oceanic areas card (under the Differences card on Preflight and under the HF box on the ORCA tab, collapsed): HF radio callsign and RCL timing per OCA.
       Source: WOM NAT.30.13 to NAT.30.17 (RCL), GLO.30.43 to GLO.30.45 (GP radio), PAC.30.12 (Pacific clearance), 17 APR 26.
    2) HF Frequencies box (ORCA tab, under the ORCA Checklist button): station rows with PRI/SEC, a NOW marker, Back / Next station. */
 (function(){
@@ -44,7 +44,15 @@ function areasCard(){
   ch.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tog(); } });
   return C.wrap;
 }
-FP.viewPre.appendChild(areasCard());
+// Preflight: its own card under the Differences card, shown with it
+(function(){
+  var w = areasCard(), dw = FP.diffWrap;
+  if(!dw){ FP.viewPre.appendChild(w); return; }
+  w.classList.add("full");
+  dw.parentNode.insertBefore(w, dw.nextSibling);
+  function sync(){ w.hidden = dw.hidden; }
+  new MutationObserver(sync).observe(dw, { attributes: true, attributeFilter: ["hidden"] }); sync();
+})();
 
 // ───────── 2) HF Frequencies box (ORCA tab) ─────────
 (function(){

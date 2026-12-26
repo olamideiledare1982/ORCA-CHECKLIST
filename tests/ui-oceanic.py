@@ -22,7 +22,10 @@ try:
         pg.goto('http://localhost:%d/' % PORT); pg.wait_for_timeout(800)
         # Oceanic areas card: bottom of Preflight, collapsed, then opens with callsign + RCL timing
         pg.click('#nav-pre'); pg.wait_for_timeout(300)
-        head = pg.locator('#view-pre .ocx'); check(head.count() == 1, 'Oceanic areas card missing on Preflight')
+        check(pg.locator('#view-pre .ocx:visible').count() == 0, 'Oceanic areas card should only show on the Differences view of Preflight')
+        pg.locator('#view-pre .preseg >> text=Differences').click(); pg.wait_for_timeout(300)
+        check(pg.evaluate("() => { const d = [...document.querySelectorAll('#view-pre .ct')].find(x => /Differences/.test(x.textContent)).closest('.wrap'), o = document.querySelector('#view-pre .ocx').closest('.wrap'); return d.nextElementSibling === o; }"), 'Oceanic areas card should sit directly under the Differences card')
+        head = pg.locator('#view-pre .ocx'); check(head.count() == 1, 'Oceanic areas card missing on the Differences view')
         body = pg.locator('#view-pre .ocx >> xpath=following-sibling::div[contains(@class,"body")]')
         check(body.count() == 1 and not body.is_visible(), 'Oceanic areas card should start collapsed')
         head.click(); pg.wait_for_timeout(200)

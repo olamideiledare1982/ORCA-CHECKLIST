@@ -38,6 +38,6 @@ Item order within a section should stay stable, or saved checks will shift to di
 - `icons/`: app icons
 - `navlog-calc.js`: Nav Log time and fuel maths (no DOM)
 - `fmc-load.js`: FMC LOAD maths (rings, weights, wind levels, CP display; no DOM), tested by `tests/fmc-load.test.js`
-- `fp-oceanic.js`: Oceanic areas card (Preflight and ORCA tab; HF radio callsign and RCL timing per WOM NAT.30.13-17, GLO.30.43-45, PAC.30.12) and the HF Frequencies box (ORCA tab); tested by `tests/ui-oceanic.py`
+- `fp-oceanic.js`: Oceanic areas card (Preflight under Differences, and ORCA tab; HF radio callsign and RCL timing per WOM NAT.30.13-17, GLO.30.43-45, PAC.30.12) and the HF Frequencies box (ORCA tab); tested by `tests/ui-oceanic.py`
 - `tests/ui-smoke.py` and `tests/run-all.sh`: browser smoke test on sample OFPs (kept outside the repo) and the run-everything script
 - `tests/navlog-calc.test.js`: tests for the maths, run with `node tests/navlog-calc.test.js`
