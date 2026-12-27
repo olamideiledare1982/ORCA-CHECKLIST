@@ -128,5 +128,12 @@ t('additional dispatcher release remarks (before the OFP) come out as paragraphs
   const r = P.parsePages([rr, ofp()]);
   eq(JSON.stringify(r.releaseRemarks), JSON.stringify(['MADE UP REMARK ONE LINE A CONTINUES ON LINE B', 'MADE UP REMARK TWO']));
 });
+t('a package with a one-page OFP summary before the full OFP reads the fuel ladder once', () => {
+  const r = P.parsePages([ofp(), ofp()]);
+  const lab = r.ladder.map((x) => x.label);
+  eq(lab.filter((x) => x === 'MIN T/O').length, 1);
+  eq(lab.filter((x) => x === 'PER 1K').length, 1);
+  eq(lab[lab.length - 1], 'PER 1K');
+});
 
 console.log('\n' + n + ' tests passed');

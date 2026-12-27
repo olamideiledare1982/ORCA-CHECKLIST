@@ -359,6 +359,7 @@
     while (idx < S.length) {
       var Ln = S[idx];
       if (/^(DEP INFO|CLEARANCE|\*OFP\*)/.test(Ln.text)) break;
+      if (ladderDone && /^INTENDED DEST/.test(Ln.text)) break;   // a package can hold a one-page OFP summary before the full OFP: read the first ladder only
       var lt2 = Ln.toks.filter(function (t) { return t.x < splitX; });
       var rx = ladderDone ? splitX : rightX; // below the ladder (CI / LCL APT rows) the right block starts at the split
       var rt2 = Ln.toks.filter(function (t) { return t.x >= rx; }).map(function (t) { return t.s; });
@@ -376,6 +377,7 @@
         } else if (ltxt.length >= 2 && /^-?\d+$/.test(ltxt[ltxt.length - 1])) {
           row = { label: ltxt.slice(0, -1).join(' '), time: '', min: null, fuel: num(ltxt[ltxt.length - 1]) };
         }
+        if (row && ladderDone && lt2[0].s !== 'REMF' && !/^(CI \d+|PER 1K)$/.test(row.label)) row = null;   // below REMF only the CI and PER 1K rows belong to the ladder
         if (row) ladder.push(row);
       }
       if (rt2.length) rightRows.push(rt2.join(' '));
