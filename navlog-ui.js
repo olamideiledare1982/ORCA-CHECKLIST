@@ -762,7 +762,7 @@ var etafCache = {};
 var ORG = 'background:rgba(255,160,60,.38);border-radius:3px;padding:0 2px';
 function tafCard(it) {
   var tags = it.wins.map(function (w) { return '<span class="tag" style="' + ORG + ';border:0;color:inherit">' + esc(OFPHL.fmtZ(w.a)) + '\u2013' + esc(OFPHL.fmtZ(w.b)) + '</span>'; }).join(' ');
-  var why = it.wins.map(function (w) { return esc(w.why) + ' \u00b160 min'; }).join('; ');
+  var why = it.wins.map(function (w) { return esc(w.why) + (w.exact ? '' : ' \u00b160 min'); }).join('; ');
   var body;
   if (it.parts) body = '<div class="mono" style="font-size:12.5px;line-height:1.7;word-break:break-word">' + it.parts.map(function (g) { return g.on ? '<span style="' + ORG + '">' + esc(g.text) + '</span>' : '<span style="color:var(--muted)">' + esc(g.text) + '</span>'; }).join(' ') + '</div>';
   else body = '<div style="color:#ff6b6b;font-size:13px"><b>' + esc(it.note || 'TAF not found in the OFP') + '</b></div>';
@@ -773,7 +773,7 @@ function tafCard(it) {
 async function etopsTafs(v, E) {
   var key = pdfKey(), box = v.querySelector('#etafs');
   function show(h) { var b = v.querySelector('#etafs'); if (b && v.isConnected) b.innerHTML = h; }
-  var foot = '<p style="color:var(--muted);font-size:12px;margin:4px 2px 0">Orange: TAF groups in force during the required time (ETOPS alternate window \u00b160 min). Confirm the margin in your manual. Reference aid only, the OFP governs.</p>';
+  var foot = '<p style="color:var(--muted);font-size:12px;margin:4px 2px 0">Orange: TAF groups in force during the required time (the earliest to latest times listed on the OFP for each ETOPS alternate). Reference aid only, the OFP governs.</p>';
   if (key && etafCache[key]) { show(etafCache[key]); return; }
   var d = null, h;
   try {

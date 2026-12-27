@@ -145,7 +145,7 @@
     if (dest && destOn) { var on = after(destOn); (wins[dest] = wins[dest] || []).push({ a: on - MARGIN * 60000, b: on + MARGIN * 60000, why: "ETA " + destOn + "Z" }); }
     if (dest && destOn) alts.forEach(function (ic) { var on = after(destOn); (wins[ic] = wins[ic] || []).push({ a: on - MARGIN * 60000, b: on + MARGIN * 60000, why: "alternate, ETA " + destOn + "Z" }); });
     Object.keys(etops).forEach(function (ic) {
-      etops[ic].forEach(function (p) { var a = after(p[0]), b = after(p[1]); if (b < a) b += DAYMS; (wins[ic] = wins[ic] || []).push({ a: a - MARGIN * 60000, b: b + MARGIN * 60000, why: "ETOPS " + p[0] + "Z to " + p[1] + "Z" }); });
+      etops[ic].forEach(function (p) { var a = after(p[0]), b = after(p[1]); if (b < a) b += DAYMS; (wins[ic] = wins[ic] || []).push({ a: a, b: b, why: "ETOPS " + p[0] + "Z to " + p[1] + "Z, as listed on the OFP", exact: true }); });
     });
     // airport blocks: "LEBL -BCN - BARCELONA", then METARs and the TAF
     var blocks = [], cur = null;
@@ -232,9 +232,9 @@
     if (active.taf && info.taf.list) {
       h += '<div class="hlt">';
       info.taf.list.forEach(function (it) {
-        h += '<div><b>' + it.ic + '</b> ' + it.wins.map(function (w) { return zText(w.a) + "\u2013" + zText(w.b) + " (" + w.why + " \u00b1" + MARGIN + " min)"; }).join("; ") + (it.note ? ' <span class="bad">' + it.note + '</span>' : "") + '</div>';
+        h += '<div><b>' + it.ic + '</b> ' + it.wins.map(function (w) { return zText(w.a) + "\u2013" + zText(w.b) + " (" + w.why + (w.exact ? "" : " \u00b1" + MARGIN + " min") + ")"; }).join("; ") + (it.note ? ' <span class="bad">' + it.note + '</span>' : "") + '</div>';
       });
-      h += '<div class="hlm">TAF groups in force during the required time are orange. Margin \u00b1' + MARGIN + ' min is the usual rule: confirm it in your manual. Reference aid only, the OFP governs.</div></div>';
+      h += '<div class="hlm">TAF groups in force during the required time are orange. ETOPS alternates use the earliest and latest times listed on the OFP; destination and filed alternates use ETA \u00b1' + MARGIN + ' min (confirm in your manual). Reference aid only, the OFP governs.</div></div>';
     }
     panel.innerHTML = h;
   }
