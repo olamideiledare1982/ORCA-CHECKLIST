@@ -7,4 +7,3 @@ for t in navlog-calc fm-calc navlog-parser fmc-load ofp-highlight; do
 done
 python3 tests/ui-oceanic.py || { echo "FAILED: ui-oceanic"; exit 1; }
 python3 tests/ui-smoke.py
-python3 tests/ui-highlight.py

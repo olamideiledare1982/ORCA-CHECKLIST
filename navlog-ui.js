@@ -1024,9 +1024,8 @@ vstyle.textContent = '#pv{position:fixed;inset:0;z-index:9999;background:#05090e
 vstyle.textContent += '.pvf{position:absolute;right:14px;bottom:14px;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none}#pv .pvbub{width:56px;height:56px;min-width:56px;padding:0;border-radius:18px;background:rgba(30,40,56,.82);border:1px solid #4a6384;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px #0007;transition:opacity .25s}#pv .pvbub svg{width:26px;height:26px;stroke:#dbe9fb;fill:none;stroke-width:2;stroke-linecap:round;transition:transform .25s}.pvf.idle .pvbub{opacity:.45}.pvf.open .pvbub svg{transform:rotate(90deg)}.pvf .pvmenu{position:absolute;right:0;bottom:66px;display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transform:translateY(8px) scale(.96);transform-origin:bottom right;transition:opacity .18s,transform .18s}.pvf.left .pvmenu{right:auto;left:0;transform-origin:bottom left}.pvf.down .pvmenu{bottom:auto;top:66px;transform:translateY(-8px) scale(.96);transform-origin:top right}.pvf.down.left .pvmenu{transform-origin:top left}.pvf.open .pvmenu{opacity:1;pointer-events:auto;transform:none}#pv .pvmenu button{text-transform:none;letter-spacing:0;white-space:nowrap;min-width:150px;min-height:50px;border-radius:14px;border:1px solid #4a6384;background:rgba(24,34,48,.94);color:#e6eef9;font:600 15px -apple-system,Helvetica,Arial,sans-serif;display:flex;align-items:center;gap:10px;padding:0 14px}#pv .pvmenu button b{font:700 20px -apple-system,Helvetica,Arial,sans-serif;width:22px;text-align:center;color:#4cc3ff}#pv .pvmenu button.primary{background:#4cc3ff;border-color:#4cc3ff;color:#04121c}#pv .pvmenu button.primary b{color:#04121c}';
 document.head.appendChild(vstyle);
 var pv = document.createElement('div'); pv.id = 'pv'; pv.hidden = true;
-pv.innerHTML = '<span id="pvt" hidden>OFP</span><div class="pvb" id="pvb"></div><div class="pvf" id="pvf"><div class="pvmenu"><button class="btn" id="pvp"><b>+</b>Zoom in</button><button class="btn" id="pvm"><b>\u2212</b>Zoom out</button><button class="btn" id="pvz"><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></b><span>Fit width</span></button><button class="btn" id="pvh"><b>\u270e</b>Highlight</button><button class="btn primary" id="pvc"><b>\u00d7</b>Close</button></div><button class="pvbub" id="pvbub" aria-label="Viewer menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>';
+pv.innerHTML = '<span id="pvt" hidden>OFP</span><div class="pvb" id="pvb"></div><div class="pvf" id="pvf"><div class="pvmenu"><button class="btn" id="pvp"><b>+</b>Zoom in</button><button class="btn" id="pvm"><b>\u2212</b>Zoom out</button><button class="btn" id="pvz"><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></b><span>Fit width</span></button><button class="btn primary" id="pvc"><b>\u00d7</b>Close</button></div><button class="pvbub" id="pvbub" aria-label="Viewer menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>';
 document.body.appendChild(pv);
-if (window.OFPHL) window.OFPHL.mount(pv);
 var pvDoc = null, pvZoom = 1, pvToken = 0, pvIO = null, pvSlots = [], pvBase = 0, pvAsp = 1.294, pvVis = {}, pvTimer = 0, pvBusy = {};
 var PV_MAX = 4, PV_MAXPX = 9e6;
 function pvSize() { var w = Math.floor(pvBase * pvZoom); return { w: w, h: Math.floor(w * pvAsp), gap: Math.round(w * 0.025) }; }
@@ -1050,7 +1049,7 @@ async function pvDraw(d) {
     await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
     if (tok !== pvToken || !pvVis[n]) return;
     var z2 = pvSize(); cv.style.cssText = 'width:' + z2.w + 'px;height:' + z2.h + 'px;display:block';
-    d.replaceChildren(cv); d.dataset.rw = z.w; if (window.OFPHL) window.OFPHL.paint(d);
+    d.replaceChildren(cv); d.dataset.rw = z.w;
   } catch (e) { } finally { pvBusy[n] = 0; }
   if (tok === pvToken && pvVis[n] && +d.dataset.rw !== pvSize().w) pvDraw(d);
 }
@@ -1132,7 +1131,7 @@ async function pvRender() {
       else { pvVis[n] = 0; var c = en.target.querySelector('canvas'); if (c && !pvBusy[n]) { c.width = c.height = 1; en.target.removeChild(c); delete en.target.dataset.rw; } }
     });
   }, { root: body, rootMargin: '500px 0px' });
-  pvSlots.forEach(function (d) { pvIO.observe(d); if (window.OFPHL) window.OFPHL.paint(d); });
+  pvSlots.forEach(function (d) { pvIO.observe(d); });
 }
 function pdfKey() { if (KEY) return KEY; var rec = store.get('navlog:recent') || []; return rec.length ? rec[0].key : null; }   // the open flight, else the last saved one
 async function viewPdf() {
@@ -1145,14 +1144,12 @@ async function viewPdf() {
   try {
     await ensureLibs(); pvZoom = 1;
     pvDoc = await window.pdfjsLib.getDocument({ data: new Uint8Array(rec.buf.slice(0)) }).promise;
-    if (window.OFPHL) window.OFPHL.setDoc(pvDoc);
     await pvRender();
   } catch (e) { body.innerHTML = '<div class="pvm">Could not open the saved PDF: ' + esc(e && e.message || e) + '</div>'; }
 }
 pv.addEventListener('click', function (e) {
   var bt = e.target && e.target.closest && e.target.closest('button'), id = bt ? bt.id : (e.target && e.target.id);
-  if (id === 'pvc') { window.dispatchEvent(new Event('navlogpdfclosed')); pv.hidden = true; pvToken++; if (pvIO) { pvIO.disconnect(); pvIO = null; } pvDoc = null; if (window.OFPHL) window.OFPHL.setDoc(null); pv.querySelector('#pvb').innerHTML = ''; }
-  else if (id === 'pvh') { if (!pvDoc || !window.OFPHL) return; window.OFPHL.open(); pv.querySelector('#pvf').classList.remove('open'); }
+  if (id === 'pvc') { window.dispatchEvent(new Event('navlogpdfclosed')); pv.hidden = true; pvToken++; if (pvIO) { pvIO.disconnect(); pvIO = null; } pvDoc = null; pv.querySelector('#pvb').innerHTML = ''; }
   else if (id === 'pvz') { if (!pvDoc) return; setZoom(1); }
   else if (id === 'pvp') { if (!pvDoc) return; setZoom(pvZoom * 1.4); }
   else if (id === 'pvm') { if (!pvDoc) return; setZoom(pvZoom / 1.4); }
