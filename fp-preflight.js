@@ -504,6 +504,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       Object.keys(f).forEach(function(k){ f[k] = ""; map[k].value = ""; });
       open = false; setDiff(false); lsDel(RT_KEY); lsDel(FMS_KEY); rt = 0; ft = 0;
       setEdited(edited, 0); setEdited(fEdited, 0); render(); refreshStale(); window.dispatchEvent(new Event("fbsync"));
+      setTimeout(function(){ if(FP.ftRefresh) FP.ftRefresh(); }, 0);   // the Flight tile reads these fields and the OFP strip, so repaint it after the clear
     });
     var OB_KEY = "orca_ofpb", ofpb = lsJSON(OB_KEY) || {}, dmarks = [];
     function dmark(k, i){

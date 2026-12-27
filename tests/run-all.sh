@@ -8,3 +8,4 @@ done
 python3 tests/ui-oceanic.py || { echo "FAILED: ui-oceanic"; exit 1; }
 python3 tests/ui-smoke.py
 python3 tests/ui-wx.py
+python3 tests/ui-clear.py
