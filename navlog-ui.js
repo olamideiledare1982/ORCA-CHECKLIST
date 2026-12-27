@@ -821,8 +821,8 @@ function wxCard(it) {
   return '<div class="card"><h3><span class="mono">' + esc(it.ic) + '</span> ' + roles + ' ' + tags + '</h3>' +
     '<div style="color:var(--muted);font-size:12px;margin-bottom:6px">TAF window: ' + why + (it.from != null ? ' \u00b7 TAF valid ' + esc(OFPHL.fmtDZ(it.from)) + ' to ' + esc(OFPHL.fmtDZ(it.to)) : '') + '</div>' + wx + nh + '</div>';
 }
-async function renderWx(v) {
-  v.innerHTML = '<div class="sec" style="display:flex;align-items:center;justify-content:space-between;gap:8px">Weather and NOTAMs<button class="btn" id="wxPlainBtn" aria-pressed="' + wxPlain + '" style="min-height:36px">Plain language: ' + (wxPlain ? 'On' : 'Off') + '</button></div><div id="wxs"><div class="card"><p style="color:var(--muted);font-size:13px;margin:0">Reading the TAFs and NOTAMs from the saved OFP\u2026</p></div></div>';
+async function renderWx(v, inPre) {
+  v.innerHTML = '<div class="sec" style="display:flex;align-items:center;justify-content:' + (inPre ? 'flex-end' : 'space-between') + ';gap:8px">' + (inPre ? '' : 'Weather and NOTAMs') + '<button class="btn" id="wxPlainBtn" aria-pressed="' + wxPlain + '" style="min-height:36px">Plain language: ' + (wxPlain ? 'On' : 'Off') + '</button></div><div id="wxs"><div class="card"><p style="color:var(--muted);font-size:13px;margin:0">Reading the TAFs and NOTAMs from the saved OFP\u2026</p></div></div>';
   var key = pdfKey();
   function show(h) { var b = v.querySelector('#wxs'); if (b && v.isConnected) b.innerHTML = h; }
   var foot = '<p style="color:var(--muted);font-size:12px;margin:4px 2px 0">Orange tags: TAF window (off or on time \u00b160 min; ETOPS alternates use the earliest to latest times on the OFP). Orange TAF text: groups in force in the window. NOTAM Active: its printed times overlap the window. Times as printed on the OFP; NOTAMs with an estimated end print as 2037. Plain language uses a fixed abbreviation list and leaves anything it does not know as printed. Reference aid only, the OFP and the NOTAM package govern.</p>';
@@ -836,7 +836,7 @@ async function renderWx(v) {
     if (!rec) { show('<div class="card"><p style="margin:0;font-size:13px">The saved OFP is no longer on this device, so weather and NOTAMs cannot be read. Load it again on the Preflight tab.</p></div>'); return; }
     await ensureLibs();
     d = await window.pdfjsLib.getDocument({ data: new Uint8Array(rec.buf.slice(0)) }).promise;
-    var r = await window.OFPHL.wxInfo(d, { takeoffAlt: F.takeoffAlternate ? F.takeoffAlternate.apt : null });
+    var r = await window.OFPHL.wxInfo(d, { takeoffAlt: F && F.takeoffAlternate ? F.takeoffAlternate.apt : null });
     if (r.err) h = '<div class="card"><p style="margin:0;font-size:13px"><b>' + esc(r.err) + '</b> Weather and NOTAMs not shown.</p></div>';
     else if (key) { wxCache[key] = r; h = null; } else h = '<div class="grid">' + r.list.map(wxCard).join('') + '</div>' + foot;
   } catch (e) { h = '<div class="card"><p style="margin:0;font-size:13px"><b>Could not read the OFP:</b> ' + esc(e && e.message || e) + '</p></div>'; }
@@ -1318,6 +1318,7 @@ api.mountPre = function (host) {
     preRoot.querySelectorAll('[data-tile]').forEach(function (t) { var on = !!m[t.dataset.tile]; if (on) any = true; t.classList.toggle('on', on); t.setAttribute('aria-expanded', on ? 'true' : 'false'); var pn = preRoot.querySelector('[data-panel="' + t.dataset.tile + '"]'); if (pn) pn.hidden = !on; });
     var ca = preRoot.querySelector('[data-pcall]'); if (ca) ca.hidden = !any && !ftOpen();
     if (tb.dataset.pcall != null) window.dispatchEvent(new Event('ptilesclose'));
+    if (tb.dataset.tile === 'wx' && m.wx) wxInPre();
     if (tb.dataset.tile && m[tb.dataset.tile]) { var op = preRoot.querySelector('[data-panel="' + tb.dataset.tile + '"]'); if (op && op.scrollIntoView) op.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   });
   renderPre();
@@ -1544,8 +1545,9 @@ function renderPre() {
   TS.mel = ptile('mel', 'MEL / PLACARD', '<span class="pcnt' + (melL.length ? ' am' : ' dim') + '">' + cnt(melL.length, 'item') + '</span>', melL.length);
   TS.rem = ptile('rem', 'REMARKS', '<span class="pcnt' + (remL.length ? '' : ' dim') + '">' + cnt(remL.length, 'line') + '</span>');
   TS.sys = ptile('sys', 'SYSTEM INFO', '<span class="pcnt' + (sysL.length ? '' : ' dim') + '">' + cnt(sysL.length, 'line') + '</span>');
-  var TITLE = { pinit: 'FMC Load', wts: 'Weights', route: 'Routing', fuel: 'Fuel', disp: 'Dispatch', mel: 'MEL / Placard', rem: 'Dispatcher remarks', sys: 'System info' };
-  var rows = [['disp', 'mel'], ['rem', 'sys'], ['route'], ['pinit'], ['wts'], ['fuel']], anyOpen = false;
+  if (window.OFPHL) { TS.wx = ptile('wx', 'WX & NOTAMS', '<span class="pcnt dim">TAF \u00b7 NOTAM</span>'); C.wx = { inner: '<div id="pwx"></div>' }; }
+  var TITLE = { wx: 'Weather and NOTAMs', pinit: 'FMC Load', wts: 'Weights', route: 'Routing', fuel: 'Fuel', disp: 'Dispatch', mel: 'MEL / Placard', rem: 'Dispatcher remarks', sys: 'System info' };
+  var rows = [['disp', 'mel'], ['wx'], ['rem', 'sys'], ['route'], ['pinit'], ['wts'], ['fuel']], anyOpen = false;
   o += '<div class="pcall"><button type="button" data-pcall="1"' + (Object.keys(opened).some(function (k) { return opened[k]; }) || ftOpen() ? '' : ' hidden') + '>Collapse all</button></div>';
   rows.forEach(function (r) {
     var ks = r.filter(function (k) { return TS[k] && C[k]; });
@@ -1554,7 +1556,9 @@ function renderPre() {
     ks.forEach(function (k) { var pn = ppanel(k, TITLE[k], C[k].inner); o += pn.replace('class="ppanel"', 'class="ppanel card"').replace('data-panel="' + k + '"', 'data-panel="' + k + '"' + (opened[k] ? '' : ' hidden')); });
   });
   box.innerHTML = o; try { rsvRecalc(); } catch (eR) {}
+  if (opened.wx) wxInPre();
 }
+function wxInPre() { var c = preRoot && preRoot.querySelector('#pwx'); if (c && window.OFPHL) renderWx(c, true); }
 api.viewPdf = viewPdf;
 api.hasPdf = function () { var k = pdfKey(); return k ? pdfdb.get(k).then(function (r) { return !!r; }).catch(function () { return false; }) : Promise.resolve(false); };
 api.reset = function () {
