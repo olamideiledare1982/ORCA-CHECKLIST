@@ -749,12 +749,50 @@ function renderEtops(v) {
       E.windows.map(function (w) { return '<tr><td class="mono">' + esc(w.apt) + '</td><td>' + esc(w.status) + '</td><td class="r">' + esc(w.from) + 'Z</td><td class="r">' + esc(w.to) + 'Z</td></tr>'; }).join('') + '</table></div>';
   }
   o += '</div>';
+  if (E && E.windows.length && window.OFPHL) o += '<div class="sec">TAF at the required times</div><div id="etafs"><div class="card"><p style="color:var(--muted);font-size:13px;margin:0">Reading the TAFs from the saved OFP…</p></div></div>';
   if (E && E.cps.length) {
     o += '<div class="sec">Critical points</div><div class="cps">';
     E.cps.forEach(function (c) { o += cpCard(c); });
     o += '</div>';
   }
   v.innerHTML = o;
+  if (E && E.windows.length && window.OFPHL) etopsTafs(v, E);
+}
+var etafCache = {};
+var ORG = 'background:rgba(255,160,60,.38);border-radius:3px;padding:0 2px';
+function tafCard(it) {
+  var tags = it.wins.map(function (w) { return '<span class="tag" style="' + ORG + ';border:0;color:inherit">' + esc(OFPHL.fmtZ(w.a)) + '\u2013' + esc(OFPHL.fmtZ(w.b)) + '</span>'; }).join(' ');
+  var why = it.wins.map(function (w) { return esc(w.why) + ' \u00b160 min'; }).join('; ');
+  var body;
+  if (it.parts) body = '<div class="mono" style="font-size:12.5px;line-height:1.7;word-break:break-word">' + it.parts.map(function (g) { return g.on ? '<span style="' + ORG + '">' + esc(g.text) + '</span>' : '<span style="color:var(--muted)">' + esc(g.text) + '</span>'; }).join(' ') + '</div>';
+  else body = '<div style="color:#ff6b6b;font-size:13px"><b>' + esc(it.note || 'TAF not found in the OFP') + '</b></div>';
+  return '<div class="card"><h3><span class="mono">' + esc(it.ic) + '</span> ' + tags + '</h3>' +
+    '<div style="color:var(--muted);font-size:12px;margin-bottom:6px">Required: ' + why + (it.from != null ? ' \u00b7 TAF valid ' + esc(OFPHL.fmtDZ(it.from)) + ' to ' + esc(OFPHL.fmtDZ(it.to)) : '') + '</div>' + body +
+    (it.parts && it.note ? '<div style="color:#ff6b6b;font-size:12.5px;margin-top:6px"><b>' + esc(it.note) + '</b></div>' : '') + '</div>';
+}
+async function etopsTafs(v, E) {
+  var key = pdfKey(), box = v.querySelector('#etafs');
+  function show(h) { var b = v.querySelector('#etafs'); if (b && v.isConnected) b.innerHTML = h; }
+  var foot = '<p style="color:var(--muted);font-size:12px;margin:4px 2px 0">Orange: TAF groups in force during the required time (ETOPS alternate window \u00b160 min). Confirm the margin in your manual. Reference aid only, the OFP governs.</p>';
+  if (key && etafCache[key]) { show(etafCache[key]); return; }
+  var d = null, h;
+  try {
+    var rec = key ? await pdfdb.get(key) : null;
+    if (!rec) { show('<div class="card"><p style="margin:0;font-size:13px">The saved OFP is no longer on this device, so TAFs cannot be read. Load it again on the Preflight tab.</p></div>'); return; }
+    await ensureLibs();
+    d = await window.pdfjsLib.getDocument({ data: new Uint8Array(rec.buf.slice(0)) }).promise;
+    var r = await window.OFPHL.tafInfo(d);
+    if (r.err) h = '<div class="card"><p style="margin:0;font-size:13px"><b>' + esc(r.err) + '</b> TAFs not shown.</p></div>';
+    else {
+      var set = {}; E.windows.forEach(function (w) { set[String(w.apt).slice(0, 4)] = 1; });
+      var list = r.list.filter(function (it) { return set[it.ic]; });
+      E.windows.forEach(function (w) { if (!list.some(function (it) { return it.ic === String(w.apt).slice(0, 4); })) list.push({ ic: String(w.apt).slice(0, 4), wins: [], note: 'No required window could be worked out for this airport' }); });
+      h = '<div class="grid">' + list.map(tafCard).join('') + '</div>' + foot;
+      if (key) etafCache[key] = h;
+    }
+  } catch (e) { h = '<div class="card"><p style="margin:0;font-size:13px"><b>Could not read the TAFs:</b> ' + esc(e && e.message || e) + '</p></div>'; }
+  try { if (d) { window.OFPHL.setDoc(null); d.destroy(); } } catch (e2) {}
+  show(h);
 }
 
 /* ======================= ALTERNATE ======================= */
@@ -986,8 +1024,9 @@ vstyle.textContent = '#pv{position:fixed;inset:0;z-index:9999;background:#05090e
 vstyle.textContent += '.pvf{position:absolute;right:14px;bottom:14px;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none}#pv .pvbub{width:56px;height:56px;min-width:56px;padding:0;border-radius:18px;background:rgba(30,40,56,.82);border:1px solid #4a6384;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px #0007;transition:opacity .25s}#pv .pvbub svg{width:26px;height:26px;stroke:#dbe9fb;fill:none;stroke-width:2;stroke-linecap:round;transition:transform .25s}.pvf.idle .pvbub{opacity:.45}.pvf.open .pvbub svg{transform:rotate(90deg)}.pvf .pvmenu{position:absolute;right:0;bottom:66px;display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transform:translateY(8px) scale(.96);transform-origin:bottom right;transition:opacity .18s,transform .18s}.pvf.left .pvmenu{right:auto;left:0;transform-origin:bottom left}.pvf.down .pvmenu{bottom:auto;top:66px;transform:translateY(-8px) scale(.96);transform-origin:top right}.pvf.down.left .pvmenu{transform-origin:top left}.pvf.open .pvmenu{opacity:1;pointer-events:auto;transform:none}#pv .pvmenu button{text-transform:none;letter-spacing:0;white-space:nowrap;min-width:150px;min-height:50px;border-radius:14px;border:1px solid #4a6384;background:rgba(24,34,48,.94);color:#e6eef9;font:600 15px -apple-system,Helvetica,Arial,sans-serif;display:flex;align-items:center;gap:10px;padding:0 14px}#pv .pvmenu button b{font:700 20px -apple-system,Helvetica,Arial,sans-serif;width:22px;text-align:center;color:#4cc3ff}#pv .pvmenu button.primary{background:#4cc3ff;border-color:#4cc3ff;color:#04121c}#pv .pvmenu button.primary b{color:#04121c}';
 document.head.appendChild(vstyle);
 var pv = document.createElement('div'); pv.id = 'pv'; pv.hidden = true;
-pv.innerHTML = '<span id="pvt" hidden>OFP</span><div class="pvb" id="pvb"></div><div class="pvf" id="pvf"><div class="pvmenu"><button class="btn" id="pvp"><b>+</b>Zoom in</button><button class="btn" id="pvm"><b>\u2212</b>Zoom out</button><button class="btn" id="pvz"><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></b><span>Fit width</span></button><button class="btn primary" id="pvc"><b>\u00d7</b>Close</button></div><button class="pvbub" id="pvbub" aria-label="Viewer menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>';
+pv.innerHTML = '<span id="pvt" hidden>OFP</span><div class="pvb" id="pvb"></div><div class="pvf" id="pvf"><div class="pvmenu"><button class="btn" id="pvp"><b>+</b>Zoom in</button><button class="btn" id="pvm"><b>\u2212</b>Zoom out</button><button class="btn" id="pvz"><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></b><span>Fit width</span></button><button class="btn" id="pvh"><b>\u270e</b>Highlight</button><button class="btn primary" id="pvc"><b>\u00d7</b>Close</button></div><button class="pvbub" id="pvbub" aria-label="Viewer menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>';
 document.body.appendChild(pv);
+if (window.OFPHL) window.OFPHL.mount(pv);
 var pvDoc = null, pvZoom = 1, pvToken = 0, pvIO = null, pvSlots = [], pvBase = 0, pvAsp = 1.294, pvVis = {}, pvTimer = 0, pvBusy = {};
 var PV_MAX = 4, PV_MAXPX = 9e6;
 function pvSize() { var w = Math.floor(pvBase * pvZoom); return { w: w, h: Math.floor(w * pvAsp), gap: Math.round(w * 0.025) }; }
@@ -995,7 +1034,7 @@ function pvLayout() {
   var z = pvSize();
   pvSlots.forEach(function (d) {
     d.style.width = z.w + 'px'; d.style.height = z.h + 'px'; d.style.borderBottomWidth = z.gap + 'px';
-    var c = d.firstChild; if (c) { c.style.width = z.w + 'px'; c.style.height = z.h + 'px'; }
+    var c = d.querySelector('canvas'); if (c) { c.style.width = z.w + 'px'; c.style.height = z.h + 'px'; }
   });
   pv.querySelector('#pvz span').textContent = pvZoom === 1 ? 'Fit width' : Math.round(pvZoom * 100) + '%';
 }
@@ -1011,7 +1050,7 @@ async function pvDraw(d) {
     await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
     if (tok !== pvToken || !pvVis[n]) return;
     var z2 = pvSize(); cv.style.cssText = 'width:' + z2.w + 'px;height:' + z2.h + 'px;display:block';
-    d.replaceChildren(cv); d.dataset.rw = z.w;
+    d.replaceChildren(cv); d.dataset.rw = z.w; if (window.OFPHL) window.OFPHL.paint(d);
   } catch (e) { } finally { pvBusy[n] = 0; }
   if (tok === pvToken && pvVis[n] && +d.dataset.rw !== pvSize().w) pvDraw(d);
 }
@@ -1090,10 +1129,10 @@ async function pvRender() {
     es.forEach(function (en) {
       var n = +en.target.dataset.pg;
       if (en.isIntersecting) { pvVis[n] = 1; pvDraw(en.target); }
-      else { pvVis[n] = 0; if (en.target.firstChild && !pvBusy[n]) { var c = en.target.firstChild; c.width = c.height = 1; en.target.removeChild(c); delete en.target.dataset.rw; } }
+      else { pvVis[n] = 0; var c = en.target.querySelector('canvas'); if (c && !pvBusy[n]) { c.width = c.height = 1; en.target.removeChild(c); delete en.target.dataset.rw; } }
     });
   }, { root: body, rootMargin: '500px 0px' });
-  pvSlots.forEach(function (d) { pvIO.observe(d); });
+  pvSlots.forEach(function (d) { pvIO.observe(d); if (window.OFPHL) window.OFPHL.paint(d); });
 }
 function pdfKey() { if (KEY) return KEY; var rec = store.get('navlog:recent') || []; return rec.length ? rec[0].key : null; }   // the open flight, else the last saved one
 async function viewPdf() {
@@ -1106,12 +1145,14 @@ async function viewPdf() {
   try {
     await ensureLibs(); pvZoom = 1;
     pvDoc = await window.pdfjsLib.getDocument({ data: new Uint8Array(rec.buf.slice(0)) }).promise;
+    if (window.OFPHL) window.OFPHL.setDoc(pvDoc);
     await pvRender();
   } catch (e) { body.innerHTML = '<div class="pvm">Could not open the saved PDF: ' + esc(e && e.message || e) + '</div>'; }
 }
 pv.addEventListener('click', function (e) {
   var bt = e.target && e.target.closest && e.target.closest('button'), id = bt ? bt.id : (e.target && e.target.id);
-  if (id === 'pvc') { window.dispatchEvent(new Event('navlogpdfclosed')); pv.hidden = true; pvToken++; if (pvIO) { pvIO.disconnect(); pvIO = null; } pvDoc = null; pv.querySelector('#pvb').innerHTML = ''; }
+  if (id === 'pvc') { window.dispatchEvent(new Event('navlogpdfclosed')); pv.hidden = true; pvToken++; if (pvIO) { pvIO.disconnect(); pvIO = null; } pvDoc = null; if (window.OFPHL) window.OFPHL.setDoc(null); pv.querySelector('#pvb').innerHTML = ''; }
+  else if (id === 'pvh') { if (!pvDoc || !window.OFPHL) return; window.OFPHL.open(); pv.querySelector('#pvf').classList.remove('open'); }
   else if (id === 'pvz') { if (!pvDoc) return; setZoom(1); }
   else if (id === 'pvp') { if (!pvDoc) return; setZoom(pvZoom * 1.4); }
   else if (id === 'pvm') { if (!pvDoc) return; setZoom(pvZoom / 1.4); }
