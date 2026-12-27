@@ -107,6 +107,7 @@ var TABS = [];
 function buildTabs() {
   TABS = [['nav', 'Nav Log'], ['fuel', 'Fuel'], ['route', 'Route']];
   if (F.etopsAnalysis || F.navlogs[0].events.some(function (e) { return e.type === 'etops' || e.type === 'cp'; })) TABS.push(['etops', 'ETOPS']);
+  if (window.OFPHL) TABS.push(['wx', 'Wx & NOTAMs']);
   if (F.navlogs.length > 1) TABS.push(['alt', 'Alternate']);
   TABS.push(['notes', 'Remarks & Raw']);
 }
@@ -143,7 +144,7 @@ function showEmpty(err) {
 }
 function renderTab() {
   var v = $('#view');
-  var fn = { nav: renderNav, fuel: renderFuel, route: renderRoute, etops: renderEtops, alt: renderAlt, notes: renderNotes }[TAB];
+  var fn = { nav: renderNav, fuel: renderFuel, route: renderRoute, etops: renderEtops, wx: renderWx, alt: renderAlt, notes: renderNotes }[TAB];
   v.innerHTML = '';
   fn(v);
   $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === TAB); });
@@ -793,6 +794,54 @@ async function etopsTafs(v, E) {
   } catch (e) { h = '<div class="card"><p style="margin:0;font-size:13px"><b>Could not read the TAFs:</b> ' + esc(e && e.message || e) + '</p></div>'; }
   try { if (d) { window.OFPHL.setDoc(null); d.destroy(); } } catch (e2) {}
   show(h);
+}
+
+/* ======================= WEATHER & NOTAMS ======================= */
+var wxCache = {}, wxPlain = false;
+try { wxPlain = localStorage.getItem('navlog:wxplain') === '1'; } catch (e) {}
+function wxCard(it) {
+  var tags = it.wins.map(function (w) { return '<span class="tag" style="' + ORG + ';border:0;color:inherit">' + esc(OFPHL.fmtZ(w.a)) + '\u2013' + esc(OFPHL.fmtZ(w.b)) + '</span>'; }).join(' ');
+  var roles = it.roles.map(function (r) { return '<span class="tag">' + esc(r) + '</span>'; }).join(' ');
+  var why = it.wins.map(function (w) { return esc(w.why); }).join('; ');
+  var wx = it.parts ? '<div class="mono" style="font-size:12.5px;line-height:1.7;word-break:break-word">' + it.parts.map(function (g) { return g.on ? '<span style="' + ORG + '">' + esc(g.text) + '</span>' : '<span style="color:var(--muted)">' + esc(g.text) + '</span>'; }).join(' ') + '</div>'
+    : '<div style="color:#ff6b6b;font-size:13px"><b>' + esc(it.note || 'TAF not found in the OFP') + '</b></div>';
+  var nn = it.notams, nh;
+  if (!nn) nh = '<div style="color:#ff6b6b;font-size:13px;margin-top:8px"><b>No NOTAM section found in the OFP for this airport</b></div>';
+  else if (!nn.length) nh = '<div style="color:var(--muted);font-size:13px;margin-top:8px">NOTAMs: none listed in the OFP</div>';
+  else {
+    var act = nn.filter(function (n) { return n.status === 'Active'; }).length;
+    var rank = { 'Active': 0, 'Starts later': 1, 'Ended': 2 };
+    var sorted = nn.map(function (n, i) { return { n: n, i: i }; }).sort(function (a, b) { return rank[a.n.status] - rank[b.n.status] || a.i - b.i; });
+    nh = '<details' + (act ? ' open' : '') + ' style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:var(--muted)">NOTAMs \u00b7 ' + nn.length + ' listed \u00b7 ' + act + ' active in the window</summary>' +
+      sorted.map(function (o) {
+        var n = o.n, on = n.status === 'Active';
+        return '<div style="border-top:1px solid var(--border2,rgba(128,128,128,.25));padding:8px 0;font-size:12.5px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;color:var(--muted);font-size:11.5px"><span class="tag" style="order:-1;' + (on ? ORG + ';border:0;color:inherit' : '') + '">' + (on && n.est ? 'Active, end time estimated' : esc(n.status)) + '</span><span class="mono">' + esc(n.id) + ' \u00b7 ' + esc(OFPHL.fmtN(n.s)) + ' \u2013 ' + (n.est ? 'end time estimated' : esc(OFPHL.fmtN(n.e))) + '</span></div><div class="mono" style="white-space:pre-wrap;word-break:break-word;margin-top:2px">' + esc(wxPlain && window.NotamPlain ? window.NotamPlain.decode(n.text.join('\n')) : n.text.join('\n')) + '</div></div>';
+      }).join('') + '</details>';
+  }
+  return '<div class="card"><h3><span class="mono">' + esc(it.ic) + '</span> ' + roles + ' ' + tags + '</h3>' +
+    '<div style="color:var(--muted);font-size:12px;margin-bottom:6px">TAF window: ' + why + (it.from != null ? ' \u00b7 TAF valid ' + esc(OFPHL.fmtDZ(it.from)) + ' to ' + esc(OFPHL.fmtDZ(it.to)) : '') + '</div>' + wx + nh + '</div>';
+}
+async function renderWx(v) {
+  v.innerHTML = '<div class="sec" style="display:flex;align-items:center;justify-content:space-between;gap:8px">Weather and NOTAMs<button class="btn" id="wxPlainBtn" aria-pressed="' + wxPlain + '" style="min-height:36px">Plain language: ' + (wxPlain ? 'On' : 'Off') + '</button></div><div id="wxs"><div class="card"><p style="color:var(--muted);font-size:13px;margin:0">Reading the TAFs and NOTAMs from the saved OFP\u2026</p></div></div>';
+  var key = pdfKey();
+  function show(h) { var b = v.querySelector('#wxs'); if (b && v.isConnected) b.innerHTML = h; }
+  var foot = '<p style="color:var(--muted);font-size:12px;margin:4px 2px 0">Orange tags: TAF window (off or on time \u00b160 min; ETOPS alternates use the earliest to latest times on the OFP). Orange TAF text: groups in force in the window. NOTAM Active: its printed times overlap the window. Times as printed on the OFP; NOTAMs with an estimated end print as 2037. Plain language uses a fixed abbreviation list and leaves anything it does not know as printed. Reference aid only, the OFP and the NOTAM package govern.</p>';
+  function paintWx() { var c = wxCache[key]; if (c) show('<div class="grid">' + c.list.map(wxCard).join('') + '</div>' + foot); }
+  var pb = v.querySelector('#wxPlainBtn');
+  if (pb) pb.onclick = function () { wxPlain = !wxPlain; try { localStorage.setItem('navlog:wxplain', wxPlain ? '1' : '0'); } catch (e) {} pb.textContent = 'Plain language: ' + (wxPlain ? 'On' : 'Off'); pb.setAttribute('aria-pressed', wxPlain); paintWx(); };
+  if (key && wxCache[key]) { paintWx(); return; }
+  var d = null, h;
+  try {
+    var rec = key ? await pdfdb.get(key) : null;
+    if (!rec) { show('<div class="card"><p style="margin:0;font-size:13px">The saved OFP is no longer on this device, so weather and NOTAMs cannot be read. Load it again on the Preflight tab.</p></div>'); return; }
+    await ensureLibs();
+    d = await window.pdfjsLib.getDocument({ data: new Uint8Array(rec.buf.slice(0)) }).promise;
+    var r = await window.OFPHL.wxInfo(d, { takeoffAlt: F.takeoffAlternate ? F.takeoffAlternate.apt : null });
+    if (r.err) h = '<div class="card"><p style="margin:0;font-size:13px"><b>' + esc(r.err) + '</b> Weather and NOTAMs not shown.</p></div>';
+    else if (key) { wxCache[key] = r; h = null; } else h = '<div class="grid">' + r.list.map(wxCard).join('') + '</div>' + foot;
+  } catch (e) { h = '<div class="card"><p style="margin:0;font-size:13px"><b>Could not read the OFP:</b> ' + esc(e && e.message || e) + '</p></div>'; }
+  try { if (d) { window.OFPHL.setDoc(null); d.destroy(); } } catch (e2) {}
+  if (h == null) paintWx(); else show(h);
 }
 
 /* ======================= ALTERNATE ======================= */

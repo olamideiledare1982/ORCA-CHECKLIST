@@ -127,10 +127,12 @@
   }
   function hhmm(s) { return { h: +s.slice(0, 2), m: +s.slice(2, 4) }; }
   function zText(ms) { var d = new Date(ms); return ("0" + d.getUTCHours()).slice(-2) + ("0" + d.getUTCMinutes()).slice(-2) + "Z"; }
-  function findTaf() {
-    var all = flat(), outE = null, dest = null, destOn = null, etops = {}, alts = [], j;
+  function findTaf(custom) {
+    var all = flat(), outE = null, dest = null, destOn = null, etops = {}, alts = [], j, dep = null, offH = null, ralt = [];
     all.forEach(function (e) {
       var t = e.L.text, m = /(\d{2})([A-Z]{3})(\d{2})\s+[A-Z]{4}\/[A-Z]{3}\s+OUT\s+(\d{4})Z\/(\d{4})L/.exec(t);
+      var om = /([A-Z]{4})\/[A-Z]{3}\s+OUT\s+\d{4}Z\/\d{4}L\s+OFF\s+(\d{4})Z/.exec(t); if (om && dep === null) { dep = om[1]; offH = om[2]; }
+      var rm = /RALT\/((?:[A-Z0-9]{4}(?= |$) ?)+)/.exec(t); if (rm && !ralt.length) ralt = rm[1].trim().split(/\s+/);
       if (m && outE === null && MON[m[2]] !== undefined) {
         var z = hhmm(m[4]), l = hhmm(m[5]), off = ((z.h * 60 + z.m - (l.h * 60 + l.m) + 2160) % 1440) - 720;   // Z minus local, -12 h to +12 h
         outE = Date.UTC(2000 + +m[3], MON[m[2]], +m[1], l.h, l.m) + off * 60000;
@@ -145,6 +147,7 @@
     Object.keys(etops).forEach(function (ic) {
       etops[ic].forEach(function (p) { var a = after(p[0]), b = after(p[1]); if (b < a) b += DAYMS; (wins[ic] = wins[ic] || []).push({ a: a, b: b, why: "ETOPS " + p[0] + "Z to " + p[1] + "Z, as listed on the OFP", exact: true }); });
     });
+    if (custom) wins = custom({ outE: outE, after: after, dep: dep, offH: offH, dest: dest, destOn: destOn, alts: alts, ralt: ralt, etops: etops, wins: wins });
     // airport blocks: "LEBL -BCN - BARCELONA", then METARs and the TAF
     var blocks = [], cur = null;
     all.forEach(function (e) {
@@ -193,7 +196,7 @@
       item.parts = tg.groups.map(function (g) { var z = Math.min(g.s1, tg.end); return { text: str.slice(g.s0, z).replace(/\s+$/, ""), on: rel.indexOf(g) >= 0 }; });
     });
     hl.forEach(function (r) { r.k = "t"; });
-    return { list: result, rects: hl };
+    return { list: result, rects: hl, outE: outE, all: all };
   }
 
   /* ---------- overlay ---------- */
@@ -286,9 +289,82 @@
     if (!ok || tok !== docKey) return { err: "Reading the OFP was interrupted." };
     return findTaf();
   }
+  var MONS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  var VAL = /^\*(\d{2}) ([A-Z]{3}) (\d{4}) (\d{2}):?(\d{2})-(\d{2}) ([A-Z]{3}) (\d{4}) (\d{2}):?(\d{2})\*?(.*)$/;
+  // NOTAMs the OFP lists per airport: "KIAD / IAD" block, then "*start-end*  ID" and the text
+  function findNotams(all, ics) {
+    var out = {}, cur = null, nt = null, title = null;
+    function end() { nt = null; }
+    all.forEach(function (e) {
+      var t = e.L.text.trim();
+      if (!t) return;
+      if (/^ENROUTE INFORMATION/.test(t)) { cur = null; end(); return; }
+      var h = /^([A-Z]{4}) \/ \S/.exec(t);
+      if (h) { cur = ics.indexOf(h[1]) >= 0 ? h[1] : null; end(); title = null; if (cur) out[cur] = out[cur] || []; return; }
+      if (!cur) return;
+      if (/Official Pilot Briefing|Trans ID|Creation Time|^Page \d+\/\d+/.test(t)) return;
+      var v = VAL.exec(t);
+      if (v) {
+        var id = /(\S+)\s*$/.exec(v[11].trim()), s0 = Date.UTC(+v[3], MONS.indexOf(v[2]), +v[1], +v[4], +v[5]), e0 = Date.UTC(+v[8], MONS.indexOf(v[7]), +v[6], +v[9], +v[10]);
+        nt = { id: id ? id[1].replace(/^\*/, "") : "", s: s0, e: e0, est: +v[8] >= 2037, text: [], title: title };
+        title = null; out[cur].push(nt); return;
+      }
+      t = t.replace(/\s*\(\d{2} [A-Z]{3} \d{2}\)\s*$/, "").trim();
+      if (!t) return;
+      if (!nt) { if (/^COTAM\b/.test(t)) title = t; return; }
+      if (/^COTAM\b/.test(t) && nt.text.length === 0) { nt.title = t; return; }
+      nt.text.push(t);
+    });
+    return out;
+  }
+  // Weather and NOTAMs for the departure, takeoff alternate, destination, filed and route alternates.
+  // opts.takeoffAlt: ICAO from the parsed OFP. Windows: off / on time +-60 min; ETOPS alternates also get their earliest-latest window.
+  async function wxInfo(d, opts) {
+    opts = opts || {};
+    if (d !== doc) setDoc(d);
+    var tok = docKey, ok = await scanAll();
+    if (!ok || tok !== docKey) return { err: "Reading the OFP was interrupted." };
+    var roles = {}, order = [], M = MARGIN * 60000;
+    function add(ic, role, a, b, why, exact) {
+      if (!ic) return;
+      if (!roles[ic]) { roles[ic] = { ic: ic, roles: [], wins: [] }; order.push(ic); }
+      if (roles[ic].roles.indexOf(role) < 0) roles[ic].roles.push(role);
+      roles[ic].wins.push({ a: a, b: b, why: why, exact: !!exact });
+    }
+    var r = findTaf(function (c) {
+      var wins = {};
+      var off = c.offH ? c.after(c.offH) : null, on = c.destOn ? c.after(c.destOn) : null;
+      if (c.dep && off !== null) add(c.dep, "Departure", off - M, off + M, "off " + c.offH + "Z \u00b1" + MARGIN + " min");
+      if (opts.takeoffAlt && off !== null) add(opts.takeoffAlt, "Takeoff alternate", off - M, off + M, "off " + c.offH + "Z \u00b1" + MARGIN + " min");
+      if (c.dest && on !== null) add(c.dest, "Destination", on - M, on + M, "on " + c.destOn + "Z \u00b1" + MARGIN + " min");
+      c.alts.forEach(function (ic) { if (on !== null) add(ic, "Filed alternate", on - M, on + M, "on " + c.destOn + "Z \u00b1" + MARGIN + " min"); });
+      Object.keys(c.etops).forEach(function (ic) {
+        c.etops[ic].forEach(function (p) { var a = c.after(p[0]), b = c.after(p[1]); if (b < a) b += DAYMS; add(ic, "ETOPS alternate", a, b, "ETOPS " + p[0] + "Z to " + p[1] + "Z, as listed on the OFP", true); });
+      });
+      c.ralt.forEach(function (ic) { if (!roles[ic] && on !== null) add(ic, "Route alternate", on - M, on + M, "on " + c.destOn + "Z \u00b1" + MARGIN + " min"); });
+      order.forEach(function (ic) { wins[ic] = roles[ic].wins; });
+      return wins;
+    });
+    if (r.err) return r;
+    var notams = findNotams(r.all, order), byIc = {};
+    r.list.forEach(function (it) { byIc[it.ic] = it; });
+    var list = order.map(function (ic) {
+      var it = byIc[ic] || { ic: ic, wins: roles[ic].wins, note: "No weather block found for this airport" };
+      var ws = roles[ic].wins, nn = notams[ic] || null;
+      var items = nn ? nn.map(function (n) {
+        var st = "Ended";
+        if (ws.some(function (w) { return n.s < w.b && n.e > w.a; })) st = "Active";
+        else if (ws.every(function (w) { return n.s >= w.b; })) st = "Starts later";
+        return { id: n.id, s: n.s, e: n.e, est: n.est, text: n.title ? [n.title].concat(n.text) : n.text, status: st };
+      }) : null;
+      return { ic: ic, roles: roles[ic].roles, wins: ws, note: it.note, parts: it.parts || null, from: it.from, to: it.to, notams: items };
+    });
+    return { list: list };
+  }
+  function fmtN(ms) { var d = new Date(ms); return ("0" + d.getUTCDate()).slice(-2) + " " + MONS[d.getUTCMonth()] + " " + ("0" + d.getUTCHours()).slice(-2) + ("0" + d.getUTCMinutes()).slice(-2) + "Z"; }
   function fmtZ(ms) { return zText(ms); }
   function fmtDZ(ms) { return ("0" + new Date(ms).getUTCDate()).slice(-2) + "/" + zText(ms); }
   function open() { if (!panel) return; panel.hidden = false; render(); }
 
-  window.OFPHL = { tafInfo: tafInfo, fmtZ: fmtZ, fmtDZ: fmtDZ, mount: mount, setDoc: setDoc, paint: paint, open: open, _pure: { tafTime: tafTime, tafGroups: tafGroups, relevant: relevant }, _pages: function () { return pages; }, _rects: function () { return rects; }, get: function () { return { counts: info.counts, taf: info.taf, active: active }; } };
+  window.OFPHL = { wxInfo: wxInfo, fmtN: fmtN, tafInfo: tafInfo, fmtZ: fmtZ, fmtDZ: fmtDZ, mount: mount, setDoc: setDoc, paint: paint, open: open, _pure: { tafTime: tafTime, tafGroups: tafGroups, relevant: relevant }, _pages: function () { return pages; }, _rects: function () { return rects; }, get: function () { return { counts: info.counts, taf: info.taf, active: active }; } };
 })();
