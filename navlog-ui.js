@@ -327,7 +327,7 @@ function fillHf() {
   var el = $('#hfr'); if (!el) return;
   var s = window.OrcaHF ? window.OrcaHF.summary() : { now: null, next: null };
   el.innerHTML = '<button class="hfc" data-hfopen="1"><small>HF · NOW</small><b>' + esc(s.now || 'tap to set') + '</b>' + (s.next ? '<span>Next: ' + esc(s.next) + '</span>' : '') + '</button>' +
-    '<button class="hfo" data-orcago="1">ORCA ↗</button><button class="hfo" data-notes="1" aria-label="Notes">✎</button>';
+    '<button class="hfo" data-orcago="1">ORCA ↗</button>';
 }
 window.addEventListener('orcahf', fillHf);
 function applyFilters() {
@@ -867,12 +867,11 @@ function openRecent(key) {
 
 /* ======================= events ======================= */
 root.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-pass],[data-tap],[data-hfopen],[data-orcago],[data-notes],[data-passcard],[data-undo],[data-lcol],[data-tab],[data-opt],[data-note],[data-recent],[data-copy],#btnOpen,#btnChoose,#btnView,#clearRecent,#btnTheme,#chkPill,#offNow,#offPlan,#jumpNext,#clearEntries,#delFlight');
+  var t = e.target.closest('[data-pass],[data-tap],[data-hfopen],[data-orcago],[data-passcard],[data-undo],[data-lcol],[data-tab],[data-opt],[data-note],[data-recent],[data-copy],#btnOpen,#btnChoose,#btnView,#clearRecent,#btnTheme,#chkPill,#offNow,#offPlan,#jumpNext,#clearEntries,#delFlight');
   if (!t) return;
   if (t.dataset.pass != null) { togglePass(+t.dataset.pass); return; }
   if (t.dataset.tap != null) { var ti = +t.dataset.tap; if (!ST.pass[ti]) togglePass(ti); return; }
   if (t.dataset.hfopen != null) { if (window.OrcaHF) window.OrcaHF.open(); return; }
-  if (t.dataset.notes != null) { if (window.OrcaNotes) window.OrcaNotes.open(); return; }
   if (t.dataset.orcago != null) { if (window.OrcaNav) window.OrcaNav.toChecklist(); return; }
   if (t.dataset.passcard != null) { passCard(); return; }
   if (t.dataset.undo != null) { undoLast(); return; }
