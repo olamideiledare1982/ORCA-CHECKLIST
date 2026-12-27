@@ -128,10 +128,11 @@
   function hhmm(s) { return { h: +s.slice(0, 2), m: +s.slice(2, 4) }; }
   function zText(ms) { var d = new Date(ms); return ("0" + d.getUTCHours()).slice(-2) + ("0" + d.getUTCMinutes()).slice(-2) + "Z"; }
   function findTaf(custom) {
-    var all = flat(), outE = null, dest = null, destOn = null, etops = {}, alts = [], j, dep = null, offH = null, ralt = [];
+    var all = flat(), outE = null, dest = null, destOn = null, etops = {}, alts = [], j, dep = null, offH = null, ralt = [], ia = [];
     all.forEach(function (e) {
       var t = e.L.text, m = /(\d{2})([A-Z]{3})(\d{2})\s+[A-Z]{4}\/[A-Z]{3}\s+OUT\s+(\d{4})Z\/(\d{4})L/.exec(t);
       var om = /([A-Z]{4})\/[A-Z]{3}\s+OUT\s+\d{4}Z\/\d{4}L\s+OFF\s+(\d{4})Z/.exec(t); if (om && dep === null) { dep = om[1]; offH = om[2]; }
+      var im = /^IA:[A-Z0-9:\-]+/.exec(t.trim()); if (im && !ia.length) ia = im[0].split(/[-:]/).filter(function (x) { return /^[A-Z]{4}$/.test(x); });
       var rm = /RALT\/((?:[A-Z0-9]{4}(?= |$) ?)+)/.exec(t); if (rm && !ralt.length) ralt = rm[1].trim().split(/\s+/);
       if (m && outE === null && MON[m[2]] !== undefined) {
         var z = hhmm(m[4]), l = hhmm(m[5]), off = ((z.h * 60 + z.m - (l.h * 60 + l.m) + 2160) % 1440) - 720;   // Z minus local, -12 h to +12 h
@@ -147,7 +148,7 @@
     Object.keys(etops).forEach(function (ic) {
       etops[ic].forEach(function (p) { var a = after(p[0]), b = after(p[1]); if (b < a) b += DAYMS; (wins[ic] = wins[ic] || []).push({ a: a, b: b, why: "ETOPS " + p[0] + "Z to " + p[1] + "Z, as listed on the OFP", exact: true }); });
     });
-    if (custom) wins = custom({ outE: outE, after: after, dep: dep, offH: offH, dest: dest, destOn: destOn, alts: alts, ralt: ralt, etops: etops, wins: wins });
+    if (custom) wins = custom({ outE: outE, after: after, dep: dep, offH: offH, dest: dest, destOn: destOn, alts: alts, ralt: ralt, ia: ia, etops: etops, wins: wins });
     // airport blocks: "LEBL -BCN - BARCELONA", then METARs and the TAF
     var blocks = [], cur = null;
     all.forEach(function (e) {
@@ -342,6 +343,12 @@
         c.etops[ic].forEach(function (p) { var a = c.after(p[0]), b = c.after(p[1]); if (b < a) b += DAYMS; add(ic, "ETOPS alternate", a, b, "ETOPS " + p[0] + "Z to " + p[1] + "Z, as listed on the OFP", true); });
       });
       c.ralt.forEach(function (ic) { if (!roles[ic] && on !== null) add(ic, "Route alternate", on - M, on + M, "on " + c.destOn + "Z \u00b1" + MARGIN + " min"); });
+      [[opts.etopsEntry, "ETOPS entry airport"], [opts.etopsExit, "ETOPS exit airport"]].forEach(function (p) {   // airports on the ETOPS page: no time window
+        var ic = /^[A-Z]{4}/.test(p[0] || "") ? p[0].slice(0, 4) : null; if (!ic) return;
+        if (!roles[ic]) { roles[ic] = { ic: ic, roles: [], wins: [] }; order.push(ic); }
+        if (roles[ic].roles.indexOf(p[1]) < 0) roles[ic].roles.push(p[1]);
+      });
+      c.ia.forEach(function (ic) { if (!roles[ic]) { roles[ic] = { ic: ic, roles: ["Enroute alternate"], wins: [] }; order.push(ic); } });   // listed on the OFP's IA line: no time window
       order.forEach(function (ic) { wins[ic] = roles[ic].wins; });
       return wins;
     });
@@ -352,12 +359,14 @@
       var it = byIc[ic] || { ic: ic, wins: roles[ic].wins, note: "No weather block found for this airport" };
       var ws = roles[ic].wins, nn = notams[ic] || null;
       var items = nn ? nn.map(function (n) {
-        var st = "Ended";
-        if (ws.some(function (w) { return n.s < w.b && n.e > w.a; })) st = "Active";
+        var st = ws.length ? "Ended" : "";
+        if (!ws.length) st = "";
+        else if (ws.some(function (w) { return n.s < w.b && n.e > w.a; })) st = "Active";
         else if (ws.every(function (w) { return n.s >= w.b; })) st = "Starts later";
         return { id: n.id, s: n.s, e: n.e, est: n.est, text: n.title ? [n.title].concat(n.text) : n.text, status: st };
       }) : null;
-      return { ic: ic, roles: roles[ic].roles, wins: ws, note: it.note, parts: it.parts || null, from: it.from, to: it.to, notams: items };
+      var noTaf = !roles[ic].roles.some(function (r) { return /^(ETOPS alternate|ETOPS entry airport|ETOPS exit airport|Enroute alternate|Takeoff alternate)$/.test(r); });   // weather is read only for ETOPS, IA-line and takeoff alternates
+      return { ic: ic, roles: roles[ic].roles, noTaf: noTaf, wins: ws, note: it.note, parts: it.parts || null, from: it.from, to: it.to, notams: items };
     });
     return { list: list };
   }

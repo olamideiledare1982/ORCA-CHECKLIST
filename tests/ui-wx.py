@@ -21,7 +21,7 @@ try:
             pg.locator("#view-nav >> text=Wx & NOTAMs").first.click()
             pg.wait_for_function("() => { const s=document.querySelector('#view-nav').shadowRoot||document; const e=s.querySelector('#wxs'); return e && !e.innerText.includes('Reading the TAFs'); }", timeout=150000)
             t = pg.evaluate("() => { const s=document.querySelector('#view-nav').shadowRoot||document; return s.querySelector('#wxs').innerText; }")
-            ok = not errs and all(re.search(r"(^|\n)%s" % a, t) for a in airports) and len(re.findall("TAF window:", t)) == len(airports) and "NOTAMs ·" in t
+            ok = not errs and all(re.search(r"(^|\n)%s" % a, t) for a in airports) and len(re.findall("TAF window:", t)) + len(re.findall("Weather is read only", t)) == len(airports) and "NOTAMs ·" in t
             sh = pg.evaluate("() => { const s=document.querySelector('#view-nav').shadowRoot||document; s.querySelector('#wxPlainBtn').click(); return s.querySelector('#wxs').innerText; }")
             ok = ok and "runway" in sh and "RWY " not in sh.split("NOTAMs")[1][:3000] and "Plain language" in pg.evaluate("() => (document.querySelector('#view-nav').shadowRoot||document).querySelector('#wxPlainBtn').innerText")
             pg.screenshot(path="/tmp/t/wxplain-%s.png" % name.split()[0])
