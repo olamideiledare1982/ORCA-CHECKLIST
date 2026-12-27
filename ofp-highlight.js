@@ -142,8 +142,6 @@
     if (outE === null) return { err: "Could not read the flight date and out time from this OFP." };
     function after(h4) { var z = hhmm(h4), d = new Date(outE), e = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), z.h, z.m); return e < outE ? e + DAYMS : e; }
     var wins = {};
-    if (dest && destOn) { var on = after(destOn); (wins[dest] = wins[dest] || []).push({ a: on - MARGIN * 60000, b: on + MARGIN * 60000, why: "ETA " + destOn + "Z" }); }
-    if (dest && destOn) alts.forEach(function (ic) { var on = after(destOn); (wins[ic] = wins[ic] || []).push({ a: on - MARGIN * 60000, b: on + MARGIN * 60000, why: "alternate, ETA " + destOn + "Z" }); });
     Object.keys(etops).forEach(function (ic) {
       etops[ic].forEach(function (p) { var a = after(p[0]), b = after(p[1]); if (b < a) b += DAYMS; (wins[ic] = wins[ic] || []).push({ a: a, b: b, why: "ETOPS " + p[0] + "Z to " + p[1] + "Z, as listed on the OFP", exact: true }); });
     });
