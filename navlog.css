@@ -375,7 +375,7 @@ td.gov,th.gov{background:var(--warn-bg,rgba(240,170,40,.16))}
 .fdt span{display:block;font-size:10px;color:var(--muted);letter-spacing:.06em}
 
 /* on-screen keypad */
-.mfw input.bx.at:not(:placeholder-shown),.mfw input.bx[data-fuel]:not(:placeholder-shown),.mfw input#sFob:not(:placeholder-shown),.mfw input#sAta:not(:placeholder-shown){border:1.5px solid var(--ok,#3ddc97);background:rgba(61,220,151,.12)}
+.mfw input.bx.at:not(:placeholder-shown),.mfw input.bx[data-fuel]:not(:placeholder-shown),.mfw input#sFob:not(:placeholder-shown),.mfw input#sAta:not(:placeholder-shown){border:1.5px solid var(--good);background:rgba(61,220,151,.12)}
 .mfw input.bx.at:placeholder-shown,.mfw input.bx[data-fuel]:placeholder-shown,.mfw input#sFob:placeholder-shown,.mfw input#sAta:placeholder-shown{border-style:dashed}
 
 /* full-screen iPad: the fix list becomes a table like the printed OFP (cards stay in Split View and on phones) */
@@ -459,16 +459,6 @@ table.kv.wt th.r:nth-child(2),table.kv.wt td.r:nth-child(2){padding-left:10px}
 .sdot.ok{background:var(--good)}.sdot.bad{background:#ff6b6b}
 @media (max-width:520px){.flt .sub .x{display:none}}
 
-.pre .fmtabs{display:flex;gap:4px;background:var(--panel2);border-radius:10px;padding:3px;margin:8px 0}
-.pre .fmtabs button{flex:1;border:0;background:none;border-radius:8px;padding:8px 0;font-size:14px;color:var(--muted)}
-.pre .fmtabs button[aria-selected=true]{background:var(--panel);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--line)}
-.pre .fmph{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--text);text-align:left;font-size:14px}
-.pre .fmph b{font-weight:600;min-width:68px}
-.pre .fmph span{flex:1;text-align:right;color:var(--muted);font-family:var(--mono);font-size:12px}
-.pre .fmph i{font-style:normal;font-size:18px;color:var(--muted);transition:transform .15s}
-.pre .fmph[aria-expanded=true] i{transform:rotate(90deg)}
-.pre .fmph[aria-expanded=true] span{visibility:hidden}
-.pre .fmpb{padding:2px 0 12px}
 .pre .fmh{font-size:11px;letter-spacing:.04em;color:var(--muted);font-weight:600;margin:12px 0 4px}
 .pre .fmw{font-family:var(--mono);font-size:15px}
 .pre .fmap{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:8px 0}
@@ -528,3 +518,23 @@ table.kv.wt th.r:nth-child(2),table.kv.wt td.r:nth-child(2){padding-left:10px}
 .rc-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font-size:12px;color:var(--muted)}
 .rc-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .rc-note p{margin:6px 0 0;font-size:12px;color:var(--muted)}
+
+/* FMC LOAD: one page in FM 5.40 load order */
+.pre .fmstep{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pre .fmnum{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);color:var(--muted);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pre .fmbody{flex:1;min-width:0}
+.pre .fmsh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+.pre .fmsh b{font-size:13px;letter-spacing:.03em}
+.pre .fmsh small{font-size:11px;color:var(--muted);text-align:right}
+
+.pre:not(.fmcmode) .fmcpage{display:none}
+.pre.fmcmode > :not(.fmcpage){display:none}
+.pre .fmcpage.card{margin-top:0}
+.pre .fmch{font-size:15px;letter-spacing:.04em;margin:0 0 4px}
+/* iPad / wide screens: FMC LOAD steps flow in two columns so the page fits without scrolling */
+@media (min-width:700px){
+  .pre.fmcmode .fmcpage.card{column-count:2;column-gap:28px}
+  .pre.fmcmode .fmcpage .fmch,.pre.fmcmode .fmcpage .pih{column-span:all}
+  .pre.fmcmode .fmcpage .fmstep{break-inside:avoid}
+  .pre.fmcmode .fmcpage .fmstep:first-of-type{border-top:0}
+}

@@ -1274,8 +1274,8 @@ function updView() {
   }
   wire();
 })();
-var preRoot = null;
-var fmUI = { tab: 'load', open: { load: 'perf', etp: 'cpd' } };
+var preRoot = null, fmcMode = false;
+api.setFmc = function (on) { fmcMode = !!on; var b = preRoot && preRoot.querySelector('.pre'); if (b) b.classList.toggle('fmcmode', fmcMode); };
 api.mountPre = function (host) {
   if (preRoot) return;
   preRoot = host.attachShadow({ mode: 'open' });
@@ -1312,10 +1312,6 @@ api.mountPre = function (host) {
   window.addEventListener('ftilechange', function () { var ca = preRoot.querySelector('[data-pcall]'); if (ca) ca.hidden = !ftOpen() && !preRoot.querySelector('.ptile.on'); });
   preRoot.addEventListener('input', function (e) { if (e.target.dataset && e.target.dataset.pi) piSave(); });
   preRoot.addEventListener('click', function (e) {
-    var ft = e.target.closest && e.target.closest('[data-fmtab]');
-    if (ft) { var pcd = ft.closest('.card'); fmUI.tab = ft.dataset.fmtab; pcd.querySelectorAll('[data-fmtab]').forEach(function (b) { b.setAttribute('aria-selected', b === ft ? 'true' : 'false'); }); pcd.querySelectorAll('[data-fmtp]').forEach(function (d) { d.hidden = d.dataset.fmtp !== fmUI.tab; }); return; }
-    var ff = e.target.closest && e.target.closest('[data-fmfold]');
-    if (ff) { var pp = ff.dataset.fmfold.split(':'), wasOpen = ff.getAttribute('aria-expanded') === 'true'; ff.closest('[data-fmtp]').querySelectorAll('.fmph').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; }); fmUI.open[pp[0]] = ''; if (!wasOpen) { ff.setAttribute('aria-expanded', 'true'); ff.nextElementSibling.hidden = false; fmUI.open[pp[0]] = pp[1]; } return; }
     var pe = e.target.closest && e.target.closest('[data-piedit]');
     if (pe) { var pc = pe.closest('.card'), on = !pc.classList.contains('pie'); pc.classList.toggle('pie', on); pe.textContent = on ? 'Done' : 'Edit'; pc.querySelectorAll('[data-pi]').forEach(function (i) { if (on) i.removeAttribute('readonly'); else i.setAttribute('readonly', ''); }); if (on) { var f1 = pc.querySelector('[data-pi]'); if (f1) f1.focus(); } return; }
     if (e.target.closest && e.target.closest('[data-piall]') && piCtx) { PI_F.forEach(function (f) { var i = preRoot.querySelector('[data-pi="' + f + '"]'); if (i) i.value = piCtx.ofp[f]; }); piSave(); return; }
@@ -1329,6 +1325,7 @@ api.mountPre = function (host) {
     }
     var tb = e.target.closest && e.target.closest('[data-tile],[data-pclose],[data-pcall]');
     if (!tb) return;
+    if (tb.dataset.tile === 'pinit') { window.dispatchEvent(new Event('fmcopen')); return; }   // FMC LOAD has its own page (Preflight > FMC Load)
     var m = store.get('navlog:ptiles') || {};
     if (tb.dataset.pcall != null) { m = {}; } else { var k = tb.dataset.tile || tb.dataset.pclose; m[k] = tb.dataset.tile ? (m[k] ? 0 : 1) : 0; }
     store.set('navlog:ptiles', m);
@@ -1379,8 +1376,10 @@ function renderPre() {
     var rec = store.get('navlog:recent') || [];
     G = rec.length ? store.get('navlog:f:' + rec[0].key) : null; stale = !!G;
   }
-  if (!G) { box.innerHTML = ''; return; }
+  box.classList.toggle('fmcmode', fmcMode);
+  if (!G) { box.innerHTML = fmcMode ? '<div class="pnote fmcpage">Load an OFP to see the FMC load.</div>' : ''; return; }
   var C = {}, TS = {}, opened = store.get('navlog:ptiles') || {};
+  opened.pinit = 0;
   // Each section is a tile (summary) that opens a panel under its row. card() keeps the section body and drops its old accordion heading.
   function card(k, inner) { return { k: k, inner: inner.replace(/<h3 class="fold"[^>]*>[\s\S]*?<\/h3>/, '') }; }
   function kf(lb) { return (Math.round(lb / 100) / 10).toFixed(1); }
@@ -1464,39 +1463,32 @@ function renderPre() {
       } catch (eCp) { cpHtml = ''; }
     })();
     var taxi = window.FmcLoad.taxiFuel(G.ladder);   // planned taxi fuel: PLAN GATE minus PLAN T/O
-    // Folding pages and tabs: Load (IDENT, ROUTE, PERF INIT), Takeoff, ETOPS. UI state survives a re-render.
-    var ui = fmUI, ringSum = rings ? '60 min ' + rings.d60 + (rings.mins && rings.ix > 0 ? ' \u00b7 ' + rings.mins + ' min ' + rings.dist : '') : '';
-    function pg(tab, key, name, sum, body) {
-      var on = ui.open[tab] === key;
-      return '<div class="fmpg" data-fmpg="' + tab + ':' + key + '"><button class="fmph" aria-expanded="' + on + '" data-fmfold="' + tab + ':' + key + '"><b>' + name + '</b><span>' + sum + '</span><i>\u203a</i></button><div class="fmpb"' + (on ? '' : ' hidden') + '>' + body + '</div></div>';
+    // One page in FM 5.40 load order
+    var stepN = 0;
+    function step(key, name, where, body) {
+      stepN++;
+      return '<div class="fmstep" data-fmstep="' + key + '"><span class="fmnum">' + stepN + '</span><div class="fmbody"><div class="fmsh"><b>' + name + '</b><small>' + where + '</small></div>' + body + '</div></div>';
     }
+    function hint(s) { return '<div class="pnote">' + s + '</div>'; }
     function ch(list, f) { return '<div class="chips">' + list.map(f).join('') + '</div>'; }
     var nSteps = vertical.length;
-    var routeBody = '<table class="kv fmv">' + tr('FLT NO', cs ? esc(cs) : nfd, 'mono') + '</table>' +
-      '<h4 class="fmh">FILED FLIGHT PLAN</h4>' + (a && a.route ? '<div class="route">' + esc(a.route) + '</div>' : '<div>' + nfd + '</div>') +
-      '<h4 class="fmh">STEP POINTS</h4>' + (nSteps ? ch(vertical, function (x) { return '<span class="chip">' + esc(x.fix) + ' <b>' + esc(String(x.level).replace(/^F/, '')) + 'S</b></span>'; }) : '<div style="color:var(--muted)">none parsed</div>') +
-      '<h4 class="fmh">WIND LEVELS</h4><b class="fmw" data-wlist>' + windAlts(cur.crz, h.type) + '</b>';
-    var perfBody = '<table class="kv pi">' + pr('zfw', 'ZFW (k lb)', '') + '</table><table class="kv pi pifx">' + pr('rsv', 'RESERVES (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + '</table>' + rdNote;
+    var perfBody = '<table class="kv pi">' + pr('zfw', 'ZFW (k lb)', '') + '</table><table class="kv pi pifx">' + pr('rsv', 'RESERVES (k lb)', '') + pr('crz', 'CRZ ALT', '') + pr('ci', 'COST INDEX', '') + '</table><table class="kv fmv">' + tr('STEP SIZE', '2000', 'mono') + '</table>' + rdNote;
     var lwP = wt && wt.LW && wt.LW.planned ? wt.LW.planned : null;
     var dz = window.FmcLoad.zfwShift(piCtx.zfw0, cur.zfw, ofp.zfw);   // a saved ZFW edit shifts the weights below
     var w0 = window.FmcLoad.weights(towP, lwP, taxi, 0), wS = window.FmcLoad.weights(towP, lwP, taxi, dz);
     function wtCell(key) { return w0[key] == null ? nfd : '<span data-fmw="' + w0[key] + '"' + (dz ? ' style="color:var(--warn)"' : '') + '>' + kk1(wS[key]) + '</span>'; }
-    var tkoBody = '<h4 class="fmh">APPROACH REF</h4><table class="kv fmv">' + tr('Planned LW (k lb)', wtCell('lw'), 'mono') + tr('Planned TOW (k lb)', wtCell('tow'), 'mono') + '</table>' +
-      '<h4 class="fmh">TAKEOFF DATA REQUEST</h4><table class="kv fmv">' + tr('TOGW at least (TOW + taxi' + (taxi != null ? ' ' + kk1(taxi) : '') + ')', wtCell('togwLow'), 'mono') + tr('TOGW no more than (TOW + 2.0)', wtCell('togwHigh'), 'mono') + '</table>' +
+    var tkoBody = '<table class="kv fmv">' + tr('TOW (k lb)', wtCell('tow'), 'mono') + tr('TOW + taxi fuel' + (taxi != null ? ' (' + kk1(taxi) + ')' : ''), wtCell('togwLow'), 'mono') + tr('TOW + 2000', wtCell('togwHigh'), 'mono') + '</table>' +
       '<div class="pnote" data-fmwn="1"' + (dz ? '' : ' hidden') + '>Weights follow your ZFW edit: ZFW <span data-fmwd>' + (dz ? (dz > 0 ? '+' : '\u2212') + (Math.abs(dz) / 1000).toFixed(1) : '') + '</span> k lb, fuel unchanged.</div>';
-    var tabs = [['load', 'Load'], ['tko', 'Takeoff'], ['etp', 'ETOPS']];
     C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0">FMC LOAD</h3><div class="pih"><span>From OFP \u00b7 FM 5.40 load order</span><button data-piedit="1">Edit</button></div>' +
-      '<div class="fmtabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" aria-selected="' + (ui.tab === t[0]) + '" data-fmtab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-      '<div data-fmtp="load"' + (ui.tab === 'load' ? '' : ' hidden') + '>' +
-        pg('load', 'ident', 'IDENT', 'DRAG/FF <span data-pisum="df">' + esc(cur.df || '---') + '</span>', '<table class="kv pi">' + pr('df', 'DRAG / FF', '') + '</table>') +
-        pg('load', 'route', 'ROUTE', (cs ? esc(cs) + ' \u00b7 ' : '') + nSteps + ' step' + (nSteps === 1 ? '' : 's') + ' \u00b7 winds <span data-wsum="1">' + window.FmcLoad.windRange(windAlts(cur.crz, h.type)) + '</span>', routeBody) +
-        pg('load', 'perf', 'PERF INIT', ['zfw', 'rsv', 'crz', 'ci'].map(function (f) { return '<span data-pisum="' + f + '">' + esc(cur[f] || '---') + '</span>'; }).join(' \u00b7 '), perfBody) +
-      '</div>' +
-      '<div data-fmtp="tko"' + (ui.tab === 'tko' ? '' : ' hidden') + '>' + tkoBody + '</div>' +
-      '<div data-fmtp="etp"' + (ui.tab === 'etp' ? '' : ' hidden') + '>' +
-        pg('etp', 'rings', 'RINGS', ringSum || nfd, ringHtml) + (cpHtml ? pg('etp', 'cpd', 'CP DISPLAY', cpSum, cpHtml) : '') +
-      '</div>' +
       '<button class="piall' + (PI_F.some(function (f) { return cur[f] !== ofp[f]; }) ? ' show' : '') + '" data-piall="1">Reset all to OFP</button>' +
+      step('ident', 'IDENT', 'INIT REF &gt; IDENT', '<table class="kv pi">' + pr('df', 'DRAG / FF', '') + '</table>' + hint('Drag factor 0. The FF factor must match the OFP routing section (FM 5.40.1).')) +
+      step('route', 'ROUTE', 'RTE page 1', '<table class="kv fmv">' + tr('FLT NO', cs ? esc(cs) : nfd, 'mono') + '</table>' + hint('Exactly as on the ICAO flight plan, no initial zeros (FM 5.40.3).')) +
+      step('winds', 'WINDS', 'LEGS &gt; RTE DATA &gt; WIND', '<table class="kv fmv">' + tr('Desired altitudes', '<b class="fmw" data-wlist>' + windAlts(cur.crz, h.type) + '</b>', 'mono') + '</table>' + hint('Set by the initial cruise altitude (FM 5.40.4).')) +
+      step('steps', 'STEP POINTS', 'LEGS', (nSteps ? ch(vertical, function (x) { return '<span class="chip">' + esc(x.fix) + ' <b>' + esc(String(x.level).replace(/^F/, '')) + 'S</b></span>'; }) : '<div style="color:var(--muted)">none parsed</div>') + hint('Altitude plus S at the waypoint. Do not create new waypoints (FM 5.40.5).')) +
+      step('rwy', 'RUNWAYS', 'DEP / ARR', '<table class="kv fmv">' + tr('T/O RWY', fm.tow && fm.tow.rwy ? esc(fm.tow.rwy) : nfd, 'mono') + tr('LDG RWY', fm.lw && fm.lw.rwy ? esc(fm.lw.rwy) : nfd, 'mono') + '</table>' + hint('Planned runways from the OFP.')) +
+      step('perf', 'PERF INIT', 'INIT REF &gt; PERF INIT', perfBody) +
+      step('tko', 'TAKEOFF DATA', 'ACARS takeoff data request', tkoBody) +
+      step('rings', 'RINGS', 'FIX page', ringHtml) + (cpHtml ? step('cpd', 'ETOPS CP DISPLAY', 'LEGS, after the route', cpHtml) : '') +
       '<div class="pnote">Reference aid only. The Flight Manual and OFP govern.</div>');
   })();
   function hlr(t) { return t.replace('<tr>', '<tr class="used">').replace('</td>', ' <span class="tg2">PERF INIT</span></td>'); }
@@ -1571,8 +1563,9 @@ function renderPre() {
     var ks = r.filter(function (k) { return TS[k] && C[k]; });
     if (!ks.length) return;
     o += '<div class="prow' + (ks.length > 1 ? ' two' : '') + '">' + ks.map(function (k) { return TS[k]; }).join('') + '</div>';
-    ks.forEach(function (k) { var pn = ppanel(k, TITLE[k], C[k].inner); o += pn.replace('class="ppanel"', 'class="ppanel card"').replace('data-panel="' + k + '"', 'data-panel="' + k + '"' + (opened[k] ? '' : ' hidden')); });
+    ks.forEach(function (k) { if (k === 'pinit') return; var pn = ppanel(k, TITLE[k], C[k].inner); o += pn.replace('class="ppanel"', 'class="ppanel card"').replace('data-panel="' + k + '"', 'data-panel="' + k + '"' + (opened[k] ? '' : ' hidden')); });
   });
+  if (C.pinit) o += '<div class="fmcpage card" data-fmcpage><h2 class="fmch">FMC LOAD</h2>' + C.pinit.inner + '</div>';
   box.innerHTML = o; try { rsvRecalc(); } catch (eR) {}
   if (opened.wx) wxInPre();
 }

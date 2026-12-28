@@ -34,26 +34,27 @@ try:
             tile = pg.locator('#preBrief >> css=[data-tile=pinit]'); check(tile.count() == 1, name + ': FMC LOAD tile missing')
             if tile.count() == 1:
                 tile.click(); pg.wait_for_timeout(300)
-                pan = pg.locator('#preBrief >> css=[data-panel=pinit]')
-                for tab in ('load', 'tko', 'etp'):
-                    pan.locator('[data-fmtab=%s]' % tab).click()
-                    for f in pan.locator('[data-fmtp=%s]:visible [data-fmfold]' % tab).all(): f.click()   # open each fold in turn
-                    txt = pan.inner_text()
-                    check(not BAD.search(txt), '%s: %s tab shows undefined/NaN' % (name, tab))
-                pan.locator('[data-fmtab=etp]').click()
-                has_cp = pan.locator('[data-fmfold="etp:cpd"]').count() == 1
+                pan = pg.locator('#preBrief >> css=[data-fmcpage]')
+                check(pan.is_visible(), name + ': tapping the FMC LOAD tile did not open the FMC Load page')
+                check(pg.locator('.preseg').first.locator('button[aria-pressed=true]').all_inner_texts() == ['FMC LOAD'], name + ': FMC Load tab not selected: %s' % pg.locator('.preseg').first.locator('button[aria-pressed=true]').all_inner_texts())
+                check(not pg.locator('#preBrief >> css=[data-tile=pinit]').is_visible(), name + ': Flight tiles still visible on the FMC Load page')
+                txt = pan.inner_text()
+                check(not BAD.search(txt), name + ': FMC LOAD shows undefined/NaN')
+                order = [s.get_attribute('data-fmstep') for s in pan.locator('[data-fmstep]').all()]
+                want = ['ident', 'route', 'winds', 'steps', 'rwy', 'perf', 'tko', 'rings'] + (['cpd'] if etops else [])
+                if etops is not None: check(order == want, '%s: step order %s, wanted %s' % (name, order, want))
+                check(pan.locator('[data-fmtab], [data-fmfold]').count() == 0, name + ': old tabs or folds still present')
+                has_cp = pan.locator('[data-fmstep=cpd]').count() == 1
                 if etops is True: check(has_cp, name + ': CP DISPLAY missing on an ETOPS OFP')
                 if etops is False: check(not has_cp, name + ': CP DISPLAY shown on a non-ETOPS OFP')
-                # ZFW edit moves LW, TOW and both TOGW lines by the same amount; reset restores them
-                pan.locator('[data-fmtab=tko]').click()
+                # ZFW edit moves TOW and both TOGW lines by the same amount; reset restores them
                 w0 = [float(x) for x in pan.locator('[data-fmw]').all_inner_texts()]
-                pan.locator('[data-fmtab=load]').click(); pan.locator('[data-piedit]').click()
+                pan.locator('[data-piedit]').click()
                 z = pan.locator('[data-pi=zfw]'); z0 = float(z.input_value()); z.fill('%.1f' % (z0 + 2)); z.dispatch_event('input')
-                pan.locator('[data-fmtab=tko]').click()
                 w1 = [float(x) for x in pan.locator('[data-fmw]').all_inner_texts()]
                 check(len(w0) > 0 and all(abs((b1 - a1) - 2.0) < 0.11 for a1, b1 in zip(w0, w1)), '%s: ZFW +2.0 did not move weights by 2.0 (rounding to 0.1 allowed) (%s -> %s)' % (name, w0, w1))
-                pan.locator('[data-fmtab=load]').click(); pan.locator('[data-piall]').click(); pan.locator('[data-fmtab=tko]').click()
-                check([float(x) for x in pan.locator('[data-fmw]').all_inner_texts()] == w0, name + ': reset did not restore weights')
+                pan.locator('[data-piall]').click()
+                check([float(x) for x in pan.locator('[data-fmw]').all_inner_texts()] == w0, '%s: reset did not restore weights %s vs %s' % (name, w0, [x for x in pan.locator('[data-fmw]').all_inner_texts()]))
             pg.click('#nav-nav'); pg.wait_for_timeout(800)
             # HF chip above the next-waypoint card: opens the HF sheet; ORCA button goes to the checklist and Back returns to the Nav Log
             hfr = pg.locator('#view-nav >> css=#hfr'); check(hfr.count() == 1 and 'HF' in hfr.inner_text() and 'ORCA' in hfr.inner_text(), name + ': HF chip / ORCA button missing in the Nav Log')

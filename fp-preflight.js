@@ -120,10 +120,10 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
 
     // ── flight card ──
     var C = mkCard("Flight");
-    var preSeg = el("div", "preseg full"); var flightBtn = el("button", "btn big", "Flight"); var fmsBtn = el("button", "btn big", "FMS Data"); var diffBtn = el("button", "btn big", "Differences"); diffBtn.setAttribute("aria-pressed", "false");
+    var preSeg = el("div", "preseg full"); var flightBtn = el("button", "btn big", "Flight"); var fmsBtn = el("button", "btn big", "FMS Data"); var diffBtn = el("button", "btn big", "Differences"); var fmcBtn = el("button", "btn big", "FMC Load"); diffBtn.setAttribute("aria-pressed", "false");
     flightBtn.setAttribute("aria-pressed", "true"); fmsBtn.setAttribute("aria-pressed", "false");
-    preSeg.appendChild(flightBtn); preSeg.appendChild(diffBtn); viewPre.appendChild(preSeg);
-    var diffOn = lsGet("orca_pre_diff") === "1";
+    preSeg.appendChild(flightBtn); preSeg.appendChild(diffBtn); preSeg.appendChild(fmcBtn); viewPre.appendChild(preSeg);
+    var diffOn = lsGet("orca_pre_diff") === "1", fmcOn = lsGet("orca_pre_fmc") === "1" && !diffOn;
     var fltIn = inp({ maxlength: "12", autocapitalize: "characters", "aria-label": "Flight number", placeholder: "---" });
     var depIn = inp({ maxlength: "4", autocapitalize: "characters", "aria-label": "Departure", placeholder: "---" });
     var arrIn = inp({ maxlength: "4", autocapitalize: "characters", "aria-label": "Arrival", placeholder: "---" });
@@ -453,7 +453,11 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       
       fmsBtn.setAttribute("aria-pressed", open && !diffOn ? "true" : "false"); flightBtn.setAttribute("aria-pressed", !open && !diffOn ? "true" : "false");
       diffBtn.setAttribute("aria-pressed", diffOn ? "true" : "false");
-      F.wrap.hidden = !open || diffOn; C.wrap.hidden = open || diffOn; preBrief.hidden = open || diffOn; D.wrap.hidden = !diffOn; FP.etpRings.hidden = !diffOn;
+      fmcBtn.setAttribute("aria-pressed", fmcOn ? "true" : "false");
+      if(fmcOn){ fmsBtn.setAttribute("aria-pressed", "false"); flightBtn.setAttribute("aria-pressed", "false"); }
+      preBrief.classList.toggle("full", fmcOn);
+      try{ if(window.NavLog && window.NavLog.setFmc) window.NavLog.setFmc(fmcOn); }catch(e){}
+      F.wrap.hidden = !open || diffOn || fmcOn; C.wrap.hidden = open || diffOn || fmcOn; preBrief.hidden = (open || diffOn) && !fmcOn; D.wrap.hidden = !diffOn; FP.etpRings.hidden = !diffOn;
     }
     function saveRoute(){
       var any = Object.keys(r).some(function(k){ return r[k].trim(); });
@@ -486,10 +490,13 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
         f[k] = map[k].value; saveFms();
       });
     });
-    function setDiff(v){ diffOn = v; lsSet("orca_pre_diff", v ? "1" : "0"); }
-    fmsBtn.addEventListener("click", function(){ open = true; setDiff(false); saveFms(); render(); });
-    flightBtn.addEventListener("click", function(){ open = false; setDiff(false); saveFms(); render(); });
+    function setDiff(v){ diffOn = v; if(v) setFmc(false); lsSet("orca_pre_diff", v ? "1" : "0"); }
+    function setFmc(v){ fmcOn = v; if(v){ diffOn = false; lsSet("orca_pre_diff", "0"); } lsSet("orca_pre_fmc", v ? "1" : "0"); }
+    fmsBtn.addEventListener("click", function(){ open = true; setFmc(false); setDiff(false); saveFms(); render(); });
+    flightBtn.addEventListener("click", function(){ open = false; setFmc(false); setDiff(false); saveFms(); render(); });
     diffBtn.addEventListener("click", function(){ setDiff(true); render(); });
+    fmcBtn.addEventListener("click", function(){ setFmc(true); render(); });
+    window.addEventListener("fmcopen", function(){ setFmc(true); render(); try{ window.scrollTo(0, 0); }catch(e){} });
     clr.addEventListener("click", function(){
       ["out", "off", "on", "inn"].forEach(function(k){ r[k] = ""; tIn[k].value = ""; });
       saveRoute();
