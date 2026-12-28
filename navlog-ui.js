@@ -361,14 +361,16 @@ function renderCard() {
 }
 /* Position report card, shown in place of the Next waypoint card when you collapse the waypoint list. A small log table, one row per fix:
    LAST (your ATA and POS fuel against plan), TO and NEXT (ETA and estimated fuel), destination (ETA, estimated fuel, minimum arrival fuel).
-   Estimated fuel = OFP planned fuel at the fix plus your last entered difference from plan; it stays "----" until you have entered a fuel. Times are filled by refreshDynamic (data-prx). */
+   Estimated fuel = OFP planned fuel at the fix plus your last entered difference from plan; until you enter a fuel it assumes fuel is as planned and labels the figure "plan". Times are filled by refreshDynamic (data-prx). */
 function reportHtml(nx, lp, ub) {
   var th = -1, last = W.length - 1, h = F.header, dash = '<span style="color:var(--muted)">----</span>', Cc = mflCalc(), b = null;
   try { b = rsvBase(F); } catch (e) {}
   var minArr = b ? b.farLb + b.altLb : null;
   for (var i = nx + 1; i < W.length; i++) if (!W[i].pseudo) { th = i; break; }
   function pos(w) { var q = ((w.latStr || '') + ' ' + (w.lonStr || '')).trim(); return q ? '<span class="rp">' + esc(q) + '</span>' : ''; }
-  function est(i) { return Cc.d[i] != null && W[i].fuel != null ? W[i].fuel + Cc.d[i] : null; }
+  // No fuel entered yet: assume fuel is as planned (difference 0), labelled 'plan' rather than 'est'
+  var noFuel = lastFueled() < 0, EST = noFuel ? 'plan' : 'est';
+  function est(i) { return W[i].fuel != null ? W[i].fuel + (Cc.d[i] != null ? Cc.d[i] : 0) : null; }
   function tmCell(key, sub) { return '<td><span data-prx="' + key + '">---</span><em>' + sub + ' <span data-prx="' + key + '-late"></span></em></td>'; }
   function fuCell(i, sub, cls) { var e = est(i); return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + (e != null ? fk(e) : dash) + '<em>' + sub + '</em></td>'; }
   var pp = lp >= 0 ? (ST.pass[lp] || {}) : {}, pw = lp >= 0 ? W[lp] : null;
@@ -378,9 +380,9 @@ function reportHtml(nx, lp, ub) {
     '<table class="rtb"><tr><th>FIX</th><th>TIME</th><th>FUEL</th></tr>' +
     '<tr class="rls"><td><b>' + (pw ? esc(pw.ident) : dash) + '</b>' + (pw ? pos(pw) : '') + '<em>LAST</em></td><td>' + (pw && pp.ata ? esc(pp.ata) : dash) + '<em>ATA</em></td>' +
       '<td>' + (fob != null ? fk(fob) : dash) + '<em class="' + (df == null ? '' : df >= 0 ? 'mok' : 'mlo') + '">' + (df == null ? 'POS' : (df > 0 ? '+' : df < 0 ? '\u2212' : '') + (Math.round(Math.abs(df) / 100) / 10).toFixed(1) + ' vs plan') + '</em></td></tr>' +
-    '<tr class="rto"><td><b>' + esc(W[nx].ident) + '</b>' + pos(W[nx]) + '<em>TO</em></td>' + tmCell('nx', 'ETA') + fuCell(nx, 'est') + '</tr>' +
-    (th >= 0 ? '<tr><td><b>' + esc(W[th].ident) + '</b>' + pos(W[th]) + '<em>NEXT</em></td>' + tmCell('th', 'ETA') + fuCell(th, 'est') + '</tr>' : '') +
-    (last > nx ? '<tr><td><b>' + esc(h.arr.icao) + '</b><em>DEST</em></td>' + tmCell('de', 'ETA') + fuCell(last, minArr != null ? 'est \u00b7 min ' + fk(minArr) : 'est', dCls) + '</tr>' : '') +
+    '<tr class="rto"><td><b>' + esc(W[nx].ident) + '</b>' + pos(W[nx]) + '<em>TO</em></td>' + tmCell('nx', 'ETA') + fuCell(nx, EST) + '</tr>' +
+    (th >= 0 ? '<tr><td><b>' + esc(W[th].ident) + '</b>' + pos(W[th]) + '<em>NEXT</em></td>' + tmCell('th', 'ETA') + fuCell(th, EST) + '</tr>' : '') +
+    (last > nx ? '<tr><td><b>' + esc(h.arr.icao) + '</b><em>DEST</em></td>' + tmCell('de', 'ETA') + fuCell(last, minArr != null ? EST + ' \u00b7 min ' + fk(minArr) : EST, dCls) + '</tr>' : '') +
     '</table><div class="ent"><div><label for="sAta">ATA Z</label><input type="text" class="bx at" id="sAta" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" placeholder="now" aria-label="ATA Z"></div>' +
     '<div><label for="sFob">POS FUEL</label><input type="text" class="bx" id="sFob" inputmode="none" readonly data-kp="fuel" maxlength="6" placeholder="k lb" aria-label="POS FUEL k lb"></div></div>' +
     '<button class="pbtn rpass" data-passcard="1">\u2713 ' + (nx === 0 ? 'Airborne ' : 'Pass ') + esc(W[nx].ident) + '</button>' + (ub ? '<div class="ul">' + ub + '</div>' : '') + '</div>';

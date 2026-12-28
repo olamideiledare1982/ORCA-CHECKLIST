@@ -66,6 +66,15 @@ try:
             check(pg.locator('#view-orca').is_visible() and pg.locator('.hfback:visible').count() == 1 and 'Nav Log' in pg.locator('.hfback').inner_text(), name + ': ORCA button did not open the checklist with a Back to Nav Log')
             pg.locator('.hfback').click(); pg.wait_for_timeout(300)
             check(pg.locator('#view-nav').is_visible() and not pg.locator('#view-orca').is_visible(), name + ': Back did not return to the Nav Log')
+            # No fuel entered yet: the position report assumes planned fuel and labels it 'plan' (never '----' or a fake 'est')
+            pg.locator('#view-nav >> text=Pass').first.click(); pg.wait_for_timeout(500)
+            pg.locator('#view-nav >> text=WAYPOINTS').first.click(); pg.wait_for_timeout(500)
+            rp = pg.locator('#view-nav >> css=.rpt')
+            if rp.count():
+                rt = rp.first.inner_text()
+                check('plan' in rt and re.search(r'\n\t\d+\.\d\nplan', rt) is not None, name + ': position report did not assume planned fuel with no fuel entered: ' + rt[:300].replace('\n', ' '))
+            pg.locator('#view-nav >> text=WAYPOINTS').first.click(); pg.wait_for_timeout(300)
+            if pg.locator('#view-nav >> text=Undo').count(): pg.locator('#view-nav >> text=Undo').first.click(); pg.wait_for_timeout(400)
             # Number pad: built in the page body (not inside the scrolling Nav Log, where iOS clips it) with every key on screen and on top
             pg.locator('#sAta').click(); pg.wait_for_timeout(300)
             kpi = pg.evaluate("() => { const k = [...document.querySelectorAll('.kpd')].filter(x => !x.hidden)[0]; if (!k) return null; const d = k.querySelector('.done').getBoundingClientRect(), z = k.querySelector('[data-kd=\"0\"]').getBoundingClientRect(); const top = document.elementFromPoint(d.left + d.width / 2, d.top + d.height / 2), topz = document.elementFromPoint(z.left + z.width / 2, z.top + z.height / 2); return { inBody: k.parentElement === document.body, doneBottom: d.bottom, h: innerHeight, doneTop: !!(top && top.closest('.kpd')), zeroTop: !!(topz && topz.closest('.kpd')) }; }")
