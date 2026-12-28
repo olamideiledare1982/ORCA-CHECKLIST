@@ -4,8 +4,8 @@
 var FP = window.FP;
 var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, viewNew = FP.viewNew, lsJSON = FP.lsJSON, AOA_KEY = FP.AOA_KEY, flt = FP.flt, FM = FP.FM, refreshStale = FP.refreshStale, lsSet = FP.lsSet, NAV_KEY = FP.NAV_KEY, lsGet = FP.lsGet, lsDel = FP.lsDel, resetters = FP.resetters, el = FP.el, PLAN_KEY = FP.PLAN_KEY, flightRef = FP.flightRef, ofpSt = FP.ofpSt, etpNav = FP.etpNav, etpFuel = FP.etpFuel, etpRings = FP.etpRings;
   // ═══════════ NAVIGATION ═══════════
-  var views = { orca: $("view-orca"), pre: viewPre, nav: $("view-nav"), "in": viewIn, fuel: viewFuel, "new": viewNew };
-  var btns = { pre: $("nav-pre"), nav: $("nav-nav"), fuel: $("nav-fuel"), "new": $("nav-new") };
+  var views = { orca: $("view-orca"), now: $("view-now"), pre: viewPre, nav: $("view-nav"), "in": viewIn, fuel: viewFuel, "new": viewNew };
+  var btns = { now: $("nav-now"), pre: $("nav-pre"), nav: $("nav-nav"), fuel: $("nav-fuel"), "new": $("nav-new") };
 
   // The Nav Log is built into this page (navlog-ui.js, in its own shadow root so styles never mix).
   var navHost = $("view-nav"), navMounted = false;
@@ -32,7 +32,7 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
   var foot = $("foot"), ref = $("ref");
   var footOrca = foot.textContent;
   var footNew = "Reference aid only. The Flight Manual and OFP govern.";
-  var REF = { pre: "PREFLIGHT", nav: "NAV LOG", fuel: "CALC", "new": "ORCA" };
+  var REF = { now: "NOW", pre: "PREFLIGHT", nav: "NAV LOG", fuel: "CALC", "new": "ORCA" };
 
   var cur = "", ret = null;
   function retEvent(){ try{ window.dispatchEvent(new CustomEvent("orcaretchange", { detail: { label: ret ? ret.label : "" } })); }catch(e){} }
@@ -49,6 +49,7 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
     $("orcatools").hidden = (v !== "orca");
     document.body.classList.toggle("onnav", v === "nav");
     if(v === "nav") ensureNav();
+    if(v === "now" && window.FPNow) window.FPNow.render();
     updFbar();
     foot.textContent = (v === "orca") ? footOrca : footNew;
     if(v === "orca"){ window.dispatchEvent(new Event("orcashown")); }
@@ -59,7 +60,7 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
     btns[k].addEventListener("click", function(){ showView(k, true); });
   });
   // Jump to the ORCA Checklist from another page and come back to the same spot (Nav Log "ORCA" button; "Back" on the checklist).
-  var NAMES = { pre: "Preflight", nav: "Nav Log", fuel: "Calc", "new": "ORCA" };
+  var NAMES = { now: "Now", pre: "Preflight", nav: "Nav Log", fuel: "Calc", "new": "ORCA" };
   window.OrcaNav = {
     toChecklist: function(){
       if(cur === "orca") return;
@@ -141,6 +142,6 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
 
   var start = lsGet(NAV_KEY);
   if(start === "in") start = "fuel";
-  if(!views[start]) start = "pre";
+  start = "now";   // the app opens on the Now view
   showView(start, false);
 })();

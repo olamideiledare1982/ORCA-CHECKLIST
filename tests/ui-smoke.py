@@ -55,6 +55,17 @@ try:
                 check(len(w0) > 0 and all(abs((b1 - a1) - 2.0) < 0.11 for a1, b1 in zip(w0, w1)), '%s: ZFW +2.0 did not move weights by 2.0 (rounding to 0.1 allowed) (%s -> %s)' % (name, w0, w1))
                 pan.locator('[data-piall]').click()
                 check([float(x) for x in pan.locator('[data-fmw]').all_inner_texts()] == w0, '%s: reset did not restore weights %s vs %s' % (name, w0, [x for x in pan.locator('[data-fmw]').all_inner_texts()]))
+            # Now home view: phase strip, one big button, four shortcuts
+            pg.click('#nav-now'); pg.wait_for_timeout(300)
+            check(pg.locator('#view-now .nwseg button').count() == 4 and pg.locator('#view-now .nwt').count() == 4, name + ': Now view should have 4 phases and 4 shortcuts')
+            check('FMC LOAD' in pg.locator('#view-now .nwbig').inner_text() and 'Preflight' in pg.locator('#view-now .nwh').inner_text(), name + ': Now view should start on Preflight with FMC LOAD')
+            pg.locator('#view-now .nwbig').click(); pg.wait_for_timeout(500)
+            check(pg.locator('.preseg').first.locator('button[aria-pressed=true]').all_inner_texts() == ['FMC LOAD'], name + ': the FMC LOAD button did not open the FMC Load tab')
+            pg.click('#nav-now'); pg.wait_for_timeout(300)
+            pg.locator('#view-now .nwseg button').nth(1).click(); pg.wait_for_timeout(200)
+            check('MANUAL' in pg.locator('#view-now .nwk').inner_text() and 'Climb' in pg.locator('#view-now .nwh').inner_text(), name + ': tapping CLIMB should force the phase')
+            pg.locator('#view-now .nwseg button').nth(1).click(); pg.wait_for_timeout(200)
+            check('AUTO' in pg.locator('#view-now .nwk').inner_text(), name + ': tapping the forced phase again should return to AUTO')
             pg.click('#nav-nav'); pg.wait_for_timeout(800)
             # HF chip above the next-waypoint card: opens the HF sheet; ORCA button goes to the checklist and Back returns to the Nav Log
             hfr = pg.locator('#view-nav >> css=#hfr'); check(hfr.count() == 1 and 'HF' in hfr.inner_text() and 'ORCA' in hfr.inner_text(), name + ': HF chip / ORCA button missing in the Nav Log')
@@ -68,7 +79,12 @@ try:
             check(pg.locator('#view-nav').is_visible() and not pg.locator('#view-orca').is_visible(), name + ': Back did not return to the Nav Log')
             # No fuel entered yet: the position report assumes planned fuel and labels it 'plan' (never '----' or a fake 'est')
             pg.locator('#view-nav >> text=Pass').first.click(); pg.wait_for_timeout(500)
-            pg.locator('#view-nav >> text=WAYPOINTS').first.click(); pg.wait_for_timeout(500)
+            # first Pass (airborne) switches to the position report by itself and shrinks the flight log to one line
+            check(pg.locator('#view-nav >> css=.rpt').count() == 1, name + ': passing the departure did not open the position report')
+            check(pg.locator('#view-nav >> css=.mfh').count() == 0 and pg.locator('#view-nav >> css=button.mfc').count() == 1, name + ': flight log did not collapse to one line after takeoff')
+            pg.locator('#view-nav >> css=button.mfc').click(); pg.wait_for_timeout(300)
+            check(pg.locator('#view-nav >> css=.mfh').count() == 1, name + ': tapping the one-line flight log did not open it')
+            pg.locator('#view-nav >> css=button.mfc').click(); pg.wait_for_timeout(300)
             rp = pg.locator('#view-nav >> css=.rpt')
             if rp.count():
                 rt = rp.first.inner_text()
