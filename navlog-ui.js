@@ -309,7 +309,7 @@ function renderNav(v) {
   if (F.checks.some(function (c) { return !c.ok; })) {
     html += '<div class="warnbox"><b>Check this nav log against the PDF.</b> Some self-checks failed (tap “Parse” at the top for detail). Raw text is under “Remarks &amp; Raw”.</div>';
   }
-  html += '<div id="mfhd"></div>';
+  html += mflHeader();
   html += '<div class="hfr" id="hfr"></div><div class="nxc" id="nxc"></div><div class="mfe" id="mfe"></div><div class="sumln" id="sumln"></div>';
   html += '<div class="lw' + (ST.logCol ? ' col' : '') + '" id="lw"><div class="lh" data-lcol="1"><span class="t">WAYPOINTS</span><span class="sm" id="lsm"></span><span class="ch">▾</span></div><div class="lb">';
   html += '<div class="ctl"><label>Takeoff <input type="text" class="t4" id="offIn" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" value="' + esc(ST.off) + '"> Z</label>' +
@@ -320,7 +320,6 @@ function renderNav(v) {
   html += mflLog(F.navlogs[0]) + '</div></div></div>';
   cardKey = '';
   v.innerHTML = html;
-  renderHdr();
   fillHf();
   applyFilters();
 }
@@ -349,7 +348,6 @@ function renderCard() {
   var nx = nextIdx(), lp = lastPassedAny(), key = nx + '|' + lp + '|' + (ST.logCol ? 'r' : 'c');
   if (key === cardKey && el.innerHTML) return;
   cardKey = key;
-  renderHdr();
   var ub = lp >= 0 ? '<button class="ubtn" data-undo="1">Undo ' + esc(W[lp].ident) + '</button>' : '';
   if (nx >= 0 && ST.logCol) { el.innerHTML = reportHtml(nx, lp, ub); return; }
   if (nx >= 0) {
@@ -399,18 +397,6 @@ function reportHtml(nx, lp, ub) {
     '<button class="pbtn rpass" data-passcard="1">\u2713 ' + (nx === 0 ? 'Airborne ' : 'Pass ') + esc(W[nx].ident) + '</button>' + (ub ? '<div class="ul">' + ub + '</div>' : '') + '</div>';
   return out;
 }
-// Airborne for the first time: switch to the position report (the in-flight view) once; the person can still open the full list
-function autoReport() {
-  if (ST.autoRpt || !ST.pass[0]) return;
-  ST.autoRpt = 1; ST.logCol = true; var lw = $('#lw'); if (lw) lw.classList.add('col'); cardKey = '';
-}
-// In flight the Master Flight Log block shrinks to one line (tap to open it); before takeoff it is shown in full
-function renderHdr() {
-  var el = $('#mfhd'); if (!el) return;
-  var h = F.header, air = !!ST.pass[0];
-  if (air && !ST.hdrOpen) { el.innerHTML = '<button class="mfc" data-hdrtog="1"><b>' + esc(h.callsign || h.flightKey) + '</b><span>' + esc(h.dep.icao) + ' \u2192 ' + esc(h.arr.icao) + '</span><span class="sm">' + esc(h.type) + ' \u00b7 ' + esc(h.tail) + '</span><i>\u25be</i></button>'; }
-  else el.innerHTML = mflHeader() + (air ? '<button class="mfc" data-hdrtog="1"><span>Hide flight log</span><i>\u25b4</i></button>' : '');
-}
 function passCard() {
   var i = nextIdx(); if (i < 0) return;
   var a = $('#sAta'), f = $('#sFob'), e = $('#mfe'), av = a ? a.value.trim() : '', nv = '', fv = '';
@@ -420,7 +406,6 @@ function passCard() {
   for (var k = 0; k < i; k++) if (!ST.pass[k]) ST.pass[k] = { ata: '', fuel: '', auto: true };
   ST.pass[i] = { ata: nv || nowZ(), fuel: fv, auto: false };
   if (i === 0) ST.off = ST.pass[0].ata;
-  autoReport();
   saveState(); applyFilters(); refreshDynamic();
   var oi = $('#offIn'); if (oi) oi.value = ST.off;
 }
@@ -481,7 +466,6 @@ function togglePass(i) {
     for (var k2 = 0; k2 < i; k2++) if (!ST.pass[k2]) ST.pass[k2] = { ata: '', fuel: '', auto: true };
     ST.pass[i] = { ata: nowZ(), fuel: '', auto: false };
     if (i === 0) ST.off = ST.pass[0].ata;   // airborne: start the clock
-    autoReport();
   }
   saveState(); applyFilters(); refreshDynamic();
   var oi = $('#offIn'); if (oi) oi.value = ST.off;
@@ -999,7 +983,7 @@ function openRecent(key) {
 
 /* ======================= events ======================= */
 root.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-pass],[data-tap],[data-hfopen],[data-orcago],[data-passcard],[data-undo],[data-lcol],[data-hdrtog],[data-tab],[data-opt],[data-note],[data-recent],[data-copy],#btnOpen,#btnChoose,#btnView,#clearRecent,#btnTheme,#chkPill,#offNow,#offPlan,#jumpNext,#clearEntries,#delFlight');
+  var t = e.target.closest('[data-pass],[data-tap],[data-hfopen],[data-orcago],[data-passcard],[data-undo],[data-lcol],[data-tab],[data-opt],[data-note],[data-recent],[data-copy],#btnOpen,#btnChoose,#btnView,#clearRecent,#btnTheme,#chkPill,#offNow,#offPlan,#jumpNext,#clearEntries,#delFlight');
   if (!t) return;
   if (t.dataset.pass != null) { togglePass(+t.dataset.pass); return; }
   if (t.dataset.tap != null) { var ti = +t.dataset.tap; if (!ST.pass[ti]) togglePass(ti); return; }
@@ -1007,7 +991,6 @@ root.addEventListener('click', function (e) {
   if (t.dataset.orcago != null) { if (window.OrcaNav) window.OrcaNav.toChecklist(); return; }
   if (t.dataset.passcard != null) { passCard(); return; }
   if (t.dataset.undo != null) { undoLast(); return; }
-  if (t.dataset.hdrtog != null) { ST.hdrOpen = !ST.hdrOpen; saveState(); cardKey = ''; renderCard(); return; }
   if (t.dataset.lcol != null) { ST.logCol = !ST.logCol; saveState(); var lw = $('#lw'); if (lw) lw.classList.toggle('col', !!ST.logCol); cardKey = ''; refreshDynamic(); return; }
   if (t.dataset.tab) { TAB = t.dataset.tab; renderTab(); host.scrollTo(0, 0); return; }
   if (t.dataset.opt) { ST[t.dataset.opt] = !ST[t.dataset.opt]; saveState(); t.classList.toggle('on', ST[t.dataset.opt]); applyFilters(); return; }
@@ -1304,46 +1287,6 @@ function updView() {
 })();
 var preRoot = null, fmcMode = false;
 api.setFmc = function (on) { fmcMode = !!on; var b = preRoot && preRoot.querySelector('.pre'); if (b) b.classList.toggle('fmcmode', fmcMode); };
-
-/* ---- for the "Now" home view (fp-now.js): where the flight is, and a one-tap pass of the next fix ---- */
-api.nowInfo = function () {
-  if (!F || !ST || !W.length) return { loaded: false };
-  var ev = F.navlogs[0].events, nx = nextIdx(), lp = lastPassedAny(), h = F.header, last = W.length - 1;
-  var info = { loaded: true, airborne: !!ST.pass[0], callsign: h.callsign || h.flightKey, dep: h.dep.icao, arr: h.arr.icao, tail: h.tail, type: h.type, offZ: h.offZ, arrived: nx < 0 };
-  info.next = nx >= 0 ? W[nx].ident : ''; info.nextIsDep = nx === 0;
-  info.last = lp >= 0 ? W[lp].ident : ''; info.lastAta = lp >= 0 && ST.pass[lp] ? ST.pass[lp].ata : '';
-  info.noFuel = lastFueled() < 0;
-  var Cc = mflCalc(); info.destEta = Cc.est[last] != null ? fmtZ(Cc.est[last]) : '';
-  info.destFuel = W[last].fuel != null ? W[last].fuel + (Cc.d[last] != null ? Cc.d[last] : 0) : null;
-  var b = null; try { b = rsvBase(F); } catch (e) {} info.minArr = b ? b.farLb + b.altLb : null;
-  // phase from where the next fix sits in the log
-  var ni = nx >= 0 ? ev.indexOf(W[nx]) : ev.length, firName = '', lastTC = -1, lastTD = -1, nextCp = null;
-  ev.forEach(function (e, i) {
-    if (e.type === 'fir' && i < ni) firName = (e.name || '') + ' ' + (e.region || '') + '|' + (e.name || '');
-    if (e.type === 'wp' && e.pseudo === 'T/C') lastTC = i;
-    if (e.type === 'wp' && e.pseudo === 'T/D') lastTD = i;
-    if (e.type === 'cp' && i > ni && !nextCp) nextCp = e;
-  });
-  info.fir = firName.split('|')[1] || '';
-  var ocean = /OCEANIC|NORTH ATLANTIC|PACIFIC/i.test(firName);
-  info.phase = !info.airborne ? 'pre' : (lastTD > lastTC && ni > lastTD ? 'descent' : ocean ? 'oceanic' : 'climb');
-  info.nextCp = nextCp ? { n: nextCp.n, et: nextCp.et, alts: (nextCp.alts || []).map(function (a) { return a.apt; }) } : null;
-  info.hasEtops = TABS.some(function (x) { return x[0] === 'etops'; });
-  info.hasAlt = TABS.some(function (x) { return x[0] === 'alt'; });
-  info.hasWx = TABS.some(function (x) { return x[0] === 'wx'; });
-  return info;
-};
-// pass the next fix now, no fuel entered; returns its name
-api.passNext = function () {
-  if (!F || !ST) return '';
-  var i = nextIdx(); if (i < 0) return '';
-  for (var k = 0; k < i; k++) if (!ST.pass[k]) ST.pass[k] = { ata: '', fuel: '', auto: true };
-  ST.pass[i] = { ata: nowZ(), fuel: '', auto: false };
-  if (i === 0) ST.off = ST.pass[0].ata;
-  autoReport(); saveState(); applyFilters(); refreshDynamic();
-  var oi = $('#offIn'); if (oi) oi.value = ST.off;
-  return W[i].ident;
-};
 api.mountPre = function (host) {
   if (preRoot) return;
   preRoot = host.attachShadow({ mode: 'open' });

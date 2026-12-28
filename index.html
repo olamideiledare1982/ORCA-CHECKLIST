@@ -497,22 +497,6 @@
   }
   .view .card{overflow:visible}
   .mainnav .tab{padding-left:10px;padding-right:10px}
-  .nowv{max-width:640px;margin:0 auto;padding:4px 2px 12px}
-  .nowv .nwk{font:11px var(--mono);letter-spacing:.08em;color:var(--dim);margin-top:4px}
-  .nowv .nwh{font-size:28px;font-weight:800;margin:2px 0}
-  .nowv .nws{font:13px var(--mono);color:var(--dim);margin-bottom:10px}
-  .nowv .nwseg{display:flex;gap:6px;margin-bottom:12px}
-  .nowv .nwseg button{flex:1;min-height:36px;font-size:11px;font-weight:700;letter-spacing:.05em;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--dim)}
-  .nowv .nwseg button.on{border-color:#2b9bf0;background:#0b2a47;color:#cfe8ff}
-  .nowv .nwbig{display:block;width:100%;text-align:left;padding:16px;border:0;border-radius:14px;background:#4cc3ff;color:#04121c;font-size:20px;font-weight:800;margin-bottom:12px;min-height:68px}
-  .nowv .nwbig small{display:block;font-size:12px;font-weight:500;margin-top:3px;opacity:.8}
-  .nowv .nwf{border:1px solid var(--border);border-radius:12px;padding:8px 12px;margin-bottom:12px;font:13px var(--mono)}
-  .nowv .nwf div{padding:3px 0}
-  .nowv .nwg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .nowv .nwt{min-height:64px;text-align:left;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:transparent;color:inherit;font-size:14px}
-  .nowv .nwt b{display:block}.nowv .nwt small{display:block;font:11px var(--mono);color:var(--dim);margin-top:3px}
-  .nowv .nwt:disabled{opacity:.35}
-
   .tile .tv.pos{color:var(--done)}
   .tile .tv.neg{color:#ff6b6b}
   .ladder{display:flex;flex-direction:column;gap:8px;border-left:3px solid var(--border2);padding-left:10px}
@@ -563,7 +547,6 @@
 <div class="layout" id="p0"></div>
 <div class="layout" id="p1" hidden></div>
 </div>
-<div class="view" id="view-now" hidden></div>
 <div class="view" id="view-pre" hidden></div>
 <div id="view-nav" hidden></div>
 <div class="view" id="view-in" hidden></div>
@@ -572,8 +555,7 @@
 
 <footer id="foot">Reference aid only. Verify against current FM 2602 (17 APR 26). Progress saves on this device.</footer>
 <nav class="mainnav" role="tablist" aria-label="Section">
-  <button class="tab" role="tab" id="nav-now" aria-selected="false">Now<small>where am I</small></button>
-  <button class="tab" role="tab" id="nav-pre" aria-selected="false">Preflight<small>PDF &middot; flight &middot; FMS</small></button>
+  <button class="tab" role="tab" id="nav-pre" aria-selected="true">Preflight<small>PDF &middot; flight &middot; FMS</small></button>
   <button class="tab" role="tab" id="nav-nav" aria-selected="false">Nav Log<small>fix by fix</small></button>
   <button class="tab" role="tab" id="nav-fuel" aria-selected="false">Calc<small>speeds &middot; fuel</small></button>
   <button class="tab" role="tab" id="nav-new" aria-selected="false">ORCA<small>checklist</small></button>
@@ -1044,7 +1026,6 @@
 <script src="fp-inflight.js"></script>
 <script src="fp-fuel.js"></script>
 <script src="fp-calc.js"></script>
-<script src="fp-now.js"></script>
 <script src="fp-nav.js"></script>
 <script src="fp-oceanic.js"></script>
 
