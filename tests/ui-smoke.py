@@ -68,7 +68,12 @@ try:
             check(pg.locator('#view-nav').is_visible() and not pg.locator('#view-orca').is_visible(), name + ': Back did not return to the Nav Log')
             # No fuel entered yet: the position report assumes planned fuel and labels it 'plan' (never '----' or a fake 'est')
             pg.locator('#view-nav >> text=Pass').first.click(); pg.wait_for_timeout(500)
-            pg.locator('#view-nav >> text=WAYPOINTS').first.click(); pg.wait_for_timeout(500)
+            # first Pass (airborne) switches to the position report by itself and shrinks the flight log to one line
+            check(pg.locator('#view-nav >> css=.rpt').count() == 1, name + ': passing the departure did not open the position report')
+            check(pg.locator('#view-nav >> css=.mfh').count() == 0 and pg.locator('#view-nav >> css=button.mfc').count() == 1, name + ': flight log did not collapse to one line after takeoff')
+            pg.locator('#view-nav >> css=button.mfc').click(); pg.wait_for_timeout(300)
+            check(pg.locator('#view-nav >> css=.mfh').count() == 1, name + ': tapping the one-line flight log did not open it')
+            pg.locator('#view-nav >> css=button.mfc').click(); pg.wait_for_timeout(300)
             rp = pg.locator('#view-nav >> css=.rpt')
             if rp.count():
                 rt = rp.first.inner_text()
