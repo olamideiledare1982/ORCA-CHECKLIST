@@ -72,6 +72,8 @@ try:
             rp = pg.locator('#view-nav >> css=.rpt')
             if rp.count():
                 rt = rp.first.inner_text()
+                lastrow = rp.first.locator('tr.rls').inner_text()
+                check(re.search(r'\d+\.\d', lastrow) is not None and 'plan' in lastrow, name + ': LAST row has no fuel (should show plan): ' + lastrow.replace('\n', ' '))
                 check('plan' in rt and re.search(r'\n\t\d+\.\d\nplan', rt) is not None, name + ': position report did not assume planned fuel with no fuel entered: ' + rt[:300].replace('\n', ' '))
             pg.locator('#view-nav >> text=WAYPOINTS').first.click(); pg.wait_for_timeout(300)
             if pg.locator('#view-nav >> text=Undo').count(): pg.locator('#view-nav >> text=Undo').first.click(); pg.wait_for_timeout(400)

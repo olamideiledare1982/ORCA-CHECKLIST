@@ -371,6 +371,15 @@ function reportHtml(nx, lp, ub) {
   // No fuel entered yet: assume fuel is as planned (difference 0), labelled 'plan' rather than 'est'
   var noFuel = lastFueled() < 0, EST = noFuel ? 'plan' : 'est';
   function est(i) { return W[i].fuel != null ? W[i].fuel + (Cc.d[i] != null ? Cc.d[i] : 0) : null; }
+  function vsPlan(x) { return (x > 0 ? '+' : x < 0 ? '\u2212' : '') + (Math.round(Math.abs(x) / 100) / 10).toFixed(1) + ' vs plan'; }
+  // LAST row always has a fuel: what you typed at that fix, else the estimate there (plan plus your last difference), else plan
+  function lastFuelCell(w, i, fobv, dfv) {
+    if (fobv != null) return '<td>' + fk(fobv) + '<em class="' + (dfv == null ? '' : dfv >= 0 ? 'mok' : 'mlo') + '">' + (dfv == null ? 'POS' : vsPlan(dfv)) + '</em></td>';
+    var e = w && i >= 0 ? est(i) : null;
+    if (e == null) return '<td>' + dash + '<em>POS</em></td>';
+    var dd = Cc.d[i] != null ? Cc.d[i] : 0;
+    return '<td>' + fk(e) + '<em class="' + (noFuel || dd === 0 ? '' : dd > 0 ? 'mok' : 'mlo') + '">' + (noFuel ? 'plan' : 'est \u00b7 ' + vsPlan(dd)) + '</em></td>';
+  }
   function tmCell(key, sub) { return '<td><span data-prx="' + key + '">---</span><em>' + sub + ' <span data-prx="' + key + '-late"></span></em></td>'; }
   function fuCell(i, sub, cls) { var e = est(i); return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + (e != null ? fk(e) : dash) + '<em>' + sub + '</em></td>'; }
   var pp = lp >= 0 ? (ST.pass[lp] || {}) : {}, pw = lp >= 0 ? W[lp] : null;
@@ -379,7 +388,7 @@ function reportHtml(nx, lp, ub) {
   var out = '<div class="rpt"><div class="rh2"><span>' + esc((h.callsign || '') + ' POS REPORT') + '</span><small>Z</small></div>' +
     '<table class="rtb"><tr><th>FIX</th><th>TIME</th><th>FUEL</th></tr>' +
     '<tr class="rls"><td><b>' + (pw ? esc(pw.ident) : dash) + '</b>' + (pw ? pos(pw) : '') + '<em>LAST</em></td><td>' + (pw && pp.ata ? esc(pp.ata) : dash) + '<em>ATA</em></td>' +
-      '<td>' + (fob != null ? fk(fob) : dash) + '<em class="' + (df == null ? '' : df >= 0 ? 'mok' : 'mlo') + '">' + (df == null ? 'POS' : (df > 0 ? '+' : df < 0 ? '\u2212' : '') + (Math.round(Math.abs(df) / 100) / 10).toFixed(1) + ' vs plan') + '</em></td></tr>' +
+      lastFuelCell(pw, lp, fob, df) + '</tr>' +
     '<tr class="rto"><td><b>' + esc(W[nx].ident) + '</b>' + pos(W[nx]) + '<em>TO</em></td>' + tmCell('nx', 'ETA') + fuCell(nx, EST) + '</tr>' +
     (th >= 0 ? '<tr><td><b>' + esc(W[th].ident) + '</b>' + pos(W[th]) + '<em>NEXT</em></td>' + tmCell('th', 'ETA') + fuCell(th, EST) + '</tr>' : '') +
     (last > nx ? '<tr><td><b>' + esc(h.arr.icao) + '</b><em>DEST</em></td>' + tmCell('de', 'ETA') + fuCell(last, minArr != null ? EST + ' \u00b7 min ' + fk(minArr) : EST, dCls) + '</tr>' : '') +
