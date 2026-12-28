@@ -58,6 +58,11 @@ try:
         for d in '5616': pg.locator('.kpd:visible [data-kd="%s"]' % d).click()
         pg.locator('.kpd:visible [data-kx=done]').click(); pg.wait_for_timeout(150)
         check(pg.locator('#view-new .hfxr input').nth(0).input_value() == '5616', 'PRI did not take 5616 from the number pad')
+        # 5-digit HF frequencies (11336, 13291, 17946) must fit as well as 4-digit ones
+        pg.locator('#view-new .hfxr input').nth(1).click(); pg.wait_for_timeout(250)
+        for d in '11336': pg.locator('.kpd:visible [data-kd="%s"]' % d).click()
+        pg.locator('.kpd:visible [data-kx=done]').click(); pg.wait_for_timeout(150)
+        check(pg.locator('#view-new .hfxr input').nth(1).input_value() == '11336', 'SEC did not take the 5-digit 11336 from the number pad')
         # Next station, Back
         pg.locator('#view-new .hfxn').click(); pg.wait_for_timeout(100)
         check('NOW' in rows().nth(1).inner_text() and 'PAST' in rows().nth(0).inner_text(), 'Next station should move NOW to row 2 and mark row 1 PAST')

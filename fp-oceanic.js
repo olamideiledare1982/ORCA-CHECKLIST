@@ -134,8 +134,8 @@ function hfEditor(body, withClear){
       top.appendChild(x);
       n.appendChild(top);
       var f = el("div", "hfxf");
-      var p = inp({ inputmode: "numeric", placeholder: "---", "aria-label": "HF " + (i + 1) + " primary kHz" });
-      var q = inp({ inputmode: "numeric", placeholder: "---", "aria-label": "HF " + (i + 1) + " secondary kHz" });
+      var p = inp({ inputmode: "numeric", maxlength: "5", placeholder: "---", "aria-label": "HF " + (i + 1) + " primary kHz" });
+      var q = inp({ inputmode: "numeric", maxlength: "5", placeholder: "---", "aria-label": "HF " + (i + 1) + " secondary kHz" });
       p.value = r.p; q.value = r.q;
       p.addEventListener("input", function(){ r.p = p.value; hfPersist(); setEdited(edited, HS.t); });
       q.addEventListener("input", function(){ r.q = q.value; hfPersist(); setEdited(edited, HS.t); });
