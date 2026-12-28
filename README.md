@@ -37,6 +37,7 @@ Item order within a section should stay stable, or saved checks will shift to di
 - `manifest.webmanifest`: install metadata
 - `icons/`: app icons
 - `navlog-calc.js`: Nav Log time and fuel maths (no DOM)
+- `routechart.js`, `routechart-data.js`: Route Chart tab in the Nav Log (route, fixes, ETOPS and 60 minute rings from the FM 4.10.1 Differences data, alternates, ETOPS critical points drawn as the FM 4.50.9 cross bone); map data is Natural Earth and OurAirports (both public domain), loaded on first use; tested by `tests/routechart.test.js` and `tests/ui-chart.py`
 - `ofp-highlight.js`: reads TAFs from the saved OFP for the Nav Log ETOPS tab (TAF groups in force between the earliest and latest arrival at each ETOPS alternate)
 - `fmc-load.js`: FMC LOAD maths (rings, weights, wind levels, CP display; no DOM), tested by `tests/fmc-load.test.js`
 - `fp-oceanic.js`: Oceanic areas card (Preflight under Differences, and ORCA tab; HF radio callsign and RCL timing per WOM NAT.30.13-17, GLO.30.43-45, PAC.30.12) and the HF Frequencies box (ORCA tab) with a sheet opened from the HF chip in the Nav Log and on the checklist pages; tested by `tests/ui-oceanic.py`

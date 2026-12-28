@@ -105,7 +105,7 @@ function firstOpenIdx() { for (var i = 0; i < W.length; i++) if (!ST.pass[i] && 
 /* ======================= rendering: shell ======================= */
 var TABS = [];
 function buildTabs() {
-  TABS = [['nav', 'Nav Log'], ['fuel', 'Fuel'], ['route', 'Route']];
+  TABS = [['nav', 'Nav Log'], ['fuel', 'Fuel'], ['route', 'Route'], ['chart', 'Route Chart']];
   if (F.etopsAnalysis || F.navlogs[0].events.some(function (e) { return e.type === 'etops' || e.type === 'cp'; })) TABS.push(['etops', 'ETOPS']);
   if (window.OFPHL) TABS.push(['wx', 'Wx & NOTAMs']);
   if (F.navlogs.length > 1) TABS.push(['alt', 'Alternate']);
@@ -144,7 +144,7 @@ function showEmpty(err) {
 }
 function renderTab() {
   var v = $('#view');
-  var fn = { nav: renderNav, fuel: renderFuel, route: renderRoute, etops: renderEtops, wx: renderWx, alt: renderAlt, notes: renderNotes }[TAB];
+  var fn = { nav: renderNav, fuel: renderFuel, route: renderRoute, chart: renderChart, etops: renderEtops, wx: renderWx, alt: renderAlt, notes: renderNotes }[TAB];
   v.innerHTML = '';
   fn(v);
   $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === TAB); });
@@ -843,6 +843,23 @@ async function renderWx(v, inPre) {
   } catch (e) { h = '<div class="card"><p style="margin:0;font-size:13px"><b>Could not read the OFP:</b> ' + esc(e && e.message || e) + '</p></div>'; }
   try { if (d) { window.OFPHL.setDoc(null); d.destroy(); } } catch (e2) {}
   if (h == null) paintWx(); else show(h);
+}
+
+/* ======================= ROUTE CHART ======================= */
+async function renderChart(v) {
+  v.innerHTML = '<div class="sec">Route Chart</div><div id="rcbox"><div class="card"><p style="margin:0;font-size:13px;color:var(--muted)">Loading the map\u2026</p></div></div>';
+  var box = v.querySelector('#rcbox');
+  try {
+    await loadScript('routechart.js');
+    var haveData = true;
+    try { await loadScript('routechart-data.js'); } catch (e1) { haveData = false; }
+    var D = haveData ? window.RCDATA : null, saved = null;
+    try { saved = JSON.parse(localStorage.getItem(window.FP && window.FP.AOA_KEY || 'orca_aoa') || 'null'); } catch (e2) {}
+    if (!v.isConnected) return;
+    var M = window.RouteChart.build(F, W, D && D.ap, window.FP && window.FP.FM, saved);
+    if (M.pts.length < 2) { box.innerHTML = '<div class="card"><p style="margin:0;font-size:13px">No route points were read from this OFP, so there is no chart.</p></div>'; return; }
+    window.RouteChart.mount(box, M, D);
+  } catch (e) { box.innerHTML = '<div class="card"><p style="margin:0;font-size:13px"><b>Could not draw the chart:</b> ' + esc(e && e.message || e) + '</p></div>'; }
 }
 
 /* ======================= ALTERNATE ======================= */
