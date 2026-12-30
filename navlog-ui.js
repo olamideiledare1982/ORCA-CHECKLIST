@@ -1589,14 +1589,19 @@ function renderPre() {
       (G.extraReason ? '<div class="pnote"><b>EXTRA fuel reason:</b> ' + esc(G.extraReason) + '</div>' : '') +
       (G.lclApt && G.lclApt.length ? '<h4 style="margin:12px 0 4px">Local airports (LCL APT)</h4><table class="kv fl"><tr><th>Apt</th><th class="r">NM</th><th class="r">Time</th><th class="r">Fuel</th></tr>' + G.lclApt.map(function (a) { return '<tr><td class="mono">' + esc(a.apt) + '</td><td class="r">' + a.dist + '</td><td class="r">' + esc(a.time) + '</td><td class="r">' + P1(a.fuel) + '</td></tr>'; }).join('') + '</table>' : '') };
   }
+  var ecp = G.etopsAnalysis && G.etopsAnalysis.cps && G.etopsAnalysis.cps.length ? G.etopsAnalysis.cps : null;
+  if (ecp) {
+    TS.efuel = ptile('efuel', 'ETOPS FUEL', '<span class="psp one">' + ecp.map(function (c) { return '<span><small>CP-' + c.n + ' REQ</small><b>' + (c.fuelReq != null ? P1(c.fuelReq) : '---') + '</b></span>'; }).join('') + '</span><span class="pfoot">Critical fuel \u00b7 k lb</span>');
+    C.efuel = { inner: ecp.map(function (c) { return cpCard(c).replace('class="card cpc"', 'class="cpc"'); }).join('') };
+  }
   // Text sections
   TS.disp = ptile('disp', 'DISPATCH', '<span class="pcnt">' + (basL.length ? 'Release basis · ' + basL.length + ' line' + (basL.length === 1 ? '' : 's') : 'Release basis') + '</span>');
   TS.mel = ptile('mel', 'MEL / PLACARD', '<span class="pcnt' + (melL.length ? ' am' : ' dim') + '">' + cnt(melL.length, 'item') + '</span>', melL.length);
   TS.rem = ptile('rem', 'REMARKS', '<span class="pcnt' + (remL.length ? '' : ' dim') + '">' + cnt(remL.length, 'line') + '</span>');
   TS.sys = ptile('sys', 'SYSTEM INFO', '<span class="pcnt' + (sysL.length ? '' : ' dim') + '">' + cnt(sysL.length, 'line') + '</span>');
   if (window.OFPHL) { TS.wx = ptile('wx', 'WX & NOTAMS', '<span class="pcnt dim">TAF \u00b7 NOTAM</span>'); C.wx = { inner: '<div id="pwx"></div>' }; }
-  var TITLE = { wx: 'Weather and NOTAMs', pinit: 'FMC Load', wts: 'Weights', route: 'Routing', fuel: 'Fuel', disp: 'Dispatch', mel: 'MEL / Placard', rem: 'Dispatcher remarks', sys: 'System info' };
-  var rows = [['disp', 'mel'], ['wx'], ['rem', 'sys'], ['route'], ['pinit'], ['wts'], ['fuel']], anyOpen = false;
+  var TITLE = { wx: 'Weather and NOTAMs', pinit: 'FMC Load', wts: 'Weights', route: 'Routing', fuel: 'Fuel', efuel: 'ETOPS fuel', disp: 'Dispatch', mel: 'MEL / Placard', rem: 'Dispatcher remarks', sys: 'System info' };
+  var rows = [['disp', 'mel'], ['wx'], ['rem', 'sys'], ['route'], ['pinit'], ['wts'], ['fuel'], ['efuel']], anyOpen = false;
   o += '<div class="pcall"><button type="button" data-pcall="1"' + (Object.keys(opened).some(function (k) { return opened[k]; }) || ftOpen() ? '' : ' hidden') + '>Collapse all</button></div>';
   rows.forEach(function (r) {
     var ks = r.filter(function (k) { return TS[k] && C[k]; });
