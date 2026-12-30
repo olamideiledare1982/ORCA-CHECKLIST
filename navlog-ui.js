@@ -1509,9 +1509,9 @@ function renderPre() {
     var nSteps = vertical.length;
     function pcell(f, l) {
       var ed = cur[f] !== ofp[f];
-      return '<span class="pcell"><small>' + l + '</small><input type="text" inputmode="' + (f === 'zfw' || f === 'rsv' || f === 'ci' ? 'none' : 'text') + '"' + (f === 'zfw' || f === 'rsv' ? ' data-kp="dec"' : f === 'ci' ? ' data-kp="int"' : '') + ' data-pi="' + f + '" readonly value="' + esc(cur[f]) + '" placeholder="---" class="' + (ed ? 'ed' : '') + '"><button class="undo' + (ed ? ' show' : '') + '" data-piundo="' + f + '" aria-label="Restore OFP value">OFP ' + esc(ofp[f] || '---') + '</button></span>';
+      return '<span class="pcell"><small>' + l + '</small><input type="text" inputmode="' + (f === 'zfw' || f === 'rsv' || f === 'ci' ? 'none' : 'text') + '"' + (f === 'zfw' || f === 'rsv' ? ' data-kp="dec"' : f === 'ci' ? ' data-kp="int"' : '') + ' data-pi="' + f + '" readonly value="' + esc(cur[f]) + '" placeholder="---" style="width:' + (Math.max(String(cur[f] == null ? '' : cur[f]).length, 3) + 0.5) + 'ch" class="' + (ed ? 'ed' : '') + '"><button class="undo' + (ed ? ' show' : '') + '" data-piundo="' + f + '" aria-label="Restore OFP value">OFP ' + esc(ofp[f] || '---') + '</button></span>';
     }
-    var perfBody = '<div class="psp one pi pcells">' + pcell('zfw', 'ZFW') + pcell('rsv', 'RES') + pcell('crz', 'CRZ ALT') + pcell('ci', 'CI') + '<span class="pcell"><small>STEP</small><b>2000</b></span></div><div class="pnote">ZFW and RES in k lb.</div>' + rdNote;
+    var perfBody = '<div class="psp one pi pcells">' + pcell('zfw', 'ZFW') + pcell('rsv', 'RES') + pcell('crz', 'CRZ ALT') + pcell('ci', 'CI') + '<span class="pcell"><small>STEP</small><b>2000</b></span></div><div class="pnote fmhint">ZFW and RES in k lb.</div>' + rdNote;
     var lwP = wt && wt.LW && wt.LW.planned ? wt.LW.planned : null;
     var dz = window.FmcLoad.zfwShift(piCtx.zfw0, cur.zfw, ofp.zfw);   // a saved ZFW edit shifts the weights below
     var w0 = window.FmcLoad.weights(towP, lwP, taxi, 0), wS = window.FmcLoad.weights(towP, lwP, taxi, dz);
