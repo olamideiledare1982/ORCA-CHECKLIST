@@ -249,6 +249,12 @@
     background:var(--surface);color:var(--dim);font:700 11px var(--ui);text-align:center;letter-spacing:.04em}
   .chip small{display:block;font:9px var(--mono);margin-top:2px;letter-spacing:0}
   .chip.full{color:var(--done);border-color:rgba(0,212,160,.5)}
+  .chip.sd{flex:0 0 auto;color:var(--done);border-style:dashed;border-color:rgba(0,212,160,.5)}
+  /* finished Planning / Preflight sections fold to one line (wide layouts) or lose their chip (narrow) */
+  .card.fold{cursor:pointer}
+  .card.fold>:not(.ch){display:none}
+  .card.fold .ch:after{content:"\2713\00a0done\00a0\00a0\00b7\00a0\00a0tap to open";margin-left:auto;font:10px var(--mono);color:var(--done);white-space:nowrap}
+  .layout.c1 .card.fold{display:none}
   .chip.isWp{border-color:rgba(240,165,0,.6);color:var(--wp)}
   .chip.on{color:#fff;background:var(--head);border-color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
   .layout.c1 .card:not(.on){display:none}
@@ -272,6 +278,8 @@
   .fb b.dim{color:var(--dim)}
   .flt{display:none !important}
   @media (max-width:760px){body.onnav.navflt .brand,body.onnav.navflt #idxBtn,body.onnav.navflt #status{display:none}}
+  /* with a flight loaded the Nav Log "ORCA" button is the way in, so the bottom ORCA tab steps aside */
+  body.navflt #nav-new{display:none}
   #view-nav{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:6px;background:#0b1118}
   #view-nav[hidden]{display:none !important}
   .ofpfile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -870,6 +878,7 @@
       b.textContent = SHORT[id];
       bar.appendChild(b);
     });
+    var sdb = el("button", "chip sd", "\u2713 Show done"); sdb.hidden = true; bar.appendChild(sdb);
     L.parentNode.insertBefore(bar, L);
     chips[pi] = bar;
   });
@@ -910,14 +919,30 @@
     Array.prototype.forEach.call(chips[pi].children, function(b, i){ b.classList.toggle("on", i === k); });
   }
 
+  var AUTOFOLD = {ppd:1, pp:1};
   function updateChips(){
+    var changed = false;
     cards.forEach(function(list, pi){
+      var nFold = 0;
       list.forEach(function(c, k){
+        var id = c.id.replace("card-", "");
         var n = c.querySelectorAll(".item").length, d = c.querySelectorAll(".item.done").length;
-        var b = chips[pi].children[k];
-        b.classList.toggle("full", n > 0 && d === n);
+        var full = n > 0 && d === n, b = chips[pi].children[k];
+        b.classList.toggle("full", full);
+        if(!AUTOFOLD[id]) return;
+        if(!full) delete c.dataset.open;
+        var fold = full && !c.dataset.open;
+        if(fold) nFold++;
+        if(c.classList.contains("fold") !== fold){ c.classList.toggle("fold", fold); changed = true; }
+        b.hidden = fold;
       });
+      var sd = chips[pi].lastChild; if(sd) sd.hidden = !nFold;
+      if(cards[pi][active[pi]] && chips[pi].children[active[pi]].hidden){
+        for(var j = 0; j < list.length; j++) if(!chips[pi].children[j].hidden){ setActive(pi, j); break; }
+        changed = true;
+      }
     });
+    return changed;
   }
 
   function showTab(n){
@@ -936,7 +961,7 @@
     var done = cur.querySelectorAll(".item.done").length;
     document.getElementById("fill").style.width = (all ? done/all*100 : 0) + "%";
     if(wpCountEl) wpCountEl.textContent = "#" + (wpCount + 1);
-    updateChips();
+    if(updateChips()) fit();
   }
 
   function clear(scope){
@@ -948,6 +973,10 @@
   chips.forEach(function(bar, pi){
     bar.addEventListener("click", function(e){
       var b = e.target.closest(".chip"); if(!b) return;
+      if(b.classList.contains("sd")){
+        cards[pi].forEach(function(c){ if(c.classList.contains("fold")) c.dataset.open = "1"; });
+        updateChips(); fit(); return;
+      }
       setActive(pi, +b.dataset.k); fit(); save();
     });
   });
@@ -962,6 +991,8 @@
       if(rb.dataset.reset === "cbg" && !document.body.classList.contains("paged")) clear(document.getElementById("card-cbg2"));
       save(); progress(); return;
     }
+    var fc = e.target.closest(".card.fold");
+    if(fc){ fc.dataset.open = "1"; updateChips(); fit(); return; }
     var el_ = e.target.closest(".item");
     if(!el_) return;
     var id = el_.dataset.id;
@@ -1078,7 +1109,7 @@
     h += '<p class="sub" style="margin-top:18px"><a href="selftest.html" style="color:var(--ual)">Self-test: check flight plan PDFs</a></p>';
     if(!navTab("nav")) h += '<p class="sub" style="margin-top:12px">Nav Log pages are available once an OFP is loaded.</p>';
     h += '<p class="sub" id="idxVer" style="margin-top:6px">Version: checking…</p>';
-    h += '<div class="row" style="margin-top:8px"><button class="it" id="idxChk">Check for update</button><button class="it" id="idxFix">Repair app<small>clears the app cache and reloads; your saved entries stay</small></button></div><div class="row" style="margin-top:8px"><button class="it" id="idxWipe">Clear ALL data on this device<small>deletes every entry, saved flight plans and settings; cannot be undone</small></button></div><p class="sub" id="idxSto" style="margin-top:8px"></p><p class="sub" id="idxMsg" style="margin-top:6px"></p>';
+    h += '<div class="row" style="margin-top:8px"><button class="it" id="idxChk">Check for update</button><button class="it" id="idxFix">Repair app<small>clears the app cache and reloads; your saved entries stay</small></button></div><div class="row" style="margin-top:8px"><button class="it" id="idxRstO">Reset ORCA checklist<small>unticks every item and brings back finished sections</small></button><button class="it" id="idxRstN"' + (window.NavLog && window.NavLog.canReset && window.NavLog.canReset() ? '' : ' disabled') + '>Reset Nav Log<small>clears ATA, fuel, ticks and notes for this flight; the OFP stays</small></button></div><div class="row" style="margin-top:8px"><button class="it" id="idxWipe">Clear ALL data on this device<small>deletes every entry, saved flight plans and settings; cannot be undone</small></button></div><p class="sub" id="idxSto" style="margin-top:8px"></p><p class="sub" id="idxMsg" style="margin-top:6px"></p>';
     ov.innerHTML = h + '</div>';
     try{ if(window.orcaStorageStatus) window.orcaStorageStatus(function(t){ var e = document.getElementById("idxSto"); if(e) e.textContent = t; }); }catch(e){}
     try{
@@ -1101,6 +1132,8 @@
       }).catch(function(){ msg.textContent = "Could not check (no signal?)."; });
       return;
     }
+    if(bt && bt.id === "idxRstO"){ if(window.confirm("Reset the ORCA checklist?\n\nThis unticks every item.") && window.orcaResetChecks){ window.orcaResetChecks(); close(); } return; }
+    if(bt && bt.id === "idxRstN"){ if(!bt.disabled && window.NavLog && window.NavLog.resetEntries && window.NavLog.resetEntries()) close(); return; }
     if(bt && bt.id === "idxWipe"){ if(window.orcaWipeAll) window.orcaWipeAll(); return; }
     if(bt && bt.id === "idxFix"){
       msg.textContent = "Repairing…";

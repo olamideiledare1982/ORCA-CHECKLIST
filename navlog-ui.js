@@ -718,6 +718,13 @@ function profileSvg() {
 /* ======================= ETOPS ======================= */
 /* One critical point: OFP fuel table in k lb, margin per column, governing case, optional FOB check. */
 function cpNum(x) { return /^\d+$/.test(x) ? parseInt(x, 10) : null; }
+function cpGov(c) {   // index of the alternate whose column sets the required fuel for this CP
+  var tot = null;
+  c.rows.forEach(function (r) { if (!r.header && /TOTAL/.test(r.label)) tot = r.values.map(cpNum); });
+  if (!tot || tot.length !== c.alts.length * 2) return -1;
+  var g = -1; tot.forEach(function (t, i) { if (t != null && (g < 0 || t > tot[g])) g = i; });
+  return g < 0 ? -1 : g >> 1;
+}
 function cpCard(c) {
   var nAlt = c.alts.length, nCol = nAlt * 2;
   var tot = null, fuelRows = [], infoRows = [], seenHdr = false;
@@ -1368,6 +1375,7 @@ api.mountPre = function (host) {
     var ca = preRoot.querySelector('[data-pcall]'); if (ca) ca.hidden = !any && !ftOpen();
     if (tb.dataset.pcall != null) window.dispatchEvent(new Event('ptilesclose'));
     if (tb.dataset.tile === 'wx' && m.wx) wxInPre();
+    if (tb.dataset.tile === 'efuel' && m.efuel) efuelTafs();
     if (tb.dataset.tile && m[tb.dataset.tile]) { var op = preRoot.querySelector('[data-panel="' + tb.dataset.tile + '"]'); if (op && op.scrollIntoView) op.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   });
   renderPre();
@@ -1591,8 +1599,16 @@ function renderPre() {
   }
   var ecp = G.etopsAnalysis && G.etopsAnalysis.cps && G.etopsAnalysis.cps.length ? G.etopsAnalysis.cps : null;
   if (ecp) {
-    TS.efuel = ptile('efuel', 'ETOPS FUEL', '<span class="psp one">' + ecp.map(function (c) { return '<span><small>CP-' + c.n + ' REQ</small><b>' + (c.fuelReq != null ? P1(c.fuelReq) : '---') + '</b></span>'; }).join('') + '</span><span class="pfoot">Critical fuel \u00b7 k lb</span>');
-    C.efuel = { inner: ecp.map(function (c) { return cpCard(c).replace('class="card cpc"', 'class="cpc"'); }).join('') };
+    var EA0 = G.etopsAnalysis, ic4 = function (x) { return String(x || '').split('/')[0].slice(0, 4); }, en = ic4(EA0.entryAirport), ex = ic4(EA0.exitAirport),
+      alts = (EA0.windows || []).map(function (w) { return ic4(w.apt); }).filter(function (a, k, l) { return a && l.indexOf(a) === k; }),
+      seg = (en || ex) ? '<span class="psp one" style="margin-bottom:8px"><span style="color:var(--accent)"><small style="color:inherit">ENTRY</small><b>' + esc(en || '--') + '</b></span><span style="color:var(--warn)"><small style="color:inherit">ETOPS ALT</small><b>' + (alts.length ? esc(alts.join(' ')) : '--') + '</b></span><span style="color:var(--accent)"><small style="color:inherit">EXIT</small><b>' + esc(ex || '--') + '</b></span></span>' : '';
+    TS.efuel = ptile('efuel', 'ETOPS FUEL', seg + '<span class="psp one">' + ecp.map(function (c) { var gi = cpGov(c), al = (c.alts || []).map(function (x, k) { var a = esc(String(x).replace(/^CP-/, '').split('/')[0].slice(0, 4)); return k === gi ? '<u style="font-weight:700">' + a + '</u>' : a; }); return '<span><small>CP-' + c.n + ' REQ</small><b>' + (c.fuelReq != null ? P1(c.fuelReq) : '---') + '</b>' + (al.length ? '<small style="color:var(--warn)">' + al.join(' \u00b7 ') + '</small>' : '') + '</span>'; }).join('') + '</span><span class="pfoot">Critical fuel \u00b7 k lb \u00b7 alternates for each CP \u00b7 underlined sets the fuel</span>');
+    var EA = G.etopsAnalysis;
+    C.efuel = { inner:
+      '<table class="kv">' + (G.header.sys && G.header.sys.etopsMinutes ? tr('ETOPS', esc(G.header.sys.etopsMinutes) + ' minute', 'mono') : '') + (G.header.sys && G.header.sys.etopsChain ? tr('Alternates', esc(G.header.sys.etopsChain), 'mono') : '') + tr('ETOPS entry airport', esc(EA.entryAirport || '--'), 'mono') + tr('ETOPS exit airport', esc(EA.exitAirport || '--'), 'mono') + '</table>' +
+      (EA.windows && EA.windows.length ? '<h4 style="margin:12px 0 4px">Earliest / latest arrival at ETOPS alternates</h4><table class="kv"><tr><th>Airport</th><th>Status</th><th class="r">Earliest</th><th class="r">Latest</th></tr>' + EA.windows.map(function (w) { return '<tr><td class="mono">' + esc(w.apt) + '</td><td>' + esc(w.status) + '</td><td class="r">' + esc(w.from) + 'Z</td><td class="r">' + esc(w.to) + 'Z</td></tr>'; }).join('') + '</table>' : '') +
+      ecp.map(function (c) { return '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">' + cpCard(c).replace('class="card cpc"', 'class="cpc"').replace('<details class="cpd">', '<details class="cpd" open>') + '</div>'; }).join('') +
+      (EA.windows && EA.windows.length && window.OFPHL ? '<h4 style="margin:16px 0 6px">TAF at the required times</h4><div id="etafs"><p style="color:var(--muted);font-size:13px;margin:0">Reading the TAFs from the saved OFP\u2026</p></div>' : '') };
   }
   // Text sections
   TS.disp = ptile('disp', 'DISPATCH', '<span class="pcnt">' + (basL.length ? 'Release basis · ' + basL.length + ' line' + (basL.length === 1 ? '' : 's') : 'Release basis') + '</span>');
@@ -1612,7 +1628,9 @@ function renderPre() {
   if (C.pinit) o += '<div class="fmcpage card' + (store.get('navlog:fmnotes') !== 0 ? '' : ' nonotes') + '" data-fmcpage><h2 class="fmch">FMC LOAD</h2>' + C.pinit.inner + '</div>';
   box.innerHTML = o; try { rsvRecalc(); } catch (eR) {}
   if (opened.wx) wxInPre();
+  if (opened.efuel) efuelTafs();
 }
+function efuelTafs() { var E = F && F.etopsAnalysis; if (preRoot && E && E.windows && E.windows.length && window.OFPHL && preRoot.querySelector('#etafs')) etopsTafs(preRoot, E); }
 function wxInPre() { var c = preRoot && preRoot.querySelector('#pwx'); if (c && window.OFPHL) renderWx(c, true); }
 api.viewPdf = viewPdf;
 api.hasPdf = function () { var k = pdfKey(); return k ? pdfdb.get(k).then(function (r) { return !!r; }).catch(function () { return false; }) : Promise.resolve(false); };
@@ -1620,6 +1638,12 @@ api.reset = function () {
   ['navlog:pinit', RSV_KEY].forEach(function (k) { store.del(k); });
   store.set('navlog:blank', 1);
   F = null; ST = null; KEY = null; piCtx = null; rsvCtx = null; showEmpty();
+};
+api.canReset = function () { return !!(F && ST); };
+api.resetEntries = function () {
+  if (!F || !ST) return false;
+  if (!confirm('Reset the Nav Log?\n\nThis clears all ATA, fuel, checklist ticks and notes for this flight. The OFP stays loaded.')) return false;
+  var off2 = ST.off; ST = newState(); ST.off = off2; saveState(); renderTab(); return true;
 };
 api.load = function (p) { p.navlogs.forEach(function (l, n) { l._n = n; }); TAB = 'nav'; setFlight(p, false); };
 api.loadFile = loadPdf;
