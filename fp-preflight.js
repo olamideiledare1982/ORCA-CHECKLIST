@@ -122,7 +122,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     var C = mkCard("Flight");
     var preSeg = el("div", "preseg full"); var flightBtn = el("button", "btn big", "Flight"); var fmsBtn = el("button", "btn big", "FMS Data"); var diffBtn = el("button", "btn big", "Differences"); var fmcBtn = el("button", "btn big", "FMC Load"); diffBtn.setAttribute("aria-pressed", "false");
     flightBtn.setAttribute("aria-pressed", "true"); fmsBtn.setAttribute("aria-pressed", "false");
-    preSeg.appendChild(flightBtn); preSeg.appendChild(diffBtn); preSeg.appendChild(fmcBtn); viewPre.appendChild(preSeg);
+    preSeg.appendChild(flightBtn); preSeg.appendChild(fmcBtn); preSeg.appendChild(diffBtn); viewPre.appendChild(preSeg);
     var diffOn = lsGet("orca_pre_diff") === "1", fmcOn = lsGet("orca_pre_fmc") === "1" && !diffOn;
     var fltIn = inp({ maxlength: "12", autocapitalize: "characters", "aria-label": "Flight number", placeholder: "---" });
     var depIn = inp({ maxlength: "4", autocapitalize: "characters", "aria-label": "Departure", placeholder: "---" });

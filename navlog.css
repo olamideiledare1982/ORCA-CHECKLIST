@@ -556,3 +556,14 @@ table.kv.wt th.r:nth-child(2),table.kv.wt td.r:nth-child(2){padding-left:10px}
 .rpt .rtb td b{font-size:24px}
 .rpt .rtb em{font-size:11px}
 .rpt .rtb .rp{font-size:12px}
+
+.pre .fmcpage.nonotes .fmhint{display:none}
+.pre .pih [data-fmnotes]{margin-right:8px}
+.cpall .cpc{padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
+.cpall .cpc:first-of-type{border-top:0;margin-top:0;padding-top:0}
+
+.pre .fmroute{margin-top:6px}
+.pre .fmroute summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);padding:6px 0;list-style:none}
+.pre .fmroute summary::before{content:'\25b8  '}
+.pre .fmroute[open] summary::before{content:'\25be  '}
+.pre .fmroute .route{margin:4px 0 8px}

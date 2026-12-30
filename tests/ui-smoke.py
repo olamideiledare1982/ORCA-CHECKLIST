@@ -40,6 +40,18 @@ try:
                 check(not pg.locator('#preBrief >> css=[data-tile=pinit]').is_visible(), name + ': Flight tiles still visible on the FMC Load page')
                 txt = pan.inner_text()
                 check(not BAD.search(txt), name + ': FMC LOAD shows undefined/NaN')
+                # Filed route: collapsed by default, opens in the ROUTE step
+                if pan.locator('.fmroute').count():
+                    check(pan.locator('.fmroute .route').is_hidden(), name + ': filed route should start collapsed')
+                    pan.locator('.fmroute summary').click()
+                    check(pan.locator('.fmroute .route').is_visible() and len(pan.locator('.fmroute .route').inner_text()) > 20, name + ': filed route did not open')
+                    pan.locator('.fmroute summary').click()
+                # Notes toggle hides the hint lines under the steps and remembers it
+                check(pan.locator('.fmhint:visible').count() > 0, name + ': FMC LOAD notes should be on by default')
+                pan.locator('[data-fmnotes]').click()
+                check(pan.locator('.fmhint:visible').count() == 0, name + ': Notes off did not hide the step notes')
+                pan.locator('[data-fmnotes]').click()
+                check(pan.locator('.fmhint:visible').count() > 0, name + ': Notes on did not bring the step notes back')
                 order = [s.get_attribute('data-fmstep') for s in pan.locator('[data-fmstep]').all()]
                 want = ['ident', 'route', 'winds', 'steps', 'rwy', 'perf', 'tko', 'rings'] + (['cpd'] if etops else [])
                 if etops is not None: check(order == want, '%s: step order %s, wanted %s' % (name, order, want))
