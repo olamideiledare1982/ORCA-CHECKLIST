@@ -135,6 +135,14 @@
   .wpbtn:active{background:rgba(240,165,0,.18)}
   .rbtn{font:700 10px var(--mono);letter-spacing:.05em;color:var(--dim);background:none;
     border:1px solid var(--border2);border-radius:4px;padding:7px 10px;min-height:32px}
+  .cabtn{font:700 10px var(--mono);letter-spacing:.05em;color:var(--done);background:none;margin-left:auto;
+    border:1px solid rgba(0,212,160,.45);border-radius:4px;padding:7px 10px;min-height:32px;white-space:nowrap}
+  .cabtn:active{background:rgba(0,212,160,.15)}
+  .cabtn+.rbtn,.cabtn+.wpbtn{margin-left:0}
+  .otools[hidden]{display:none}
+  .otools{display:flex;justify-content:flex-end;gap:6px;flex:none;margin:0 0 6px}
+  .zb{font:700 12px var(--mono);color:var(--dim);background:var(--surface);border:1px solid var(--border2);border-radius:4px;min-width:34px;min-height:32px;padding:0 8px;white-space:nowrap}
+  .zb[aria-pressed=true]{color:var(--done);border-color:rgba(0,212,160,.5)}
   .rbtn:active{color:#fff;border-color:var(--blue);background:rgba(0,119,200,.15)}
 
   .item{display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:36px;cursor:pointer;
@@ -198,6 +206,7 @@
   .layout .note{font-size:.82em;padding:.3em .7em}
   .layout .note.plain{font-size:.9em}
   .layout .src{font-size:.75em;padding:.2em .7em}
+  .layout .cabtn{font-size:.7em;padding:.2em .5em;min-height:0;line-height:1.2}
   .layout .wpbtn,.layout .rbtn{font-size:.78em;padding:.4em .6em;min-height:28px}
   .layout table.dev{font-size:.95em}
   .layout table.dev th,.layout table.dev td{padding:.25em .5em}
@@ -220,6 +229,7 @@
   .pill{margin-left:auto;flex:none;font:700 10px var(--mono);letter-spacing:.08em;padding:7px 10px;border-radius:999px;
     border:1px solid var(--border2);color:var(--dim);white-space:nowrap}
   .pill::before{content:"\25CF";margin-right:6px}
+  .pill.dotonly{padding:7px 9px}.pill.dotonly::before{margin-right:0}
   .pill.wait{color:var(--wp);border-color:rgba(240,165,0,.5)}
   .pill.ok{color:var(--done);border-color:rgba(0,212,160,.6);background:var(--done-bg)}
   .pill.bad{color:#ff6b6b;border-color:rgba(255,107,107,.6)}
@@ -253,7 +263,8 @@
   /* finished Planning / Preflight sections fold to one line (wide layouts) or lose their chip (narrow) */
   .card.fold{cursor:pointer}
   .card.fold>:not(.ch){display:none}
-  .card.fold .ch:after{content:"\2713\00a0done\00a0\00a0\00b7\00a0\00a0tap to open";margin-left:auto;font:10px var(--mono);color:var(--done);white-space:nowrap}
+  .card.fold .cabtn{display:none}
+  .card.fold .ch:after{content:"\002713\0000a0done\0000a0\0000a0\0000b7\0000a0\0000a0tap to open";margin-left:auto;font:10px var(--mono);color:var(--done);white-space:nowrap}
   .layout.c1 .card.fold{display:none}
   .chip.isWp{border-color:rgba(240,165,0,.6);color:var(--wp)}
   .chip.on{color:#fff;background:var(--head);border-color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
@@ -278,6 +289,8 @@
   .fb b.dim{color:var(--dim)}
   .flt{display:none !important}
   @media (max-width:760px){body.onnav.navflt .brand,body.onnav.navflt #idxBtn,body.onnav.navflt #status{display:none}}
+  /* narrow Nav Log: flight, route and times move into the Nav Log's own slim rows, so the summary strip steps aside */
+  @media (max-width:520px){body.onnav.navflt .fbar{display:none}}
   /* with a flight loaded the Nav Log "ORCA" button is the way in, so the bottom ORCA tab steps aside */
   body.navflt #nav-new{display:none}
   #view-nav{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:6px;background:#0b1118}
@@ -366,6 +379,15 @@
   .ftile .fgrid small{display:block;font-size:10px;color:var(--dim);letter-spacing:.05em}
   .ftile .fgrid b{font-family:var(--mono);font-size:16px}
   .ftile .fpill{justify-self:end;font-family:var(--mono);font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+  .ftile.mini{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:10px}
+  .ftile.mini .fband{order:2;gap:0}.ftile.mini .fbl,.ftile.mini .fgrid,.ftile.mini .fdate{display:none}
+  .ftile.mini .frt b{font-size:16px}.ftile.mini .fbr{font-size:12px}
+  .dfleet .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;min-width:0}
+  .dfleet .btn .fid{font-size:15px;font-weight:800;letter-spacing:.02em}
+  .dfleet .btn small{font-size:9.5px;font-weight:600;color:var(--dim);letter-spacing:.03em;text-transform:none}
+  .dfleet .btn.ofp{border-color:rgba(0,212,160,.7);box-shadow:inset 0 0 0 1px rgba(0,212,160,.35)}
+  .dfleet .btn.ofp .fid:after{content:" \25cf";color:var(--done);font-size:9px;vertical-align:2px}
+  .dleg{margin:6px 2px 0}.ofpdot{color:var(--done)}
   .fpill.early{color:#7cc7ff}.fpill.late{color:var(--wp)}.fpill.ontime{color:var(--done)}
   .ftx{margin-left:auto;background:transparent;border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:20px;line-height:1;width:34px;height:34px}
   .card[hidden]{display:none}
@@ -834,6 +856,7 @@
         card.id = "card-" + sec.id;
         var h = el("div", "ch");
         h.appendChild(el("span", "ct", sec.title));
+        var ca = el("button", "cabtn", "\u2713 ALL"); ca.dataset.checkall = sec.id; ca.title = "Check every item in this section"; h.appendChild(ca);
         if(sec.wp){
           var b = el("button", "wpbtn"); b.id = "wpReset";
           b.innerHTML = 'NEXT WPT <span id="wpn"></span> ↺';
@@ -878,6 +901,9 @@
       b.textContent = SHORT[id];
       bar.appendChild(b);
     });
+    var otl = el("div", "otools");
+    otl.innerHTML = '<button class="zb" data-z="out" aria-label="Smaller text">A&minus;</button><button class="zb" data-z="in" aria-label="Larger text">A+</button><button class="zb" data-z="hd" aria-pressed="true" aria-label="Hide finished sections">Hide done</button>';
+    L.parentNode.insertBefore(otl, L);
     var sdb = el("button", "chip sd", "\u2713 Show done"); sdb.hidden = true; bar.appendChild(sdb);
     L.parentNode.insertBefore(bar, L);
     chips[pi] = bar;
@@ -905,6 +931,9 @@
     var L = pages[tab]; if(!L) return;
     var w = window.innerWidth;
     document.body.classList.remove("paged");
+    if(zoomLv > 1){   // zoomed: one section at a time, bigger text, scrolls instead of shrinking
+      setMode(L,"c1"); document.body.classList.add("paged"); L.style.setProperty("--fs", (15 * zoomLv) + "px"); return;
+    }
     if(w >= 900 && tryFit(L,"c3",15,9.5)) return;
     if(w >= 460 && tryFit(L,"c2",15,9.5)) return;
     setMode(L,"c1");
@@ -913,13 +942,20 @@
     while(fs > 10 && L.scrollHeight > L.clientHeight + 1){ fs -= 0.25; L.style.setProperty("--fs", fs + "px"); }
   }
 
+  function syncTools(){
+    document.querySelectorAll('.zb[data-z="hd"]').forEach(function(t){ t.setAttribute("aria-pressed", hideDone ? "true" : "false"); });
+    document.querySelectorAll('.zb[data-z="out"]').forEach(function(t){ t.style.opacity = zoomLv <= ZSTEPS[0] ? ".4" : "1"; });
+    document.querySelectorAll('.zb[data-z="in"]').forEach(function(t){ t.style.opacity = zoomLv >= ZSTEPS[ZSTEPS.length - 1] ? ".4" : "1"; t.textContent = zoomLv > 1 ? "A+ " + Math.round(zoomLv * 100) + "%" : "A+"; });
+  }
   function setActive(pi, k){
     active[pi] = k;
     cards[pi].forEach(function(c, i){ c.classList.toggle("on", i === k); });
     Array.prototype.forEach.call(chips[pi].children, function(b, i){ b.classList.toggle("on", i === k); });
   }
 
-  var AUTOFOLD = {ppd:1, pp:1};
+  var AUTOFOLD = {ppd:1, pp:1, enr:1, est:1};   // Waypoint, Exiting and Additional stay visible
+  var hideDone = true, zoomLv = 1, ZSTEPS = [1, 1.15, 1.3, 1.5];
+  try{ hideDone = localStorage.getItem("orca_hidedone") !== "0"; zoomLv = +localStorage.getItem("orca_zoom") || 1; }catch(e){}
   function updateChips(){
     var changed = false;
     cards.forEach(function(list, pi){
@@ -931,7 +967,7 @@
         b.classList.toggle("full", full);
         if(!AUTOFOLD[id]) return;
         if(!full) delete c.dataset.open;
-        var fold = full && !c.dataset.open;
+        var fold = hideDone && full && !c.dataset.open;
         if(fold) nFold++;
         if(c.classList.contains("fold") !== fold){ c.classList.toggle("fold", fold); changed = true; }
         b.hidden = fold;
@@ -951,6 +987,7 @@
     tabs.forEach(function(t,i){ t.setAttribute("aria-selected", i === n ? "true" : "false"); });
     document.getElementById("ref").textContent = PAGES[n].ref;
     chips.forEach(function(c,i){ c.hidden = (i !== n); });
+    document.querySelectorAll(".otools").forEach(function(o,i){ o.hidden = (i !== n); });
     setActive(n, active[n]);
     progress(); fit();
   }
@@ -991,6 +1028,18 @@
       if(rb.dataset.reset === "cbg" && !document.body.classList.contains("paged")) clear(document.getElementById("card-cbg2"));
       save(); progress(); return;
     }
+    var ca = e.target.closest("[data-checkall]");
+    if(ca){
+      var cd = document.getElementById("card-" + ca.dataset.checkall), its = cd.querySelectorAll(".item"), allOn = its.length && cd.querySelectorAll(".item.done").length === its.length;
+      its.forEach(function(it){ if(allOn){ delete state[it.dataset.id]; it.classList.remove("done"); } else { state[it.dataset.id] = 1; it.classList.add("done"); } });
+      save(); progress(); return;
+    }
+    var zb = e.target.closest(".zb");
+    if(zb){
+      if(zb.dataset.z === "hd"){ hideDone = !hideDone; try{ localStorage.setItem("orca_hidedone", hideDone ? "1" : "0"); }catch(x){} cards.forEach(function(l){ l.forEach(function(c){ delete c.dataset.open; }); }); }
+      else { var zi = Math.max(0, ZSTEPS.indexOf(zoomLv)); zi = Math.max(0, Math.min(ZSTEPS.length - 1, zi + (zb.dataset.z === "in" ? 1 : -1))); zoomLv = ZSTEPS[zi]; try{ localStorage.setItem("orca_zoom", String(zoomLv)); }catch(x){} }
+      syncTools(); updateChips(); fit(); return;
+    }
     var fc = e.target.closest(".card.fold");
     if(fc){ fc.dataset.open = "1"; updateChips(); fit(); return; }
     var el_ = e.target.closest(".item");
@@ -1009,7 +1058,7 @@
   // Used by the global Reset All (second script below).
   window.orcaResetChecks = function(){ pages.forEach(clear); wpCount = 0; save(); progress(); };
 
-  showTab(tab);
+  syncTools(); showTab(tab);
   window.addEventListener("resize", fit);
   window.addEventListener("orcashown", function(){
     document.getElementById("ref").textContent = PAGES[tab].ref;
@@ -1042,12 +1091,12 @@
       try{ reg.update(); document.addEventListener("visibilitychange", function(){ if(!document.hidden) reg.update(); }); window.addEventListener("pageshow", function(){ reg.update(); }); setInterval(function(){ if(!document.hidden) reg.update(); }, 300000); }catch(e){}
       return navigator.serviceWorker.ready;
     }).then(function(){
-      if(!status.onclick){ status.textContent = "OFFLINE READY"; status.className = "pill ok"; }
+      if(!status.onclick){ status.textContent = ""; status.title = "Ready for offline"; status.setAttribute("aria-label","Ready for offline"); status.className = "pill ok dotonly"; }
     }).catch(function(){
-      status.textContent = "NOT OFFLINE"; status.className = "pill bad";
+      status.textContent = "NOT READY FOR OFFLINE"; status.removeAttribute("title"); status.removeAttribute("aria-label"); status.className = "pill bad";
     });
   }else{
-    status.textContent = "NOT OFFLINE"; status.className = "pill bad";
+    status.textContent = "NOT READY FOR OFFLINE"; status.removeAttribute("title"); status.removeAttribute("aria-label"); status.className = "pill bad";
   }
 })();
 </script>

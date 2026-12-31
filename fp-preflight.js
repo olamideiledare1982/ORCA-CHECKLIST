@@ -278,6 +278,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       [fltIn, depIn, arrIn, tIn.out, tIn.inn].forEach(function(i){ i.addEventListener("input", refresh); i.addEventListener("change", refresh); });
       apSel.addEventListener("change", refresh);
       window.addEventListener("navlogloaded", function(){ setTimeout(refresh, 0); });
+      FP.ftile = ft;
       viewPre.insertBefore(ft, C.wrap); paintOpen(); refresh();
     })();
     var preBrief = document.createElement("div"); preBrief.id = "preBrief"; viewPre.appendChild(preBrief);
@@ -413,18 +414,28 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
         r("Taxi", t.lim[0]) + r("Takeoff", t.lim[1]) + r("Landing", t.lim[2]) + r("ZFW", t.lim[3]) + r("Wingspan", t.ws) + r("180&deg; Turn", t.tn) + '</tbody></table></div>' + (addOne(id).rest || "") + (addOne(id).pit || "") + HOLDH + FLARE +
         '<div class="dnote">Reference copy of the 757/767 Differences card (19 SEP 25, 756DIFF). Max limit weights in thousands of pounds. The card and the Flight Manual govern.</div>';
     }
-    var dSeg = el("div", "preseg full"); var dMine = el("button", "btn", ""); var dAll = el("button", "btn", "All types"); dSeg.appendChild(dMine); dSeg.appendChild(dAll);
+    var dSeg = el("div", "preseg full dfleet"), dBtns = {};
+    FM.airplanes.concat([{ id: "all", name: "All types" }]).forEach(function(a){
+      var b = el("button", "btn"); b.type = "button"; b.dataset.fleet = a.id;
+      b.innerHTML = '<span class="fid">' + (a.id === "all" ? "All" : a.id) + '</span><small>' + (a.id === "all" ? "types" : String(a.name).replace(/^(\d{3})-?/, "$1-").replace(/\s.*$/, "")) + '</small>';
+      b.addEventListener("click", function(){ lsSet("orca_diff_sel", a.id); dView(); });
+      dSeg.appendChild(b); dBtns[a.id] = b;
+    });
+    var dLeg = el("div", "dnote dleg"); dLeg.hidden = true;
     var dbox = document.createElement("div"), dwrap = document.createElement("div"), dall = document.createElement("div");
-    dall.innerHTML = dh; D.body.appendChild(dSeg); D.body.appendChild(dbox); dbox.appendChild(dwrap); dbox.appendChild(dall);
+    dall.innerHTML = dh; D.body.appendChild(dSeg); D.body.appendChild(dLeg); D.body.appendChild(dbox); dbox.appendChild(dwrap); dbox.appendChild(dall);
     function dView(){
-      var showAll = lsGet("orca_diff_all") === "1", id = apSel.value;
-      dMine.textContent = "My aircraft (" + id + ")";
-      dMine.setAttribute("aria-pressed", showAll ? "false" : "true"); dAll.setAttribute("aria-pressed", showAll ? "true" : "false");
+      var sv = lsGet("orca_diff_sel"), all0 = lsGet("orca_diff_all") === "1";
+      var pick = sv && (sv === "all" || DT[sv]) ? sv : (all0 ? "all" : apSel.value), showAll = pick === "all", id = showAll ? apSel.value : pick;
+      var ofp = (lsJSON(AOA_KEY) || {}).of;
+      Object.keys(dBtns).forEach(function(k){
+        dBtns[k].setAttribute("aria-pressed", k === pick ? "true" : "false");
+        dBtns[k].classList.toggle("ofp", !!ofp && k === ofp);
+      });
+      dLeg.hidden = !(ofp && DT[ofp]); dLeg.innerHTML = ofp && DT[ofp] ? '<span class="ofpdot">\u25cf</span> ' + ofp + ' is the type on the loaded OFP' : "";
       dwrap.innerHTML = oneHTML(id); dwrap.style.display = showAll ? "none" : ""; dall.style.display = showAll ? "" : "none";
     }
-    dMine.addEventListener("click", function(){ lsSet("orca_diff_all", "0"); dView(); });
-    dAll.addEventListener("click", function(){ lsSet("orca_diff_all", "1"); dView(); });
-    apSel.addEventListener("change", dView); window.addEventListener("apsync", dView);
+    apSel.addEventListener("change", function(){ lsDel("orca_diff_sel"); dView(); }); window.addEventListener("apsync", dView);
     dView();
     D.wrap.classList.add("full"); viewPre.appendChild(D.wrap); FP.diffWrap = D.wrap;
     D.body.addEventListener("click", function(e){
@@ -458,6 +469,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       preBrief.classList.toggle("full", fmcOn);
       try{ if(window.NavLog && window.NavLog.setFmc) window.NavLog.setFmc(fmcOn); }catch(e){}
       F.wrap.hidden = !open || diffOn || fmcOn; C.wrap.hidden = open || diffOn || fmcOn; preBrief.hidden = (open || diffOn) && !fmcOn; D.wrap.hidden = !diffOn; FP.etpRings.hidden = !diffOn;
+      if(FP.ftile) FP.ftile.classList.toggle("mini", diffOn);
     }
     function saveRoute(){
       var any = Object.keys(r).some(function(k){ return r[k].trim(); });
@@ -528,7 +540,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     window.ofpApply = function(d){
       ofpb = {}; ["flight", "dep", "arr", "out", "off", "on", "inn"].forEach(function(k){ if(d[k] != null && d[k] !== "") ofpb[k] = String(d[k]); }); lsSet(OB_KEY, JSON.stringify(ofpb));
       function put(i, v){ if(v == null || v === "") return; i.value = String(v); i.dispatchEvent(new Event("input")); }
-      put(fltIn, d.flight); put(depIn, d.dep); put(arrIn, d.arr);
+      put(fltIn, d.flight); put(depIn, d.dep); put(arrIn, d.arr); lsDel("orca_diff_sel");
       put(tIn.out, d.out); put(tIn.off, d.off); put(tIn.on, d.on); put(tIn.inn, d.inn);
       if(d.ap && FM.airplanes.some(function(a){ return a.id === d.ap; })){ var oo = lsJSON(AOA_KEY) || {}; oo.of = d.ap; lsSet(AOA_KEY, JSON.stringify(oo)); apSel.value = d.ap; apSel.dispatchEvent(new Event("change")); }
       // FMS data is never filled from the OFP: typing it is the pilot's own cross-check against the plan.

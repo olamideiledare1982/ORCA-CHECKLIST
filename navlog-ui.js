@@ -370,13 +370,22 @@ function reportHtml(nx, lp, ub) {
   var minArr = b ? b.farLb + b.altLb : null;
   for (var i = nx + 1; i < W.length; i++) if (!W[i].pseudo) { th = i; break; }
   function pos(w) { var q = ((w.latStr || '') + ' ' + (w.lonStr || '')).trim(); return q ? '<span class="rp">' + esc(q) + '</span>' : ''; }
+  // MFL columns MC, DIST and TIME for the leg into this fix
+  function leg(w) {
+    if (!w) return '';
+    var q = [];
+    if (w.mc && w.mc !== '---') q.push('MC ' + w.mc);
+    if (w.zoneDist) q.push(w.zoneDist + ' NM');
+    if (w.zoneMin) q.push(w.zoneMin + ' min');
+    return q.length ? '<span class="rp lg">' + esc(q.join(' \u00b7 ')) + '</span>' : '';
+  }
   // No fuel entered yet: assume fuel is as planned (difference 0), labelled 'plan' rather than 'est'
   var noFuel = lastFueled() < 0, EST = noFuel ? 'plan' : 'est';
   function est(i) { return W[i].fuel != null ? W[i].fuel + (Cc.d[i] != null ? Cc.d[i] : 0) : null; }
   function vsPlan(x) { return (x > 0 ? '+' : x < 0 ? '\u2212' : '') + (Math.round(Math.abs(x) / 100) / 10).toFixed(1) + ' vs plan'; }
   // LAST row always has a fuel: what you typed at that fix, else the estimate there (plan plus your last difference), else plan
   function lastFuelCell(w, i, fobv, dfv) {
-    if (fobv != null) return '<td>' + fk(fobv) + '<em class="' + (dfv == null ? '' : dfv >= 0 ? 'mok' : 'mlo') + '">' + (dfv == null ? 'POS' : vsPlan(dfv)) + '</em></td>';
+    if (fobv != null) return '<td>' + fk(fobv) + '<em class="' + (dfv == null ? '' : dfv >= 0 ? 'mok' : 'mlo') + '">' + (dfv == null ? 'POS' : 'plan ' + fk(w.fuel) + ' \u00b7 ' + (dfv > 0 ? '+' : dfv < 0 ? '\u2212' : '') + (Math.round(Math.abs(dfv) / 100) / 10).toFixed(1)) + '</em></td>';
     var e = w && i >= 0 ? est(i) : null;
     if (e == null) return '<td>' + dash + '<em>POS</em></td>';
     var dd = Cc.d[i] != null ? Cc.d[i] : 0;
@@ -389,14 +398,14 @@ function reportHtml(nx, lp, ub) {
   var dE = est(last), dCls = dE != null && minArr != null ? (dE < minArr ? 'mbd' : 'mok') : '';
   var out = '<div class="rpt"><div class="rh2"><span>' + esc((h.callsign || '') + ' POS REPORT') + '</span><small>Z</small></div>' +
     '<table class="rtb"><tr><th>FIX</th><th>TIME</th><th>FUEL</th></tr>' +
-    '<tr class="rls"><td><b>' + (pw ? esc(pw.ident) : dash) + '</b>' + (pw ? pos(pw) : '') + '<em>LAST</em></td><td>' + (pw && pp.ata ? esc(pp.ata) : dash) + '<em>ATA</em></td>' +
+    '<tr class="rls"><td><b>' + (pw ? esc(pw.ident) : dash) + '</b>' + (pw ? pos(pw) + leg(pw) : '') + '<em>LAST</em></td><td>' + (pw && pp.ata ? esc(pp.ata) : dash) + '<em>' + (pw && pp.ata ? 'ETA ' + esc(fmtZ(C.planAbs(W, ST, h.offZ, lp)).replace('Z', '')) + ' \u00b7 ATA' : 'ATA') + '</em></td>' +
       lastFuelCell(pw, lp, fob, df) + '</tr>' +
-    '<tr class="rto"><td><b>' + esc(W[nx].ident) + '</b>' + pos(W[nx]) + '<em>TO</em></td>' + tmCell('nx', 'ETA') + fuCell(nx, EST) + '</tr>' +
-    (th >= 0 ? '<tr><td><b>' + esc(W[th].ident) + '</b>' + pos(W[th]) + '<em>NEXT</em></td>' + tmCell('th', 'ETA') + fuCell(th, EST) + '</tr>' : '') +
-    (last > nx ? '<tr><td><b>' + esc(h.arr.icao) + '</b><em>DEST</em></td>' + tmCell('de', 'ETA') + fuCell(last, minArr != null ? EST + ' \u00b7 min ' + fk(minArr) : EST, dCls) + '</tr>' : '') +
-    '</table><div class="ent"><div><label for="sAta">ATA Z</label><input type="text" class="bx at" id="sAta" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" placeholder="now" aria-label="ATA Z"></div>' +
+    '<tr class="rto"><td><b>' + esc(W[nx].ident) + '</b>' + pos(W[nx]) + leg(W[nx]) + '<em>TO</em></td>' + tmCell('nx', 'ETA') + fuCell(nx, EST) + '</tr>' +
+    (th >= 0 ? '<tr><td><b>' + esc(W[th].ident) + '</b>' + pos(W[th]) + leg(W[th]) + '<em>NEXT</em></td>' + tmCell('th', 'ETA') + fuCell(th, EST) + '</tr>' : '') +
+    (last > nx ? '<tr><td><b>' + esc(h.arr.icao) + '</b>' + leg(W[last]) + '<em>DEST</em></td>' + tmCell('de', 'ETA') + fuCell(last, minArr != null ? EST + ' \u00b7 min ' + fk(minArr) : EST, dCls) + '</tr>' : '') +
+    '</table><div class="dk"><div class="ent"><div><label for="sAta">ATA Z</label><input type="text" class="bx at" id="sAta" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" placeholder="now" aria-label="ATA Z"></div>' +
     '<div><label for="sFob">POS FUEL</label><input type="text" class="bx" id="sFob" inputmode="none" readonly data-kp="fuel" maxlength="6" placeholder="k lb" aria-label="POS FUEL k lb"></div></div>' +
-    '<button class="pbtn rpass" data-passcard="1">\u2713 ' + (nx === 0 ? 'Airborne ' : 'Pass ') + esc(W[nx].ident) + '</button>' + (ub ? '<div class="ul">' + ub + '</div>' : '') + '</div>';
+    '<button class="pbtn rpass" data-passcard="1">\u2713 ' + (nx === 0 ? 'Airborne ' : 'Pass ') + esc(W[nx].ident) + '</button></div>' + (ub ? '<div class="ul">' + ub + '</div>' : '') + '</div>';
   return out;
 }
 // Airborne for the first time: switch to the position report (the in-flight view) once; the person can still open the full list
@@ -408,7 +417,10 @@ function autoReport() {
 function renderHdr() {
   var el = $('#mfhd'); if (!el) return;
   var h = F.header, air = !!ST.pass[0];
-  if (air && !ST.hdrOpen) { el.innerHTML = '<button class="mfc" data-hdrtog="1"><b>' + esc(h.callsign || h.flightKey) + '</b><span>' + esc(h.dep.icao) + ' \u2192 ' + esc(h.arr.icao) + '</span><span class="sm">' + esc(h.type) + ' \u00b7 ' + esc(h.tail) + '</span><i>\u25be</i></button>'; }
+  if (air && !ST.hdrOpen) { var rt0 = (F.atc && F.atc.route) || '';
+    el.innerHTML = '<button class="mfc" data-hdrtog="1"><b>' + esc(h.callsign || h.flightKey) + '</b><span>' + esc(h.dep.icao) + ' \u2192 ' + esc(h.arr.icao) + '</span><span class="sm">' + esc(h.type) + ' \u00b7 ' + esc(h.tail) + '</span><i>\u25be</i>' +
+      '<span class="mfx"><span>' + esc(h.dateLocal) + ' \u00b7 ' + esc(h.dep.iata) + '/' + esc(h.arr.iata) + ' \u00b7 RLS ' + esc(h.release) + (F.routing && F.routing.dist != null ? ' \u00b7 DIST ' + F.routing.dist + ' NM' : '') + '</span>' +
+      '<span>OUT ' + esc(h.outZ) + ' \u00b7 OFF ' + esc(h.offZ) + ' \u00b7 ON ' + esc(h.onZ) + ' \u00b7 IN ' + esc(h.inZ) + '</span>' + (rt0 ? '<span class="mfr">' + esc(rt0) + '</span>' : '') + '</span></button>'; }
   else el.innerHTML = mflHeader() + (air ? '<button class="mfc" data-hdrtog="1"><span>Hide flight log</span><i>\u25b4</i></button>' : '');
 }
 function passCard() {
@@ -1303,7 +1315,7 @@ function updView() {
     var bi = $('#btnIdx'), dot = $('#navDot'); if (!bi || !dot) return;
     bi.addEventListener('click', function () { var m = document.getElementById('idxBtn'); if (m) m.click(); });
     var st = document.getElementById('status'); if (!st) return;
-    function sync() { dot.className = 'sdot ' + (st.classList.contains('ok') ? 'ok' : st.classList.contains('bad') ? 'bad' : 'wait'); dot.title = st.textContent; }
+    function sync() { dot.className = 'sdot ' + (st.classList.contains('ok') ? 'ok' : st.classList.contains('bad') ? 'bad' : 'wait'); dot.title = st.title || st.textContent; }
     new MutationObserver(sync).observe(st, { attributes: true, childList: true, characterData: true, subtree: true }); sync();
   }
   wire();
@@ -1602,7 +1614,7 @@ function renderPre() {
     var EA0 = G.etopsAnalysis, ic4 = function (x) { return String(x || '').split('/')[0].slice(0, 4); }, en = ic4(EA0.entryAirport), ex = ic4(EA0.exitAirport),
       alts = (EA0.windows || []).map(function (w) { return ic4(w.apt); }).filter(function (a, k, l) { return a && l.indexOf(a) === k; }),
       seg = (en || ex) ? '<span class="psp one" style="margin-bottom:8px"><span style="color:var(--accent)"><small style="color:inherit">ENTRY</small><b>' + esc(en || '--') + '</b></span><span style="color:var(--warn)"><small style="color:inherit">ETOPS ALT</small><b>' + (alts.length ? esc(alts.join(' ')) : '--') + '</b></span><span style="color:var(--accent)"><small style="color:inherit">EXIT</small><b>' + esc(ex || '--') + '</b></span></span>' : '';
-    TS.efuel = ptile('efuel', 'ETOPS FUEL', seg + '<span class="psp one">' + ecp.map(function (c) { var gi = cpGov(c), al = (c.alts || []).map(function (x, k) { var a = esc(String(x).replace(/^CP-/, '').split('/')[0].slice(0, 4)); return k === gi ? '<u style="font-weight:700">' + a + '</u>' : a; }); return '<span><small>CP-' + c.n + ' REQ</small><b>' + (c.fuelReq != null ? P1(c.fuelReq) : '---') + '</b>' + (al.length ? '<small style="color:var(--warn)">' + al.join(' \u00b7 ') + '</small>' : '') + '</span>'; }).join('') + '</span><span class="pfoot">Critical fuel \u00b7 k lb \u00b7 alternates for each CP \u00b7 underlined sets the fuel</span>');
+    TS.efuel = ptile('efuel', 'ETOPS FUEL', seg + '<span class="psp one">' + ecp.map(function (c) { var gi = cpGov(c), al = (c.alts || []).map(function (x, k) { var a = esc(String(x).replace(/^CP-/, '').split('/')[0].slice(0, 4)); return k === gi ? '<u style="font-weight:700">' + a + '</u>' : a; }); return '<span><small>CP-' + c.n + ' REQ</small><b style="color:var(--warn)">' + (c.fuelReq != null ? P1(c.fuelReq) : '---') + '</b>' + (al.length ? '<small style="color:var(--warn)">' + al.join(' \u00b7 ') + '</small>' : '') + '</span>'; }).join('') + '</span><span class="pfoot">Critical fuel \u00b7 k lb \u00b7 alternates for each CP \u00b7 underlined sets the fuel</span>');
     var EA = G.etopsAnalysis;
     C.efuel = { inner:
       '<table class="kv">' + (G.header.sys && G.header.sys.etopsMinutes ? tr('ETOPS', esc(G.header.sys.etopsMinutes) + ' minute', 'mono') : '') + (G.header.sys && G.header.sys.etopsChain ? tr('Alternates', esc(G.header.sys.etopsChain), 'mono') : '') + tr('ETOPS entry airport', esc(EA.entryAirport || '--'), 'mono') + tr('ETOPS exit airport', esc(EA.exitAirport || '--'), 'mono') + '</table>' +

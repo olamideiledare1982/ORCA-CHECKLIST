@@ -106,7 +106,7 @@ try:
             t0 = card.inner_text(); check('POS REPORT' in t0 and 'AIRBORNE' in t0.upper() and 'LAST' in t0 and 'DEST' in t0, name + ': position report not shown by default / wrong ground state: ' + t0[:100].replace('\n', ' | '))
             pg.locator('#sAta').evaluate("e=>e.value='0011'"); pg.locator('#nxc [data-passcard]').click(); pg.wait_for_timeout(300)
             pg.locator('#sAta').evaluate("e=>e.value='0014'"); pg.locator('#sFob').evaluate("e=>e.value='100.0'"); pg.locator('#nxc [data-passcard]').click(); pg.wait_for_timeout(300)
-            rt = card.inner_text(); check('0014' in rt and '100.0' in rt and 'vs plan' in rt and 'WIND' not in rt and 'min' in rt and not BAD.search(rt), name + ': position report did not move on after Pass: ' + rt[:160].replace('\n', ' | '))
+            rt = card.inner_text(); check('0014' in rt and '100.0' in rt and re.search(r'plan \d+\.\d \u00b7 [+\u2212]?\d+\.\d', rt) and 'ETA' in rt and 'WIND' not in rt and 'min' in rt and not BAD.search(rt), name + ': position report did not move on after Pass: ' + rt[:160].replace('\n', ' | '))
             pg.locator('#nxc [data-undo]').click(); pg.wait_for_timeout(200); pg.locator('#nxc [data-undo]').click(); pg.wait_for_timeout(200)
             check('AIRBORNE' in card.inner_text().upper(), name + ': Undo did not return to the ground state')
             # opening the list brings back the full Next waypoint card
