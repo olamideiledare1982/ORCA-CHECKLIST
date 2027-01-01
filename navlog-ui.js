@@ -1785,6 +1785,7 @@ api.reset = function () {
   F = null; ST = null; KEY = null; piCtx = null; rsvCtx = null; showEmpty();
 };
 api.canReset = function () { return !!(F && ST); };
+api.loggedCount = function () { var c = 0; try { if (ST && ST.pass) Object.keys(ST.pass).forEach(function (k) { var q = ST.pass[k]; if (q && (q.ata || q.fuel)) c++; }); } catch (e) {} return c; };
 api.resetEntries = function () {
   if (!F || !ST) return false;
   if (!confirm('Reset the Nav Log?\n\nThis clears all ATA, fuel, checklist ticks and notes for this flight. The OFP stays loaded.')) return false;

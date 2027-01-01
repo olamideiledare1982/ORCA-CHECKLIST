@@ -69,6 +69,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
   }
   window.refreshViewBtn = refreshViewBtn;
   ["navlogloaded","navlogerror"].forEach(function(ev){ window.addEventListener(ev, function(){ clearPicker(); setTimeout(refreshViewBtn, 400); }); });
+  window.addEventListener("flightcleared", function(){ setTimeout(refreshViewBtn, 500); });
   document.addEventListener("click", function(e){ var t = e.target; if(t && (t.id === "nav-pre" || t.id === "resetAll" || t.id === "wipeAll")) setTimeout(refreshViewBtn, 500); });
   setTimeout(refreshViewBtn, 800);
   ofpBar.appendChild(ofpBtn); ofpBar.appendChild(ofpView); ofpBar.appendChild(ofpFile);

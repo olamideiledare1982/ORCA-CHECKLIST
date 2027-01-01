@@ -90,10 +90,6 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
 
   // Global Reset All: new flight. Clears ORCA checks, flight number, critical fuel,
   // FMC EO values, HF frequencies and the time fields. Airplane / ETOPS selections stay.
-  var newFlt = el("div", "full newflt");
-  newFlt.appendChild(el("div", "hint", "Starting a new flight? This clears the loaded flight plan and everything pulled from it or entered."));
-  var resetBtn = el("button", "dbtn", "Clear flight plan"); resetBtn.id = "resetAll";
-  newFlt.appendChild(resetBtn);
   // "Clear ALL data" and the storage status now live in the Index sheet (index.html calls these).
   window.orcaStorageStatus = function(cb){
     try{
@@ -117,9 +113,8 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
       setTimeout(done, 1500);
     }catch(e){ done(); }
   };
-  viewPre.appendChild(newFlt);
-  resetBtn.addEventListener("click", function(){
-    if(!window.confirm("Clear the flight plan?\n\nThis clears the ORCA checks, flight number, route and times, FMS data, critical fuel, FMC EO values, HF frequencies, fuel ladder, bingo fuel, time fields, Perf Init and reserve edits, the ETOPS dispatched time and diversion speed, so the screen is empty for the next OFP.\n\nYour recent flights, their PDFs and the times and fuel you entered on them stay on this device, so reopening one brings its entries back. The airplane selection is kept.")) return;
+  // Clear flight plan now lives in the Index sheet (hold to confirm, 10 s Undo); see index.html.
+  function clearNow(){
     if(window.orcaResetChecks) window.orcaResetChecks();
     resetters.forEach(function(f){ try{ f(); }catch(e){} });
     try{ if(navMounted) window.NavLog.reset(); }catch(e){}
@@ -127,7 +122,19 @@ var $ = FP.$, viewPre = FP.viewPre, viewIn = FP.viewIn, viewFuel = FP.viewFuel, 
     try{ localStorage.removeItem(PLAN_KEY); }catch(e){} flightRef.planDist = ""; flightRef.planTime = ""; if(window.preRenderRoute) window.preRenderRoute();
     ofpSt.className = "ofps"; ofpSt.textContent = "Load the United OFP PDF here. It is read on this device and never uploaded. Flight, times, fuel ladder and ETOPS fill in here;";
     refreshStale();
-  });
+  }
+  var clrSnap = null;
+  window.orcaClearFlight = function(){
+    var snap = {};
+    try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); snap[k] = localStorage.getItem(k); } }catch(e){}
+    clrSnap = snap; clearNow();
+    try{ window.dispatchEvent(new Event("flightcleared")); }catch(e){}
+  };
+  window.orcaUndoClear = function(){
+    if(!clrSnap) return false;
+    try{ localStorage.clear(); Object.keys(clrSnap).forEach(function(k){ localStorage.setItem(k, clrSnap[k]); }); }catch(e){ return false; }
+    clrSnap = null; location.reload(); return true;
+  };
 
   (function(){
     // The typed "Fuel Analysis" page is no longer shown (the Nav Log ETOPS tab covers it); its code stays, hidden.

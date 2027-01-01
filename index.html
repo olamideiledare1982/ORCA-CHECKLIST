@@ -553,6 +553,21 @@
   .fmctt{text-align:center;font:700 14px var(--sans);letter-spacing:.4px;line-height:1.2;min-width:0}
   .fmctt small{display:block;font:11px var(--mono);color:var(--dim);letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   body.fmcfocus:has(#view-pre:not([hidden])) .top,body.fmcfocus:has(#view-pre:not([hidden])) #foot,body.fmcfocus #view-pre > .pnote,body.fmcfocus #view-pre > .ofpbar,body.fmcfocus #view-pre > .preseg,body.fmcfocus #view-pre > .ftile,body.fmcfocus #view-pre > .newflt{display:none}
+  #clrov{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+  #clrov[hidden],#undobar[hidden]{display:none}
+  #clrov .cs{width:min(440px,100%);background:#101a24;border-top:1px solid #39506a;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));color:var(--text)}
+  #clrov h3{margin:0 0 10px;font:700 17px var(--sans)}
+  #clrov .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;line-height:1.6;color:#c5d1de}
+  #clrov .cols b{display:block;font:700 10.5px var(--sans);letter-spacing:.6px;margin-bottom:2px}
+  #clrov .cc b{color:#ff8a8a}#clrov .ck b{color:#4fd394}
+  #clrov .cw{margin-top:12px;padding:9px 11px;border-radius:10px;background:rgba(255,159,67,.12);border:1px solid #b9722c;color:#ffb469;font-size:13px;line-height:1.45}
+  #clrov .ckeep{display:block;width:100%;margin-top:14px;height:52px;border-radius:12px;border:0;background:#4cc2ff;color:#04121c;font:700 15px var(--sans)}
+  #clrov .chold{position:relative;display:block;width:100%;margin-top:10px;height:52px;border-radius:12px;border:1.5px solid #b84b4b;background:transparent;color:#ff8a8a;font:700 14px var(--sans);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #clrov .chold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,107,107,.32)}
+  #clrov .chold span{position:relative}
+  #undobar{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:10001;max-width:420px;margin:0 auto;background:#1c2a38;border:1px solid #39506a;border-radius:12px;height:52px;display:flex;align-items:center;justify-content:space-between;padding-left:14px;font:600 14px var(--sans);color:var(--text);overflow:hidden}
+  #undobar button{height:100%;padding:0 18px;border:0;background:transparent;color:#4cc2ff;font:700 14px var(--sans)}
+  #undobar u{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#4cc2ff;transform-origin:left;transition:transform 10s linear}
 </style>
 </head>
 <body>
@@ -595,6 +610,10 @@
 <div class="view" id="view-fuel" hidden></div>
 <div class="view" id="view-new" hidden></div>
 
+<div id="clrov" hidden role="dialog" aria-modal="true" aria-label="Clear flight plan"><div class="cs"><h3 id="clrT">Clear this flight plan?</h3>
+<div class="cols"><div class="cc"><b>CLEARS</b>OFP data and parse<br>Flight no. and times<br>Fuel entries<br>FMC edits<br>Nav Log entries</div><div class="ck"><b>STAYS</b>Airplane type<br>ETOPS choices<br>Settings<br>Saved flights and PDFs</div></div>
+<div class="cw" id="clrW" hidden></div><button class="ckeep" id="clrKeep">Keep flight plan</button><button class="chold" id="clrHold" aria-label="Hold to clear the flight plan"><i></i><span>Hold to clear</span></button></div></div>
+<div id="undobar" hidden role="status"><span>Flight plan cleared</span><button id="undoBtn">Undo</button><u></u></div>
 <footer id="foot">Reference aid only. Verify against current FM 2602 (17 APR 26). Progress saves on this device.</footer>
 <nav class="mainnav" role="tablist" aria-label="Section">
   <button class="tab" role="tab" id="nav-pre" aria-selected="true">Preflight<small>PDF &middot; flight &middot; FMS</small></button>
@@ -1170,7 +1189,7 @@
     h += '<p class="sub" style="margin-top:18px"><a href="selftest.html" style="color:var(--ual)">Self-test: check flight plan PDFs</a></p>';
     if(!navTab("nav")) h += '<p class="sub" style="margin-top:12px">Nav Log pages are available once an OFP is loaded.</p>';
     h += '<p class="sub" id="idxVer" style="margin-top:6px">Version: checking…</p>';
-    h += '<div class="row" style="margin-top:8px"><button class="it" id="idxChk">Check for update</button><button class="it" id="idxFix">Repair app<small>clears the app cache and reloads; your saved entries stay</small></button></div><div class="row" style="margin-top:8px"><button class="it" id="idxRstO">Reset ORCA checklist<small>unticks every item and brings back finished sections</small></button><button class="it" id="idxRstN"' + (window.NavLog && window.NavLog.canReset && window.NavLog.canReset() ? '' : ' disabled') + '>Reset Nav Log<small>clears ATA, fuel, ticks and notes for this flight; the OFP stays</small></button></div><div class="row" style="margin-top:8px"><button class="it" id="idxWipe">Clear ALL data on this device<small>deletes every entry, saved flight plans and settings; cannot be undone</small></button></div><p class="sub" id="idxSto" style="margin-top:8px"></p><p class="sub" id="idxMsg" style="margin-top:6px"></p>';
+    h += '<div class="row" style="margin-top:8px"><button class="it" id="idxChk">Check for update</button><button class="it" id="idxFix">Repair app<small>clears the app cache and reloads; your saved entries stay</small></button></div><div class="grp" style="margin-top:14px"><span>THIS FLIGHT</span></div><div class="row"><button class="it" id="idxClr">Clear flight plan<small>clears the OFP data, entries and FMC edits; you confirm by holding</small></button></div><div class="row" style="margin-top:8px"><button class="it" id="idxRstO">Reset ORCA checklist<small>unticks every item and brings back finished sections</small></button><button class="it" id="idxRstN"' + (window.NavLog && window.NavLog.canReset && window.NavLog.canReset() ? '' : ' disabled') + '>Reset Nav Log<small>clears ATA, fuel, ticks and notes for this flight; the OFP stays</small></button></div><div class="row" style="margin-top:8px"><button class="it" id="idxWipe">Clear ALL data on this device<small>deletes every entry, saved flight plans and settings; cannot be undone</small></button></div><p class="sub" id="idxSto" style="margin-top:8px"></p><p class="sub" id="idxMsg" style="margin-top:6px"></p>';
     ov.innerHTML = h + '</div>';
     try{ if(window.orcaStorageStatus) window.orcaStorageStatus(function(t){ var e = document.getElementById("idxSto"); if(e) e.textContent = t; }); }catch(e){}
     try{
@@ -1181,6 +1200,39 @@
       }).catch(function(){ var e = document.getElementById("idxVer"); if(e) e.textContent = ""; });
     }catch(e){ var e2 = document.getElementById("idxVer"); if(e2) e2.textContent = ""; }
   }
+
+  var clrTm = null, undoTm = null;
+  function clrOv(){ return document.getElementById("clrov"); }
+  function openClr(){
+    var n = 0; try{ n = window.NavLog && window.NavLog.loggedCount ? window.NavLog.loggedCount() : 0; }catch(e){}
+    var f = String((document.getElementById("flt") || {}).value || "").trim(), w = document.getElementById("clrW");
+    document.getElementById("clrT").textContent = f ? "Clear " + f + "?" : "Clear this flight plan?";
+    w.hidden = !n; w.textContent = n ? "You have in-flight entries: " + n + " fix" + (n === 1 ? "" : "es") + " logged with times or fuel. They will be cleared." : "";
+    close(); clrOv().hidden = false; document.getElementById("clrKeep").focus();
+  }
+  function clrStop(){ var h = document.getElementById("clrHold"); if(clrTm){ clearTimeout(clrTm); clrTm = null; } var b = h.querySelector("i"); b.style.transition = "width .15s"; b.style.width = "0"; }
+  function clrStart(){
+    if(clrTm) return; var b = document.getElementById("clrHold").querySelector("i");
+    b.style.transition = "width 1.5s linear"; b.style.width = "100%";
+    clrTm = setTimeout(function(){ clrTm = null; clrStop(); clrOv().hidden = true; if(window.orcaClearFlight) window.orcaClearFlight(); showUndo(); }, 1500);
+  }
+  function showUndo(){
+    var u = document.getElementById("undobar"), bar = u.querySelector("u"); u.hidden = false; clearTimeout(undoTm);
+    bar.style.transition = "none"; bar.style.transform = "scaleX(1)"; void bar.offsetWidth; bar.style.transition = "transform 10s linear"; bar.style.transform = "scaleX(0)";
+    undoTm = setTimeout(function(){ u.hidden = true; }, 10000);
+  }
+  (function(){
+    var h = document.getElementById("clrHold");
+    h.addEventListener("pointerdown", function(e){ e.preventDefault(); clrStart(); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function(t){ h.addEventListener(t, clrStop); });
+    h.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    h.addEventListener("keydown", function(e){ if((e.key === "Enter" || e.key === " ") && !e.repeat){ e.preventDefault(); clrStart(); } });
+    h.addEventListener("keyup", clrStop); h.addEventListener("blur", clrStop);
+    document.getElementById("clrKeep").addEventListener("click", function(){ clrStop(); clrOv().hidden = true; });
+    clrOv().addEventListener("click", function(e){ if(e.target === clrOv()){ clrStop(); clrOv().hidden = true; } });
+    document.getElementById("undoBtn").addEventListener("click", function(){ clearTimeout(undoTm); if(window.orcaUndoClear) window.orcaUndoClear(); });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !clrOv().hidden){ clrStop(); clrOv().hidden = true; } });
+  })();
   document.getElementById("idxBtn").addEventListener("click", function(){ build(); ov.hidden = false; });
   ov.addEventListener("click", function(e){
     if(e.target === ov || e.target.id === "idxX") return close();
@@ -1195,6 +1247,7 @@
     }
     if(bt && bt.id === "idxRstO"){ if(window.confirm("Reset the ORCA checklist?\n\nThis unticks every item.") && window.orcaResetChecks){ window.orcaResetChecks(); close(); } return; }
     if(bt && bt.id === "idxRstN"){ if(!bt.disabled && window.NavLog && window.NavLog.resetEntries && window.NavLog.resetEntries()) close(); return; }
+    if(bt && bt.id === "idxClr"){ openClr(); return; }
     if(bt && bt.id === "idxWipe"){ if(window.orcaWipeAll) window.orcaWipeAll(); return; }
     if(bt && bt.id === "idxFix"){
       msg.textContent = "Repairing…";
