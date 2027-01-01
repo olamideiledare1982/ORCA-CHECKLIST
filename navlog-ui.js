@@ -361,6 +361,28 @@ function renderCard() {
     el.innerHTML = '<div class="top"><div><div class="k">Status</div><div class="v mok">Arrived</div><div class="s">All waypoints passed</div></div><div class="btns">' + ub + '</div></div>';
   }
 }
+/* Fuel tracking for the position report. At each passed fix with a POS FUEL entry: difference = POS FUEL minus OFP planned fuel there.
+   Minutes = shortfall divided by the OFP planned flow of the next leg (burn into the next fix / its minutes). An estimate: FOM 4.40.4 says tell Dispatch when fuel is short of plan by more than 15 min of endurance at a fix. */
+function fuelTrack() {
+  var pts = [];
+  for (var i = 0; i < W.length; i++) {
+    var p = ST.pass[i];
+    if (!p || p.fuel === '' || p.fuel == null || isNaN(+p.fuel) || W[i].fuel == null) continue;
+    pts.push({ i: i, d: +p.fuel - W[i].fuel });
+  }
+  if (!pts.length) return null;
+  var cur = pts[pts.length - 1], mins = null;
+  for (var j = cur.i + 1; j < W.length; j++) {
+    var n = W[j]; if (n.pseudo) continue;
+    if (n.zbo && +n.zoneMin) mins = Math.round(Math.abs(cur.d) / (n.zbo / +n.zoneMin));
+    break;
+  }
+  var prev = pts.length > 1 ? pts[pts.length - 2].d : null;
+  var tr = prev == null ? null : (cur.d - prev > 200 ? 'up' : cur.d - prev < -200 ? 'dn' : 'st');
+  var lvl = cur.d >= 0 ? 'ok' : (mins != null && mins > 15 ? 'bd' : 'lo');
+  return { cur: cur.d, mins: mins, tr: tr, lvl: lvl, hist: pts.slice(-4).map(function (q) { return q.d; }) };
+}
+function dK(d) { return (d > 0 ? '+' : d < 0 ? '\u2212' : '') + (Math.round(Math.abs(d) / 100) / 10).toFixed(1); }
 /* Position report card, shown in place of the Next waypoint card when you collapse the waypoint list. A small log table, one row per fix:
    LAST (your ATA and POS fuel against plan), TO and NEXT (ETA and estimated fuel), destination (ETA, estimated fuel, minimum arrival fuel).
    Estimated fuel = OFP planned fuel at the fix plus your last entered difference from plan; until you enter a fuel it assumes fuel is as planned and labels the figure "plan". Times are filled by refreshDynamic (data-prx). */
@@ -396,7 +418,14 @@ function reportHtml(nx, lp, ub) {
   var pp = lp >= 0 ? (ST.pass[lp] || {}) : {}, pw = lp >= 0 ? W[lp] : null;
   var fob = pw && pp.fuel !== '' && pp.fuel != null && !isNaN(+pp.fuel) ? +pp.fuel : null, df = fob != null && pw.fuel != null ? fob - pw.fuel : null;
   var dE = est(last), dCls = dE != null && minArr != null ? (dE < minArr ? 'mbd' : 'mok') : '';
-  var out = '<div class="rpt"><div class="rh2"><span>' + esc((h.callsign || '') + ' POS REPORT') + '</span><small>Z</small></div>' +
+  var ft = fuelTrack(), badge = '', banner = '', strip = '';
+  if (ft) {
+    var ar = ft.tr === 'up' ? '\u2197' : ft.tr === 'dn' ? '\u2198' : ft.tr === 'st' ? '\u2192' : '';
+    badge = '<span class="fbg ' + ft.lvl + '" title="POS FUEL against OFP planned fuel">' + (ft.cur >= 0 ? '\u25b2 ' : '\u25bc ') + dK(ft.cur) + (ft.mins != null ? ' \u00b7 ' + ft.mins + ' min' : '') + (ar ? ' <i class="' + ft.tr + '">' + ar + '</i>' : '') + '</span>';
+    if (ft.cur < 0 && ft.mins != null) banner = '<div class="fbn ' + ft.lvl + '">' + ft.mins + ' min short of plan \u00b7 ' + (ft.lvl === 'bd' ? 'tell Dispatch (FOM 4.40.4)' : 'Dispatch call at 15 min') + '</div>';
+    if (ft.hist.length > 1) strip = '<div class="fhs"><span>Last ' + ft.hist.length + ' fixes</span>' + ft.hist.map(function (x) { return '<b class="' + (x >= 0 ? 'mok' : 'mlo') + '">' + dK(x) + '</b>'; }).join(' \u203a ') + '</div>';
+  } else if (lastFueled() < 0) badge = '<span class="fbg gy">no fuel entered</span>';
+  var out = '<div class="rpt"><div class="rh2"><span>' + esc((h.callsign || '') + ' POS REPORT') + '</span>' + badge + '</div>' + banner + strip +
     '<table class="rtb"><tr><th>FIX</th><th>TIME</th><th>FUEL</th></tr>' +
     '<tr class="rls"><td><b>' + (pw ? esc(pw.ident) : dash) + '</b>' + (pw ? pos(pw) + leg(pw) : '') + '<em>LAST</em></td><td>' + (pw && pp.ata ? esc(pp.ata) : dash) + '<em>' + (pw && pp.ata ? 'ETA ' + esc(fmtZ(C.planAbs(W, ST, h.offZ, lp)).replace('Z', '')) + ' \u00b7 ATA' : 'ATA') + '</em></td>' +
       lastFuelCell(pw, lp, fob, df) + '</tr>' +

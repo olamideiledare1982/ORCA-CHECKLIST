@@ -608,3 +608,14 @@ table.kv.wt th.r:nth-child(2),table.kv.wt td.r:nth-child(2){padding-left:10px}
 .cpall>summary i{font-style:normal;color:var(--accent);transition:transform .15s}
 .cpall[open]>summary i{transform:rotate(180deg)}
 .cpall[open]>summary{margin-bottom:8px}
+
+/* Fuel tracking badge, banner and last-fixes strip in the position report */
+.rpt .fbg{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border-radius:999px;padding:3px 9px;font-family:var(--mono);font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--muted)}
+.rpt .fbg.ok{color:var(--good);border-color:var(--good)}.rpt .fbg.lo{color:var(--warn);border-color:var(--warn)}.rpt .fbg.bd{color:var(--bad);border-color:var(--bad)}
+.rpt .fbg i{font-style:normal;font-size:15px}.rpt .fbg i.up{color:var(--good)}.rpt .fbg i.dn{color:var(--warn)}.rpt .fbg i.st{color:var(--muted)}
+.rpt .fbn{padding:5px 12px;font-family:var(--sans);font-size:12.5px;border-top:1px solid var(--line)}
+.rpt .fbn.lo{color:var(--warn)}.rpt .fbn.bd{color:var(--bad);font-weight:700}
+.rpt .fhs{display:flex;gap:7px;align-items:center;white-space:nowrap;padding:5px 12px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12px}
+.rpt .fhs span{font-family:var(--sans);font-size:11px;color:var(--muted);margin-right:2px}
+.rpt .rh2>span:first-child{white-space:nowrap}
+@media (max-width:380px){.rpt .rh2{font-size:12px;gap:6px}.rpt .fbg{font-size:12px;padding:3px 7px}}
