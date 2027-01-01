@@ -41,6 +41,7 @@ try:
             pg.click("#nav-fuel"); pg.wait_for_timeout(500)
             au = pg.evaluate("(()=>{var a=window.NavLog.rclAuto();return a&&[a.auth,a.fix&&a.fix.name]})()")
             check(au == ["gander", "PIDSO"], "auto authority on UAL 36 is Gander / PIDSO", str(au))
+            order = [x.lower() for x in pg.locator(".tgrid .ctile .tt").all_inner_texts()]; check(order.index("rcl window") < order.index("engine out") < order.index("bingo fuel"), "RCL window sits above Engine out and Bingo fuel", str(order))
             tile = pg.locator(".ctile", has_text="RCL window")
             tt = tile.inner_text().lower(); check("suggested" in tt and "pidso" in tt and "tap to confirm" in tt, "tile shows the suggestion before you confirm", tt.replace("\n", " | "))
             tile.click(); pg.wait_for_timeout(300)

@@ -225,6 +225,9 @@
   #idxov .it{border:1px solid var(--border2);background:var(--bg);color:var(--text);border-radius:10px;padding:12px 14px;min-width:110px;font:600 14px/1.2 inherit;text-align:left;cursor:pointer}
   #idxov .it[disabled]{opacity:.4}
   #idxov .it small{display:block;color:var(--dim);font-weight:400;font-size:11px;margin-top:3px}
+  #idxov .fline{margin:0 0 6px;font:700 14px var(--mono);color:var(--ual)}
+  #idxov details.app{margin-top:18px;border-top:1px solid var(--border2);padding-top:10px}
+  #idxov details.app summary{font:700 11px var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase;cursor:pointer}
   #idxov .xb{float:right;border:1px solid var(--border2);background:none;color:var(--dim);border-radius:8px;padding:6px 10px;cursor:pointer}
   .pill{margin-left:auto;flex:none;font:700 10px var(--mono);letter-spacing:.08em;padding:7px 10px;border-radius:999px;
     border:1px solid var(--border2);color:var(--dim);white-space:nowrap}
@@ -1185,8 +1188,8 @@
 (function(){
   var G = [
     ["Preflight", "nav-pre", [["Flight","PDF, times, brief cards, dispatch, MEL, remarks"],["Differences","757/767 card, max holding speeds, ETOPS rings"]]],
-    ["Nav Log", "nav-nav", [["Nav Log","nav"],["Fuel","fuel"],["Route","route"],["ETOPS","etops"]]],
-    ["Calc", "nav-fuel", [["Bug speeds",""],["Time remaining",""],["Engine out driftdown",""],["Holding speed",""],["Bingo fuel",""]]],
+    ["Nav Log", "nav-nav", [["Nav Log","nav"],["Fuel","fuel"],["Route + Chart","route"],["ETOPS","etops"]]],
+    ["Calc", "nav-fuel", [["Bug speeds",""],["Time remaining",""],["RCL window",""],["Engine out driftdown",""],["Holding speed",""],["Bingo fuel",""]]],
     ["ORCA", "nav-new", [["ORCA Checklist",""]]]
   ];
   var VIEW = { "nav-pre": "view-pre", "nav-nav": "view-nav", "nav-fuel": "view-fuel", "nav-new": "view-new" };
@@ -1216,21 +1219,30 @@
       for(var j = 0; j < bs.length; j++) if(bs[j].textContent.trim().toLowerCase() === tl && vis(bs[j])){ bs[j].click(); break; }
     }, 60);
   }
+  function flightLine(){
+    var t = ""; try{ var hd = window.NavLog && window.NavLog.header && window.NavLog.header(); if(hd && hd.callsign) t = hd.callsign + (hd.dep && hd.arr ? "  " + hd.dep.icao + " \u2192 " + hd.arr.icao : ""); }catch(e){}
+    if(!t){ var f = String((document.getElementById("flt") || {}).value || "").trim(); if(f) t = f; }
+    return t ? '<p class="fline">' + t.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</p>' : '';
+  }
+  function thisFlight(){
+    return '<div class="grp"><span>THIS FLIGHT</span></div><div class="row"><button class="it" id="idxClr">Clear flight plan<small>clears the OFP data, entries and FMC edits; you confirm by holding</small></button><button class="it" id="idxRstN"' + (window.NavLog && window.NavLog.canReset && window.NavLog.canReset() ? '' : ' disabled') + '>Reset Nav Log<small>clears ATA, fuel, ticks and notes; the OFP stays</small></button><button class="it" id="idxRstO">Reset ORCA checklist<small>unticks every item</small></button></div>';
+  }
   function build(){
     var cur = ""; Object.keys(VIEW).forEach(function(k){ var e = document.getElementById(k); if(e && e.getAttribute("aria-selected") === "true") cur = k; });
-    var h = '<div class="sheet"><button class="xb" id="idxX">&#10005;</button><h2>Index</h2><p class="sub">Tap any page to go straight to it.</p>';
+    var h = '<div class="sheet"><button class="xb" id="idxX">&#10005;</button><h2>Index</h2>' + flightLine() + '<p class="sub">Tap any page to go straight to it.</p>' + thisFlight();
     G.forEach(function(g){
       h += '<div class="grp"><span>' + g[0] + '</span>' + (g[1] === cur ? '<b>&#9679; you are here</b>' : '') + '</div><div class="row">';
       g[2].forEach(function(it){
         var dis = g[1] === "nav-nav" && !navTab(it[1]);
+        if(g[1] === "nav-nav" && it[1] === "etops" && navTab("nav") && dis) return;
         h += '<button class="it" data-tab="' + g[1] + '" data-label="' + it[0] + '" data-key="' + (g[1] === "nav-nav" ? it[1] : "") + '"' + (dis ? " disabled" : "") + '>' + it[0] + (g[1] === "nav-pre" ? '<small>' + it[1] + '</small>' : '') + '</button>';
       });
       h += '</div>';
     });
-    h += '<p class="sub" style="margin-top:18px"><a href="selftest.html" style="color:var(--ual)">Self-test: check flight plan PDFs</a></p>';
     if(!navTab("nav")) h += '<p class="sub" style="margin-top:12px">Nav Log pages are available once an OFP is loaded.</p>';
+    h += '<details class="app"><summary>App</summary><p class="sub" style="margin-top:10px"><a href="selftest.html" style="color:var(--ual)">Self-test: check flight plan PDFs</a></p>';
     h += '<p class="sub" id="idxVer" style="margin-top:6px">Version: checking…</p>';
-    h += '<div class="row" style="margin-top:8px"><button class="it" id="idxChk">Check for update</button><button class="it" id="idxFix">Repair app<small>clears the app cache and reloads; your saved entries stay</small></button></div><div class="grp" style="margin-top:14px"><span>THIS FLIGHT</span></div><div class="row"><button class="it" id="idxClr">Clear flight plan<small>clears the OFP data, entries and FMC edits; you confirm by holding</small></button></div><div class="row" style="margin-top:8px"><button class="it" id="idxRstO">Reset ORCA checklist<small>unticks every item and brings back finished sections</small></button><button class="it" id="idxRstN"' + (window.NavLog && window.NavLog.canReset && window.NavLog.canReset() ? '' : ' disabled') + '>Reset Nav Log<small>clears ATA, fuel, ticks and notes for this flight; the OFP stays</small></button></div><div class="row" style="margin-top:8px"><button class="it" id="idxWipe">Clear ALL data on this device<small>deletes every entry, saved flight plans and settings; cannot be undone</small></button></div><p class="sub" id="idxSto" style="margin-top:8px"></p><p class="sub" id="idxMsg" style="margin-top:6px"></p>';
+    h += '<div class="row" style="margin-top:8px"><button class="it" id="idxChk">Check for update</button><button class="it" id="idxFix">Repair app<small>clears the app cache and reloads; your saved entries stay</small></button></div><div class="row" style="margin-top:8px"><button class="it" id="idxWipe">Clear ALL data on this device<small>deletes every entry, saved flight plans and settings; cannot be undone</small></button></div><p class="sub" id="idxSto" style="margin-top:8px"></p><p class="sub" id="idxMsg" style="margin-top:6px"></p></details>';
     ov.innerHTML = h + '</div>';
     try{ if(window.orcaStorageStatus) window.orcaStorageStatus(function(t){ var e = document.getElementById("idxSto"); if(e) e.textContent = t; }); }catch(e){}
     try{

@@ -103,13 +103,11 @@ function nextIdx() { for (var i = 0; i < W.length; i++) if (!ST.pass[i] && !W[i]
 function firstOpenIdx() { for (var i = 0; i < W.length; i++) if (!ST.pass[i] && !W[i].pseudo) return i; return -1; }
 
 /* ======================= rendering: shell ======================= */
-var TABS = [];
+var TABS = [], SUBPG = ['alt', 'notes'];
 function buildTabs() {
-  TABS = [['nav', 'Nav Log'], ['fuel', 'Fuel'], ['route', 'Route'], ['chart', 'Route Chart']];
+  TABS = [['nav', 'Nav Log'], ['fuel', 'Fuel'], ['route', 'Route']];
   if (F.etopsAnalysis || F.navlogs[0].events.some(function (e) { return e.type === 'etops' || e.type === 'cp'; })) TABS.push(['etops', 'ETOPS']);
   if (window.OFPHL) TABS.push(['wx', 'Wx & NOTAMs']);
-  if (F.navlogs.length > 1) TABS.push(['alt', 'Alternate']);
-  TABS.push(['notes', 'Remarks & Raw']);
 }
 function renderTop() {
   var h = F.header;
@@ -126,7 +124,7 @@ function renderTop() {
 }
 function showApp() {
   $('#empty').classList.add('hide'); $('#view').classList.remove('hide'); $('#top').classList.remove('hide');
-  if (!TABS.length || !TABS.some(function (t) { return t[0] === TAB; })) TAB = 'nav';
+  if (!TABS.length || (SUBPG.indexOf(TAB) < 0 && !TABS.some(function (t) { return t[0] === TAB; }))) TAB = 'nav';
   document.body.classList.add('navflt');
   renderTop(); renderTab(); host.scrollTo(0, 0);
 }
@@ -143,9 +141,10 @@ function showEmpty(err) {
 }
 function renderTab() {
   var v = $('#view');
-  var fn = { nav: renderNav, fuel: renderFuel, route: renderRoute, chart: renderChart, etops: renderEtops, wx: renderWx, alt: renderAlt, notes: renderNotes }[TAB];
+  var fn = { nav: renderNav, fuel: renderFuel, route: renderRouteAll, chart: renderChart, etops: renderEtops, wx: renderWx, alt: renderAlt, notes: renderNotes }[TAB];
   v.innerHTML = '';
   fn(v);
+  if (SUBPG.indexOf(TAB) >= 0) v.insertAdjacentHTML('afterbegin', '<div class="subbar"><button class="btn" data-tab="' + (TAB === 'alt' ? 'nav' : 'route') + '">\u2039 ' + (TAB === 'alt' ? 'Nav Log' : 'Route') + '</button></div>');
   $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === TAB); });
   if (TAB === 'nav') refreshDynamic();
 }
@@ -328,8 +327,9 @@ function mflLog(log) {
 function renderNav(v) {
   var h = F.header, html = '<div class="mfw">';
   if (F.checks.some(function (c) { return !c.ok; })) {
-    html += '<div class="warnbox"><b>Check this nav log against the PDF.</b> Some self-checks failed (tap “Parse” at the top for detail). Raw text is under “Remarks &amp; Raw”.</div>';
+    html += '<div class="warnbox"><b>Check this nav log against the PDF.</b> Some self-checks failed (tap “Parse” at the top for detail). Raw text is at the bottom of the Route tab.</div>';
   }
+  if (F.navlogs.length > 1) html += '<div class="ctl" style="margin:0 0 8px"><button class="btn" data-tab="alt">Alternate nav log \u203a</button></div>';
   html += '<div id="mfhd"></div>';
   html += '<div class="hfr" id="hfr"></div><div class="nxc" id="nxc"></div><div class="mfe" id="mfe"></div><div class="sumln" id="sumln"></div>';
   html += '<div class="lw' + (ST.logCol ? ' col' : '') + '" id="lw"><div class="lh" data-lcol="1"><span class="t">WAYPOINTS</span><span class="sm" id="lsm"></span><span class="ch">▾</span></div><div class="lb">';
@@ -707,6 +707,12 @@ function renderFuel(v) {
 }
 
 /* ======================= ROUTE ======================= */
+function renderRouteAll(v) {
+  renderRoute(v);
+  var d = document.createElement('div'); d.className = 'rcwrap'; v.appendChild(d);
+  renderChart(d);
+  v.insertAdjacentHTML('beforeend', '<div class="ctl" style="margin:14px 0"><button class="btn" data-tab="notes">Remarks, parse check and raw OFP text \u203a</button></div>');
+}
 function renderRoute(v) {
   var a = F.atc, h = F.header, o = '';
   o += '<div class="grid">';

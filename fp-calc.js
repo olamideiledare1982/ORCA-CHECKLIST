@@ -461,6 +461,7 @@ var DISC = "Reference aid only. The Flight Manual and OFP govern.";
   var fields = el("div", "hint rclct"); b.appendChild(fields);
   b.appendChild(note("If no \u201CRCL RECEIVED\u201D arrives within 15 min of sending, use voice. Source: WOM NAT.30.13\u201319 (17 APR 26). The WOM governs."));
   var R = row("RCL window", "North Atlantic", b, false, true);
+  try{ var tl = grid.querySelectorAll(".ctile"), eo = null; for(var q = 0; q < tl.length; q++) if(tl[q].firstChild && tl[q].firstChild.textContent === "Engine out") eo = tl[q]; if(eo) grid.insertBefore(R.tile, eo); }catch(e){}
 
   function fixList(){ try{ return window.NavLog && window.NavLog.rclFixes ? window.NavLog.rclFixes() : null; }catch(e){ return null; } }
   function fixFor(name){ var l = fixList() || []; for(var i = 0; i < l.length; i++) if(l[i].name === name) return l[i]; return null; }
