@@ -616,7 +616,7 @@ function renderFuel(v) {
   var E = F.etopsAnalysis;
   var o = '<div class="grid"><div><div class="card"><h3>' + P.ladderTitle + '</h3>' + P.ladder + '</div>';
   // ETOPS critical fuel analysis sits right under the fuel ladder
-  if (E && E.cps.length) o += '<div class="card cpall" style="margin-top:12px"><h3>ETOPS critical fuel</h3>' + E.cps.map(function (c) { return cpCard(c).replace('class="card cpc"', 'class="cpc"'); }).join('') + '</div>';
+  if (E && E.cps.length) o += '<details class="card cpall" data-cpfold="1" style="margin-top:12px"' + (cpFoldOpen ? ' open' : '') + '><summary><h3>ETOPS critical fuel</h3><i>\u25be</i></summary>' + E.cps.map(function (c) { return cpCard(c).replace('class="card cpc"', 'class="cpc"'); }).join('') + '</details>';
   o += '</div>';
   if (P.rd) o += '<div class="card"><h3>' + P.rdTitle + '</h3>' + P.rd + '</div>';
   o += '<div>';
@@ -1016,6 +1016,8 @@ function openRecent(key) {
 }
 
 /* ======================= events ======================= */
+var cpFoldOpen = false;   // ETOPS critical fuel card on the Fuel tab: folded closed unless opened (kept while the tab redraws)
+root.addEventListener('toggle', function (e) { var d = e.target; if (d && d.dataset && d.dataset.cpfold != null) cpFoldOpen = d.open; }, true);
 root.addEventListener('click', function (e) {
   var t = e.target.closest('[data-pass],[data-tap],[data-hfopen],[data-orcago],[data-passcard],[data-undo],[data-lcol],[data-hdrtog],[data-tab],[data-opt],[data-note],[data-recent],[data-copy],#btnOpen,#btnChoose,#btnView,#clearRecent,#btnTheme,#chkPill,#offNow,#offPlan,#jumpNext,#clearEntries,#delFlight');
   if (!t) return;
