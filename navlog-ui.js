@@ -1785,6 +1785,7 @@ api.reset = function () {
   F = null; ST = null; KEY = null; piCtx = null; rsvCtx = null; showEmpty();
 };
 api.canReset = function () { return !!(F && ST); };
+api.header = function () { return F ? F.header : null; };
 api.loggedCount = function () { var c = 0; try { if (ST && ST.pass) Object.keys(ST.pass).forEach(function (k) { var q = ST.pass[k]; if (q && (q.ata || q.fuel)) c++; }); } catch (e) {} return c; };
 api.resetEntries = function () {
   if (!F || !ST) return false;

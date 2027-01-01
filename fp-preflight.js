@@ -23,6 +23,12 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
   var pkMounted = false, pkInfo = null, pkNote = "";
   function mountPk(){ if(pkMounted) return; try{ if(window.NavLog && window.NavLog.mountParse){ window.NavLog.mountParse(pkWrap); pkMounted = true; } }catch(e){} }
   [0, 600, 1800, 4000].forEach(function(ms){ setTimeout(mountPk, ms); });
+  function dateNote(h){
+    var MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"], dm = /^(\d{2})([A-Z]{3})(\d{2})$/.exec(String(h.dateLocal || ""));
+    if(!dm) return "OFP loaded";
+    var od = new Date(2000 + +dm[3], MON.indexOf(dm[2]), +dm[1]), now = new Date(), diff = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - od) / 86400000);
+    return Math.abs(diff) > 1 ? "OFP " + h.dateLocal + " \u00B7 not today" : "OFP dated " + (diff === 0 ? "today" : h.dateLocal);
+  }
   function pkPaint(){
     if(!pkInfo){ return; }
     var ok = pkInfo.lvl === "ok" && !/not today/.test(pkNote), t = (ok ? "\u2713 " : pkInfo.hard ? "\u2715 " : "\u26A0 ") + (pkNote || "OFP loaded") + " \u00B7 parse " + pkInfo.passed + "/" + pkInfo.total + (pkInfo.unread ? " \u00B7 " + pkInfo.unread + " not read" : "") + (pkInfo.flagged ? " \u00B7 " + pkInfo.flagged + " flagged" : "") + "  \u203A";
@@ -34,7 +40,10 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
   ofpSt.addEventListener("keydown", function(e){ if(pkInfo && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); pkToggle(); } });
   window.addEventListener("navlogparse", function(ev){
     pkInfo = ev.detail;
-    if(!pkInfo){ pkPage.hidden = true; return; }
+    if(!pkInfo){ pkPage.hidden = true; ofpBar.classList.remove("loaded"); return; }
+    // An OFP restored after a reload does not fire navlogloaded: apply the compact bar and the date check here
+    ofpBar.classList.add("loaded");
+    if(!pkNote){ try{ var h0 = window.NavLog && window.NavLog.header && window.NavLog.header(); if(h0) pkNote = dateNote(h0); }catch(e){} }
     if(pkInfo.open) pkPage.hidden = false;
     pkPaint();
   });
