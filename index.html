@@ -225,6 +225,14 @@
   #idxov .it{border:1px solid var(--border2);background:var(--bg);color:var(--text);border-radius:10px;padding:12px 14px;min-width:110px;font:600 14px/1.2 inherit;text-align:left;cursor:pointer}
   #idxov .it[disabled]{opacity:.4}
   #idxov .it small{display:block;color:var(--dim);font-weight:400;font-size:11px;margin-top:3px}
+  #toldprint{display:none}
+  @page{size:letter;margin:0}
+  @media print{
+    body.toldprint > *:not(#toldprint){display:none !important}
+    body.toldprint #toldprint{display:block !important;position:static;width:8.5in;height:10.99in;margin:0;padding:0;overflow:hidden;background:#fff}
+    body.toldprint #toldprint svg{display:block;width:8.5in;height:11in}
+    html,body.toldprint{margin:0;padding:0;background:#fff}
+  }
   #idxov .fline{margin:0 0 6px;font:700 14px var(--mono);color:var(--ual)}
   #idxov details.app{margin-top:18px;border-top:1px solid var(--border2);padding-top:10px}
   #idxov details.app summary{font:700 11px var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase;cursor:pointer}
@@ -1183,6 +1191,7 @@
 <script src="fp-calc.js"></script>
 <script src="fp-nav.js"></script>
 <script src="fp-oceanic.js"></script>
+<script src="told-card.js"></script>
 
 <script>
 (function(){
@@ -1239,6 +1248,7 @@
       });
       h += '</div>';
     });
+    h += '<div class="grp"><span>PRINT</span></div><div class="row"><button class="it" id="idxTold">Print TOLD card<small>blank, US Letter, two legs per sheet</small></button></div>';
     if(!navTab("nav")) h += '<p class="sub" style="margin-top:12px">Nav Log pages are available once an OFP is loaded.</p>';
     h += '<details class="app"><summary>App</summary><p class="sub" style="margin-top:10px"><a href="selftest.html" style="color:var(--ual)">Self-test: check flight plan PDFs</a></p>';
     h += '<p class="sub" id="idxVer" style="margin-top:6px">Version: checking…</p>';
@@ -1301,6 +1311,7 @@
     if(bt && bt.id === "idxRstO"){ if(window.confirm("Reset the ORCA checklist?\n\nThis unticks every item.") && window.orcaResetChecks){ window.orcaResetChecks(); close(); } return; }
     if(bt && bt.id === "idxRstN"){ if(!bt.disabled && window.NavLog && window.NavLog.resetEntries && window.NavLog.resetEntries()) close(); return; }
     if(bt && bt.id === "idxClr"){ openClr(); return; }
+    if(bt && bt.id === "idxTold"){ close(); if(window.ToldCard) window.ToldCard.print(); return; }
     if(bt && bt.id === "idxWipe"){ if(window.orcaWipeAll) window.orcaWipeAll(); return; }
     if(bt && bt.id === "idxFix"){
       msg.textContent = "Repairing…";

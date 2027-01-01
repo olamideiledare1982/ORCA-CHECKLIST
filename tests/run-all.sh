@@ -11,3 +11,4 @@ python3 tests/ui-wx.py
 python3 tests/ui-clear.py
 python3 tests/ui-chart.py
 python3 tests/ui-rcl.py
+python3 tests/ui-told.py

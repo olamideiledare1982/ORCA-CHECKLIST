@@ -692,3 +692,22 @@ table.kv.wt th.r:nth-child(2),table.kv.wt td.r:nth-child(2){padding-left:10px}
   .lb>.ctl .pz{display:none}
   .lb>.ctl .tog{font-size:12px;padding:0 8px;min-height:32px}
 }
+
+/* FMC LOAD collapsed cards: values in equal columns under their labels, thin dividers; Perf Init colours by kind (blue weight, teal altitude, violet CI) */
+.pre .fmsh .fmsv:has(.fc){display:grid;grid-auto-flow:column;grid-auto-columns:max-content;justify-content:space-between;gap:0;min-width:0}
+.pre .fmsh .fmsv .fc + .fc{border-left:1px solid var(--line);padding-left:7px}
+.pre .fmsh .fmsv .fc{padding-right:7px;white-space:nowrap}
+.pre .fmsh .fmsv .fc:last-child{padding-right:0}
+.pre .fmsh .fmsv .fc em{font-size:15px}
+.pre .fmsh .fmsv .fc.kw small,.pre .fmsh .fmsv .fc.kw em{color:#7fd0ff}
+.pre .fmsh .fmsv .fc.ka small,.pre .fmsh .fmsv .fc.ka em{color:#4fd8c4}
+.pre .fmsh .fmsv .fc.kc small,.pre .fmsh .fmsv .fc.kc em{color:#c4a8ff}
+:host([data-theme="light"]) .pre .fmsh .fmsv .fc.kw small,:host([data-theme="light"]) .pre .fmsh .fmsv .fc.kw em{color:#0b5fa5}
+:host([data-theme="light"]) .pre .fmsh .fmsv .fc.ka small,:host([data-theme="light"]) .pre .fmsh .fmsv .fc.ka em{color:#0a7a6c}
+:host([data-theme="light"]) .pre .fmsh .fmsv .fc.kc small,:host([data-theme="light"]) .pre .fmsh .fmsv .fc.kc em{color:#5b3fc2}
+@media (max-width:350px){
+  .pre .fmsh .fmsv .fc em{font-size:14px}
+  .pre .fmsh .fmsv .fc small{font-size:9.5px;letter-spacing:0}
+  .pre .fmsh .fmsv .fc + .fc{padding-left:5px}
+  .pre .fmsh .fmsv .fc{padding-right:5px}
+}
