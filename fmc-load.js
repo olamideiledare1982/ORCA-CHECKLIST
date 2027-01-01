@@ -14,10 +14,10 @@ L.windAlts = function (crz, type) {
 /* "300 340 390 430" -> "300\u2013430" (first to last) */
 L.windRange = function (list) { var w = String(list).split(' '); return w.length > 1 ? w[0] + '\u2013' + w[w.length - 1] : String(list); };
 
-/* Planned taxi fuel (lb) = PLAN GATE minus PLAN T/O on the fuel ladder; null when either is missing or the result is not plausible (0 to under 2000) */
+/* Planned taxi fuel (lb) = PLAN GATE minus PLAN T/O on the fuel ladder; null when either is missing or the result is not plausible (0 to 5000 lb) */
 L.taxiFuel = function (ladder) {
   var l = ladder || [], g = l.filter(function (r) { return /^PLAN GATE/.test(r.label); })[0], t = l.filter(function (r) { return /^PLAN T\/O/.test(r.label); })[0];
-  return g && t && typeof g.fuel === 'number' && typeof t.fuel === 'number' && g.fuel >= t.fuel && g.fuel - t.fuel < 2000 ? g.fuel - t.fuel : null;
+  return g && t && typeof g.fuel === 'number' && typeof t.fuel === 'number' && g.fuel >= t.fuel && g.fuel - t.fuel <= 5000 ? g.fuel - t.fuel : null;
 };
 
 /* ZFW edit: change in lb against the OFP's own (unrounded) planned ZFW. Zero when nothing is edited or the entry is not a number.

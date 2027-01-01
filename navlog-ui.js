@@ -474,7 +474,7 @@ function reportHtml(nx, lp, ub) {
     (last > nx ? '<tr><td><b>' + esc(h.arr.icao) + '</b>' + leg(W[last]) + '<em>DEST</em></td>' + tmCell('de', 'ETA') + fuCell(last, minArr != null ? EST + ' \u00b7 min ' + fk(minArr) : EST, dCls) + '</tr>' : '') +
     '</table><div class="dk"><div class="ent"><div><label for="sAta">ATA Z</label><input type="text" class="bx at" id="sAta" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" placeholder="now" aria-label="ATA Z"></div>' +
     '<div><label for="sFob">POS FUEL</label><input type="text" class="bx" id="sFob" inputmode="none" readonly data-kp="fuel" maxlength="6" placeholder="k lb" aria-label="POS FUEL k lb"></div></div>' +
-    '<button class="pbtn rpass" data-passcard="1">\u2713 ' + (nx === 0 ? 'Airborne ' : 'Pass ') + esc(W[nx].ident) + '</button></div>' + (ub ? '<div class="ul">' + ub + '</div>' : '') + '</div>';
+    '<button class="pbtn rpass" data-passcard="1">\u2713 ' + (nx === 0 ? 'Airborne' : 'Pass ' + esc(W[nx].ident)) + '</button></div>' + (ub ? '<div class="ul">' + ub + '</div>' : '') + '</div>';
   return out;
 }
 // Airborne for the first time: switch to the position report (the in-flight view) once; the person can still open the full list

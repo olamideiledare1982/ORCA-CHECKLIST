@@ -18,7 +18,8 @@ t('wind range is first to last', () => { eq(L.windRange('300 340 390 430'), '300
 t('taxi fuel is PLAN GATE minus PLAN T/O, only when plausible', () => {
   eq(L.taxiFuel([{ label: 'PLAN GATE', fuel: 100800 }, { label: 'PLAN T/O', fuel: 100000 }]), 800);
   eq(L.taxiFuel([{ label: 'PLAN GATE', fuel: 100000 }, { label: 'PLAN T/O', fuel: 100800 }]), null);
-  eq(L.taxiFuel([{ label: 'PLAN GATE', fuel: 103000 }, { label: 'PLAN T/O', fuel: 100000 }]), null);
+  eq(L.taxiFuel([{ label: 'PLAN GATE', fuel: 102000 }, { label: 'PLAN T/O', fuel: 100000 }]), 2000);
+  eq(L.taxiFuel([{ label: 'PLAN GATE', fuel: 106000 }, { label: 'PLAN T/O', fuel: 100000 }]), null);
   eq(L.taxiFuel([]), null); eq(L.taxiFuel(null), null);
 });
 t('ZFW shift is measured from the unrounded OFP value', () => {
