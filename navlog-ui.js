@@ -99,6 +99,12 @@ function lastTimed() { for (var i = W.length - 1; i >= 0; i--) if (ataAbs(i) != 
 function lastFueled() { for (var i = W.length - 1; i >= 0; i--) { var p = ST.pass[i]; if (p && p.fuel !== '' && p.fuel != null && !isNaN(+p.fuel)) return i; } return -1; }
 function mflCalc() { return C.mflCalc(W, ST, F.header.offZ); }
 function estAbs(i) { return mflCalc().est[i]; }
+/* One line under the Departure card: the fix after it, so the first leg is visible without scrolling */
+function thenLine(nx) {
+  if (nx !== 0) return '';
+  for (var j = 1; j < W.length; j++) if (!W[j].pseudo) return '<div class="nxn">then <b>' + esc(W[j].ident) + '</b>' + (W[j].airway ? ' <span>' + esc(W[j].airway) + '</span>' : '') + '</div>';
+  return '';
+}
 function nextIdx() { for (var i = 0; i < W.length; i++) if (!ST.pass[i] && !W[i].pseudo) return i; return -1; }
 function firstOpenIdx() { for (var i = 0; i < W.length; i++) if (!ST.pass[i] && !W[i].pseudo) return i; return -1; }
 
@@ -329,16 +335,15 @@ function renderNav(v) {
   if (F.checks.some(function (c) { return !c.ok; })) {
     html += '<div class="warnbox"><b>Check this nav log against the PDF.</b> Some self-checks failed (tap “Parse” at the top for detail). Raw text is at the bottom of the Route tab.</div>';
   }
-  if (F.navlogs.length > 1) html += '<div class="ctl" style="margin:0 0 8px"><button class="btn" data-tab="alt">Alternate nav log \u203a</button></div>';
   html += '<div id="mfhd"></div>';
   html += '<div class="hfr" id="hfr"></div><div class="nxc" id="nxc"></div><div class="mfe" id="mfe"></div><div class="sumln" id="sumln"></div>';
   html += '<div class="lw' + (ST.logCol ? ' col' : '') + '" id="lw"><div class="lh" data-lcol="1"><span class="t">WAYPOINTS</span><span class="sm" id="lsm"></span><span class="ch">▾</span></div><div class="lb">';
   html += '<div class="ctl"><label>Takeoff <input type="text" class="t4" id="offIn" inputmode="none" readonly data-kp="int" data-kpmax="4" maxlength="5" value="' + esc(ST.off) + '"> Z</label>' +
-    '<button class="btn small" id="offNow">Now</button><button class="btn small" id="offPlan" title="Reset to the release time">Plan ' + esc(h.offZ) + 'Z</button>' +
+    '<button class="btn small" id="offNow">Now</button><button class="btn small" id="offPlan" title="Reset to the release time">Plan<span class="pz"> ' + esc(h.offZ) + 'Z</span></button>' +
     '<span class="tog' + (ST.hidePassed ? ' on' : '') + '" data-opt="hidePassed">Hide passed</span>' +
     '<button class="btn small" id="jumpNext">↓ Next waypoint</button>' +
     '<button class="btn small" data-copy="fixes" title="Copy the fixes, space separated: names for named points, lat/long for position points, no T/C or T/D">Copy fixes</button></div>';
-  html += mflLog(F.navlogs[0]) + '</div></div></div>';
+  html += mflLog(F.navlogs[0]) + '</div></div>' + (F.navlogs.length > 1 ? '<div class="ctl" style="margin:10px 0 0"><button class="btn" data-tab="alt">Alternate nav log \u203a</button></div>' : '') + '</div>';
   cardKey = '';
   v.innerHTML = html;
   renderHdr();
@@ -391,7 +396,7 @@ function renderCard() {
     var w = W[nx], tag = nx === 0 ? 'RWY ' + esc((F.fms && F.fms.tow && F.fms.tow.rwy) || '') : esc(w.airway);
     el.innerHTML = '<div class="top"><div><div class="k">' + (nx === 0 ? 'Departure' : 'Next waypoint') + '</div><div class="v">' + esc(w.ident) + ' <span style="font-size:14px;color:var(--muted)">' + tag + '</span></div><div class="s" data-nxsub></div></div>' +
       '<div class="btns"><button class="pbtn" data-passcard="1">✓ Pass</button>' + ub + '</div></div>' +
-      '<div class="mw" data-w="' + nx + '" data-card="1">' + mflRow(w, true) + '</div>';
+      '<div class="mw" data-w="' + nx + '" data-card="1">' + mflRow(w, true) + '</div>' + thenLine(nx);
   } else {
     el.innerHTML = '<div class="top"><div><div class="k">Status</div><div class="v mok">Arrived</div><div class="s">All waypoints passed</div></div><div class="btns">' + ub + '</div></div>';
   }

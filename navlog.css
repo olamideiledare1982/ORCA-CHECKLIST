@@ -666,3 +666,29 @@ table.kv.wt th.r:nth-child(2),table.kv.wt td.r:nth-child(2){padding-left:10px}
 .pre .fmsh .fmsv{font-size:18px}.pre .fmsh .fmsv .fc em{font-size:15.5px}
 
 .subbar{margin:0 0 10px}
+
+/* Narrow windows: a shorter departure / next-waypoint card and a one-line Takeoff row */
+@media (max-width:520px){
+  .nxc{padding-top:6px;margin-bottom:6px}
+  .nxc .top{padding:0 8px 4px 12px}
+  .nxc .v{font-size:19px;margin-top:0}
+  .nxc .pbtn{min-width:76px;height:42px;font-size:15px}
+  .nxc .ubtn{min-height:26px}
+  .nxc .sr{padding:4px 8px 6px 6px}
+  .nxc .sa{margin:0 0 4px;gap:8px}
+  .nxc .sa .nm2{display:none}
+  .nxc .sa .mc2,.nxc .sa .di2,.nxc .sa .fu2{font-size:15px}
+  .nxc .sb{gap:6px}
+  .nxc .bc label{margin:0 0 1px;font-size:10px}
+  .nxc.mfw .bc input.bx,.mfw .nxc .bc input.bx{height:34px;font-size:15px}
+  .nxc .sb .tm2,.nxc .sb .bn{margin:1px 0 0;min-height:0}
+  .nxc .sc{margin:4px 0 0}
+  .nxn{padding:5px 12px 7px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:baseline}
+  .nxn b{color:var(--text);font-size:14px}
+  .lb>.ctl{gap:6px;flex-wrap:wrap}
+  .lb>.ctl label{gap:4px;font-size:12px}
+  .lb>.ctl input[type=text]{width:58px}
+  .lb>.ctl .btn.small{padding:0 8px;min-height:32px;font-size:12px}
+  .lb>.ctl .pz{display:none}
+  .lb>.ctl .tog{font-size:12px;padding:0 8px;min-height:32px}
+}
