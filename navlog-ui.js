@@ -1786,6 +1786,61 @@ api.reset = function () {
 };
 api.canReset = function () { return !!(F && ST); };
 api.header = function () { return F ? F.header : null; };
+/* RCL window helper (Calc tab): the route's fixes with live ETAs, and the fix the WOM's OEP rule points to for a given oceanic authority.
+   Gander: last named waypoint before the first lat-long waypoint. Shanwick, Santa Maria, Bodo: the waypoint right after the FIR line. */
+function isLL(e) { return /^\d{2,4}[NS]$/.test(e.ident || '') || /^[NS]\d{2,4}(\/|$)/.test(e.ident || '') || /^\d{2}[NS]\d{3}[EW]$/.test(e.ident || '') || /^[NS]\d{2}\s?\d{0,2}\s+[EW]\d{3}/.test(e.extra || ''); }
+api.rclFixes = function () {
+  if (!F || !ST || !F.navlogs || !F.navlogs[0]) return null;
+  var mc = mflCalc(), out = [];
+  F.navlogs[0].events.forEach(function (e, i) {
+    if (e.type !== 'wp' || e.pseudo || !e.ident) return;
+    var wi = wpIndex[i], m = mc.est[wi]; if (m == null) return;
+    out.push({ name: e.ident, ll: isLL(e), est: ((Math.round(m) % 1440) + 1440) % 1440, ev: i });
+  });
+  // mark the fix that follows an oceanic FIR line (a possible entry point)
+  var OC = { EGGX: 1, CZQX: 1, LPPO: 1, ENOB: 1, BIRD: 1, KZWY: 1, KZAK: 1 }, ev = F.navlogs[0].events;
+  ev.forEach(function (e, i) {
+    if (e.type !== 'fir' || !OC[e.icao]) return;
+    for (var y = 0; y < out.length; y++) if (out[y].ev > i) { out[y].afterFir = e.icao; break; }
+  });
+  return out;
+};
+/* Which oceanic authority the route meets first, and its entry fix: the earliest of the rule fixes, or of the no-RCL areas (Reykjavik, New York East). */
+api.rclAuto = function () {
+  if (!F || !ST) return null;
+  var best = null, ev = F.navlogs[0].events, fx = api.rclFixes() || [];
+  ['gander', 'shanwick', 'santamaria', 'bodo'].forEach(function (k) {
+    var s = api.rclSuggest(k); if (s && (!best || s.ev < best.fix.ev)) best = { auth: k, fix: s };
+  });
+  var none = { BIRD: 'reykjavik', KZWY: 'nyeast' };
+  for (var i = 0; i < ev.length; i++) {
+    if (ev[i].type === 'fir' && none[ev[i].icao]) {
+      if (!best || i < best.fix.ev) best = { auth: none[ev[i].icao], fix: null };
+      break;
+    }
+  }
+  return best;
+};
+api.rclSuggest = function (auth) {
+  var fx = api.rclFixes(); if (!fx || !fx.length) return null;
+  var ev = F.navlogs[0].events;
+  if (auth === 'gander') {
+    var from = -1;
+    for (var i = 0; i < ev.length; i++) if (ev[i].type === 'fir' && (ev[i].icao === 'CZQX')) { from = i; break; }
+    if (from < 0) return null;
+    var k = -1;
+    for (var j = 0; j < fx.length; j++) if (fx[j].ev >= from && fx[j].ll) { k = j; break; }
+    if (k < 1) return null;
+    for (var q = k - 1; q >= 0; q--) if (!fx[q].ll) return fx[q];
+    return null;
+  }
+  var ic = { shanwick: 'EGGX', santamaria: 'LPPO', bodo: 'ENOB' }[auth]; if (!ic) return null;
+  for (var x = 0; x < ev.length; x++) if (ev[x].type === 'fir' && ev[x].icao === ic) {
+    for (var y = 0; y < fx.length; y++) if (fx[y].ev > x) return fx[y];
+    return null;
+  }
+  return null;
+};
 api.loggedCount = function () { var c = 0; try { if (ST && ST.pass) Object.keys(ST.pass).forEach(function (k) { var q = ST.pass[k]; if (q && (q.ata || q.fuel)) c++; }); } catch (e) {} return c; };
 api.resetEntries = function () {
   if (!F || !ST) return false;

@@ -127,6 +127,7 @@ function row(title, sub, content, red, wide){
       if(!list){ sp.appendChild(el("span", "big mute", "--")); return; }
       list.forEach(function(x){ var c = el("span", "spc"); c.appendChild(el("small", null, x[0])); c.appendChild(el("b", "sv sv-" + x[2], String(x[1]))); sp.appendChild(c); });
     },
+    tile: h, sp: sp, sm: r2,
     bar: function(main, small){
       if(wide) return;
       var empty = main == null || main === "";
@@ -406,6 +407,160 @@ var DISC = "Reference aid only. The Flight Manual and OFP govern.";
   window.ofpApplyBingo = function(){ if(prev) prev.apply(this, arguments); setTag(tagAlt, ""); setTag(tagMin, ""); paint(); };
   FP.resetters.push(function(){ setTag(tagAlt, ""); setTag(tagMin, ""); setTimeout(paint, 0); });
   build(); paint();
+})();
+
+
+// ───────── RCL window (North Atlantic) ─────────
+// WOM NAT.30.13 to NAT.30.19 (17 APR 26): when to send the RCL, counted back from the ETO at the oceanic entry point (OEP).
+(function(){
+  var RK = "orca_rcl";
+  var AUTH = [
+    { k: "gander", n: "Gander", s: "90\u201360", max: 90, min: 60, rule: "OEP: the last named waypoint before the first lat-long waypoint in the Gander OCA or GOTA. Only the first oceanic area gets an RCL." },
+    { k: "shanwick", n: "Shanwick", s: "90\u201330", max: 90, min: 30, rule: "OEP: the waypoint on the FIR boundary (or, crossing an OTA, on the OTA\u2013Shanwick boundary). 30 min or less from wheels-up to the OEP: send before takeoff. Only the first oceanic area gets an RCL." },
+    { k: "santamaria", n: "Santa Maria", s: "\u2265 40", max: null, min: 40, rule: "OEP: the waypoint on the FIR boundary. Only the first oceanic area gets an RCL." },
+    { k: "bodo", n: "Bod\u00F8", s: "\u2265 20", max: null, min: 20, rule: "OEP: the waypoint on the FIR boundary. Only the first oceanic area gets an RCL." },
+    { k: "reykjavik", n: "Reykjavik", s: "no RCL", none: true, rule: "Reykjavik OCA has no RCL requirement. Give your desired Mach and level by CPDLC or voice." },
+    { k: "nyeast", n: "NY East", s: "no RCL", none: true, rule: "New York OCA East has no RCL requirement. Be ready to give your desired Mach and level to the domestic controller." }
+  ];
+  function byK(k){ return AUTH.filter(function(a){ return a.k === k; })[0] || null; }
+  function hhmm(m){ m = ((Math.round(m) % 1440) + 1440) % 1440; return FP.pad2(Math.floor(m / 60)) + FP.pad2(m % 60); }
+  function parseT(s){ s = String(s || "").replace(/\D/g, ""); if(s.length !== 4) return null; var h = +s.slice(0, 2), m = +s.slice(2); return h < 24 && m < 60 ? h * 60 + m : null; }
+  function nowMin(){ var d = new Date(); return d.getUTCHours() * 60 + d.getUTCMinutes(); }
+  // Pure window maths (also used by the tests). eta and now are minutes after 0000Z.
+  function calc(a, eta, now){
+    if(!a || a.none || eta == null) return null;
+    var to = ((eta - now) % 1440 + 1440) % 1440; if(to > 720) to -= 1440;     // minutes until the OEP (negative = passed)
+    var late = eta - a.min, early = a.max == null ? null : eta - a.max, st, mins;
+    if(to < a.min){ st = "closed"; mins = a.min - to; }
+    else if(a.max != null && to > a.max){ st = "wait"; mins = to - a.max; }
+    else { st = "open"; mins = to - a.min; }
+    return { state: st, mins: mins, early: early, late: late, toOEP: to };
+  }
+  window.orcaRclCalc = function(k, etaZ, nowMinutes){ return calc(byK(k), parseT(etaZ), nowMinutes == null ? nowMin() : nowMinutes); };
+  var S = lsJSON(RK) || {};
+  function save(){ lsSet(RK, JSON.stringify(S)); }
+  var b = body();
+  var chips = el("div", "rclch"), chipB = {};
+  AUTH.forEach(function(a){
+    var x = el("button", "rclc" + (a.none ? " na" : "")); x.type = "button"; x.dataset.k = a.k;
+    x.appendChild(document.createTextNode(a.n)); x.appendChild(el("small", null, a.s));
+    x.addEventListener("click", function(){ S.auth = a.k; if(S.mode === "fix"){ S.mode = ""; S.fix = ""; } save(); paint(); });
+    chips.appendChild(x); chipB[a.k] = x;
+  });
+  b.appendChild(chips);
+  var rule = el("div", "rclrule"); b.appendChild(rule);
+  b.appendChild(el("div", "clab rclh", "ETA AT OEP (Z)"));
+  var tIn = inp({ inputmode: "none", placeholder: "----", maxlength: "4" });
+  tIn.setAttribute("data-kp", "int"); tIn.setAttribute("data-kpmax", "4"); tIn.readOnly = true; tIn.classList.add("rclt");
+  var trow = el("div", "rclrow"); trow.appendChild(tIn); trow.appendChild(el("span", "ctag", "UTC")); b.appendChild(trow);
+  var sug = el("div", "rclsug"), sugTx = el("span", "rclsugt"), sugB = el("span", "rclsugb");
+  var useB = el("button", "rclbtn", "Use"), chgB = el("button", "rclbtn", "Change"); useB.type = chgB.type = "button";
+  sugB.appendChild(useB); sugB.appendChild(chgB); sug.appendChild(sugTx); sug.appendChild(sugB); b.appendChild(sug);
+  var res = el("div", "rclres"), rLab = el("small", null, "SEND RCL BETWEEN"), rBig = el("b", null, "--"), rSt = el("div", "rclst", "");
+  res.appendChild(rLab); res.appendChild(rBig); res.appendChild(rSt); b.appendChild(res);
+  var fields = el("div", "hint rclct"); b.appendChild(fields);
+  b.appendChild(note("If no \u201CRCL RECEIVED\u201D arrives within 15 min of sending, use voice. Source: WOM NAT.30.13\u201319 (17 APR 26). The WOM governs."));
+  var R = row("RCL window", "North Atlantic", b, false, true);
+
+  function fixList(){ try{ return window.NavLog && window.NavLog.rclFixes ? window.NavLog.rclFixes() : null; }catch(e){ return null; } }
+  function fixFor(name){ var l = fixList() || []; for(var i = 0; i < l.length; i++) if(l[i].name === name) return l[i]; return null; }
+  function suggest(k){ try{ return window.NavLog && window.NavLog.rclSuggest ? window.NavLog.rclSuggest(k) : null; }catch(e){ return null; } }
+  // The ETO: typed, or the live ETA of the chosen fix (it follows your ATAs).
+  function eta(a){
+    if(!S.mode && !S.time && a && !a.none){ var sg0 = suggest(a.k); if(sg0) return { m: sg0.est, src: sg0.name, sugg: true }; return null; }
+    if(S.mode === "fix" && S.fix){ var f = fixFor(S.fix); if(f) return { m: f.est, src: f.name }; }
+    var t = parseT(S.time); return t == null ? null : { m: t, src: "" };
+  }
+  function auto(){ try{ return window.NavLog && window.NavLog.rclAuto ? window.NavLog.rclAuto() : null; }catch(e){ return null; } }
+  function paint(){
+    var au = auto(), sugg = !S.mode && !S.time;          // nothing confirmed yet: show the Nav Log's suggestion, clearly marked
+    var a = byK(S.auth || (au && au.auth) || "gander") || AUTH[0];
+    AUTH.forEach(function(x){ chipB[x.k].setAttribute("aria-pressed", x.k === a.k ? "true" : "false"); });
+    rule.textContent = a.rule;
+    var e = eta(a), sg = a.none ? null : suggest(a.k);
+    tIn.value = e ? hhmm(e.m) : "";
+    trow.hidden = res.hidden = fields.hidden = sug.hidden = !!a.none; rLab.parentNode.hidden = !!a.none;
+    b.querySelector(".rclh").hidden = !!a.none;
+    if(!a.none){
+      if(sg){ sugTx.textContent = "Nav Log: "; var bb = el("b", null, sg.name); sugTx.appendChild(bb); sugTx.appendChild(document.createTextNode(" " + hhmm(sg.est) + "Z")); useB.hidden = !!(S.mode === "fix" && S.fix === sg.name); useB.textContent = sugg ? "Confirm" : "Use"; }
+      else{ sugTx.textContent = (fixList() ? "No fix matches this rule." : "No OFP loaded.") + " Type the time."; useB.hidden = true; }
+      chgB.hidden = !fixList();
+    }
+    var c = e ? calc(a, e.m, nowMin()) : null, txt = "", sub = "", cls = "rcl-off";
+    if(a.none){ rBig.textContent = "No RCL"; rSt.textContent = ""; }
+    else if(!c){ rBig.textContent = "--"; rSt.textContent = "Set the time at the entry point."; }
+    else{
+      var win = c.early == null ? "by " + hhmm(c.late) + "Z" : hhmm(c.early) + "\u2013" + hhmm(c.late) + "Z";
+      rBig.textContent = win; txt = win;
+      if(c.state === "wait"){ sub = "Opens in " + c.mins + " min \u00B7 now " + hhmm(nowMin()) + "Z"; cls = "rcl-wait"; }
+      else if(c.state === "open"){ sub = "SEND NOW \u00B7 closes in " + c.mins + " min"; cls = "rcl-go"; }
+      else{ sub = "Closed " + c.mins + " min ago \u00B7 use voice"; cls = "rcl-late"; }
+      rSt.textContent = sub; rSt.className = "rclst " + cls;
+    }
+    tIn.classList.toggle("rclsg", !!(e && e.sugg));
+    fields.textContent = e ? "Send: " + (e.src || "entry fix") + " \u00B7 ETO " + hhmm(e.m) + "Z \u00B7 Mach (ECON) \u00B7 flight level, MAX FL in remarks. Use lat-long like 53N015W if the fix has no name." : "";
+    // the tile
+    var tile = R.tile; tile.classList.remove("rcl-off", "rcl-wait", "rcl-go", "rcl-late"); tile.classList.add(a.none ? "rcl-off" : cls);
+    tile.classList.toggle("rcl-sug", !!(e && e.sugg));
+    R.sp.textContent = "";
+    if(a.none){ R.sp.appendChild(el("span", "rclt1", a.n + " \u00B7 no RCL required")); R.sm.textContent = ""; }
+    else if(!c){ R.sp.appendChild(el("span", "rclt1", a.n + " \u00B7 tap to set the OEP time")); R.sm.textContent = ""; }
+    else{ R.sp.appendChild(el("span", "rclt1", (e.sugg ? "SUGGESTED \u00B7 " : "") + a.n + (e.src ? " \u00B7 " + e.src : "") + " " + hhmm(e.m) + "Z")); R.sp.appendChild(el("b", "rclt2", txt)); R.sm.textContent = (e.sugg ? "tap to confirm \u00B7 " : "") + (c.state === "wait" ? "opens in " + c.mins + " min" : c.state === "open" ? "SEND NOW \u00B7 closes in " + c.mins + " min" : "CLOSED \u00B7 use voice"); }
+  }
+  // Fix picker (bottom sheet)
+  var ov = el("div", "rclov"); ov.hidden = true; document.body.appendChild(ov);
+  function curAuth(){ var au = auto(); return byK(S.auth || (au && au.auth) || "gander") || AUTH[0]; }
+  function openPick(){
+    var a = curAuth(), l = (fixList() || []).slice(), sg = a.none ? null : suggest(a.k);
+    var named = l.filter(function(f){ return !(sg && f.ev === sg.ev) && !f.ll; }), ordered = [];
+    if(sg){
+      ordered.push(sg);
+      var bef = named.filter(function(f){ return f.ev < sg.ev; }).reverse(), aft = named.filter(function(f){ return f.ev > sg.ev; });
+      if(bef[0]) bef[0].near = true; if(aft[0]) aft[0].near = true;
+      bef.forEach(function(f){ ordered.push(f); }); aft.forEach(function(f){ ordered.push(f); });
+    }else named.forEach(function(f){ ordered.push(f); });
+    l.forEach(function(f){ if(f.ll) ordered.push(f); });
+    // the short list: the best fix, the possible ones, and named fixes within an hour of it
+    var close = function(f){ var d = Math.abs(f.est - sg.est); return Math.min(d, 1440 - d) <= 60; };
+    var shortL = sg ? ordered.filter(function(f){ return f.ev === sg.ev || (!f.ll && (f.near || f.afterFir || close(f))); }) : null;
+    if(shortL && shortL.length >= ordered.length) shortL = null;
+    function draw(showAll){
+      ov.textContent = "";
+      var sh = el("div", "rclsheet"); sh.appendChild(el("h3", null, "Pick the entry fix")); sh.appendChild(el("p", null, "From the Nav Log. ETAs follow your ATAs."));
+      var box = el("div", "rclfx"), list = showAll || !shortL ? ordered : shortL;
+      list.forEach(function(f){
+        var best = sg && f.ev === sg.ev, why = "";
+        if(!best && !f.ll){ if(f.afterFir) why = "after the " + f.afterFir + " FIR line"; else if(f.near) why = "next to the rule fix"; }
+        var bt = el("button", "rclf" + (best ? " pick" : why ? " poss" : "") + (f.ll ? " ll" : "")); bt.type = "button";
+        var d = el("span", "rclfn"); d.appendChild(el("b", null, f.name)); d.appendChild(el("small", null, best ? "matches the WOM rule" : why ? "possible: " + why : f.ll ? "lat-long fix" : "named fix"));
+        bt.appendChild(d);
+        if(best) bt.appendChild(el("i", "rclfg", "BEST")); else if(why) bt.appendChild(el("i", "rclfg p", "POSSIBLE"));
+        bt.appendChild(el("span", "rclfz", hhmm(f.est) + "Z"));
+        bt.addEventListener("click", function(){ S.auth = a.k; S.mode = "fix"; S.fix = f.name; save(); ov.hidden = true; paint(); });
+        box.appendChild(bt);
+      });
+      if(!list.length) box.appendChild(el("p", null, "No fixes in the Nav Log."));
+      if(shortL && !showAll){
+        var more = el("button", "rclbtn rclmore", "Show all " + ordered.length + " fixes"); more.type = "button";
+        more.addEventListener("click", function(){ draw(true); }); box.appendChild(more);
+      }
+      sh.appendChild(box);
+      var fin = el("div", "rclfin"), tb = el("button", "rclbtn", "Type a time instead"), cb = el("button", "rclbtn", "Cancel"); tb.type = cb.type = "button";
+      tb.addEventListener("click", function(){ ov.hidden = true; S.auth = a.k; S.mode = "typed"; save(); tIn.focus(); tIn.click(); });
+      cb.addEventListener("click", function(){ ov.hidden = true; });
+      fin.appendChild(tb); fin.appendChild(cb); sh.appendChild(fin); ov.appendChild(sh); ov.hidden = false;
+    }
+    draw(false);
+  }
+  ov.addEventListener("click", function(e){ if(e.target === ov) ov.hidden = true; });
+  chgB.addEventListener("click", openPick);
+  useB.addEventListener("click", function(){ var au = auto(), k = S.auth || (au && au.auth) || "gander", sg = suggest(k); if(!sg) return; S.auth = k; S.mode = "fix"; S.fix = sg.name; save(); paint(); });
+  // typing (custom keypad fires input events on the readonly box)
+  tIn.addEventListener("input", function(){ S.auth = curAuth().k; S.mode = "typed"; S.fix = ""; S.time = tIn.value.replace(/\D/g, "").slice(0, 4); save(); if(S.time.length === 4) paint(); else { rBig.textContent = "--"; } });
+  ["navlogloaded", "navlogparse", "apsync"].forEach(function(n){ window.addEventListener(n, function(){ setTimeout(paint, 50); }); });
+  setInterval(function(){ if(!document.hidden) paint(); }, 20000);
+  FP.resetters.push(function(){ S = {}; lsDel(RK); setTimeout(paint, 0); });
+  paint();
 })();
 
 paintAp();

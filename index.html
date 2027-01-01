@@ -568,6 +568,47 @@
   #undobar{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:10001;max-width:420px;margin:0 auto;background:#1c2a38;border:1px solid #39506a;border-radius:12px;height:52px;display:flex;align-items:center;justify-content:space-between;padding-left:14px;font:600 14px var(--sans);color:var(--text);overflow:hidden}
   #undobar button{height:100%;padding:0 18px;border:0;background:transparent;color:#4cc2ff;font:700 14px var(--sans)}
   #undobar u{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#4cc2ff;transform-origin:left;transition:transform 10s linear}
+  /* RCL window (Calc tab) */
+  .rclch{display:flex;flex-wrap:wrap;gap:6px}
+  .rclc{flex:1 1 30%;min-height:46px;padding:6px 8px;border-radius:8px;border:1px solid var(--border2);background:var(--bg);color:var(--dim);font:700 13px var(--ui);text-align:center}
+  .rclc small{display:block;font:400 11px var(--ui)}
+  .rclc[aria-pressed="true"]{background:var(--head);border-color:var(--blue);color:#fff;box-shadow:inset 0 -3px 0 var(--blue)}
+  .rclc.na{opacity:.6}
+  .rclrule{margin-top:10px;padding:9px 11px;border-radius:8px;background:var(--bg);font-size:12px;line-height:1.45;color:var(--dim)}
+  .rclh{margin-top:14px}
+  .rclrow{display:flex;gap:8px;align-items:center}.rclrow .in{flex:1;min-height:54px;font:800 26px var(--mono);text-align:left}
+  .rclrow[hidden],.rclsug[hidden],.rclres[hidden],.rclct[hidden],.rclh[hidden]{display:none}
+  .rclsug{margin-top:8px;padding:8px 10px;border:1px dashed var(--border2);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--dim)}
+  .rclsug b{color:#fff}.rclsugb{display:flex;gap:6px}
+  .rclbtn{min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--acc-fg);font:700 13px var(--ui)}
+  .rclbtn[hidden]{display:none}
+  .rclres{margin-top:12px;border:1.5px solid var(--blue);background:rgba(43,140,255,.1);border-radius:10px;padding:12px 14px}
+  .rclres small{display:block;font:11px var(--ui);color:var(--dim);letter-spacing:.3px}
+  .rclres b{display:block;font:800 28px var(--mono);margin:2px 0 4px}
+  .rclst{font:600 13px var(--ui);color:var(--acc-fg)}.rclst.rcl-go{color:var(--done)}.rclst.rcl-late{color:var(--wp)}
+  .rclct{margin-top:10px}
+  .ctile.rcl-wait{border-color:var(--blue);background:rgba(43,140,255,.1)}
+  .ctile.rcl-go{border-color:var(--done);background:var(--done-bg)}
+  .ctile.rcl-late{border-color:var(--wp);background:rgba(240,165,0,.1)}
+  .ctile .sp .rclt1{display:block;font:700 11px var(--ui);letter-spacing:.05em;color:var(--dim);text-transform:uppercase}
+  .ctile .sp .rclt2{display:block;font:800 18px var(--mono)}
+  .ctile.rcl-go .sm{color:var(--done);font-weight:700}.ctile.rcl-late .sm{color:var(--wp);font-weight:700}
+  .rclov{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}.rclov[hidden]{display:none}
+  .rclsheet{width:min(440px,100%);max-height:80vh;display:flex;flex-direction:column;background:#101a24;border-top:1px solid #39506a;border-radius:18px 18px 0 0;padding:14px 12px calc(16px + env(safe-area-inset-bottom,0px));color:var(--text)}
+  .rclsheet h3{margin:0 0 2px;font:700 16px var(--ui)}.rclsheet p{margin:0 0 8px;font:11.5px var(--ui);color:var(--dim)}
+  .rclfx{overflow-y:auto;flex:1;min-height:0}
+  .rclf{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px;border:0;border-top:1px solid var(--border);background:transparent;color:var(--text);text-align:left}
+  .rclf b{font:700 15px var(--mono)}.rclf small{display:block;font:11px var(--ui);color:var(--dim)}.rclfz{font:700 15px var(--mono)}
+  .rclf.pick{background:rgba(0,212,160,.14);border-radius:8px;box-shadow:inset 3px 0 0 var(--done)}
+  .rclf.poss{background:rgba(43,140,255,.10);border-radius:8px;box-shadow:inset 3px 0 0 var(--blue)}
+  .rclf.pick b{color:var(--done)}.rclf.poss b{color:#7cc7ff}
+  .rclf.ll{opacity:.55}
+  .rclmore{width:100%;margin-top:8px}
+  .ctile.rcl-sug{border-style:dashed}
+  .rclt.rclsg{border-style:dashed}
+  .rclfg{font:700 10px var(--ui);font-style:normal;letter-spacing:.06em;color:var(--done);border:1px solid var(--done);border-radius:6px;padding:3px 6px;margin-left:auto;flex:none}
+  .rclfg.p{color:#7cc7ff;border-color:#39506a}
+  .rclfin{margin-top:8px;display:flex;gap:8px}.rclfin .rclbtn{flex:1;min-height:44px}
 </style>
 </head>
 <body>
