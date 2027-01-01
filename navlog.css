@@ -619,3 +619,48 @@ table.kv.wt th.r:nth-child(2),table.kv.wt td.r:nth-child(2){padding-left:10px}
 .rpt .fhs span{font-family:var(--sans);font-size:11px;color:var(--muted);margin-right:2px}
 .rpt .rh2>span:first-child{white-space:nowrap}
 @media (max-width:380px){.rpt .rh2{font-size:12px;gap:6px}.rpt .fbg{font-size:12px;padding:3px 7px}}
+
+/* Preflight Parse check card and fix flash */
+.pvd{border-radius:10px;padding:10px 12px;margin:0 0 10px;border:1px solid}.pvd b{display:block;font-family:var(--sans);font-size:15px}.pvd small{display:block;font-family:var(--sans);font-size:12.5px;margin-top:2px}
+.pvd.ok{color:var(--good);border-color:var(--good);background:rgba(61,220,151,.1)}.pvd.am{color:var(--warn);border-color:var(--warn);background:rgba(255,159,67,.12)}.pvd.rd{color:var(--bad);border-color:var(--bad);background:rgba(255,107,107,.12)}
+.psh{margin:12px 0 2px;font-family:var(--sans);font-size:11px;font-weight:400;letter-spacing:.08em;color:var(--muted)}
+.pre .kv tr.nfr td,.pre .kv tr.bad-row td{background:rgba(255,159,67,.12)}
+.pcant{margin:8px 0;border-radius:8px;background:var(--panel2);padding:8px 10px;font-size:12.5px;line-height:1.5}.pcant b{color:var(--warn)}
+.pbts{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}.pbt{min-height:44px;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);font:700 14px var(--sans);touch-action:manipulation}.pbt.p{background:var(--accent);color:#04121c}
+.pnote2{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+.wp.pflash,.mw.pflash{animation:pflash 2.2s ease-out}@keyframes pflash{0%,60%{box-shadow:inset 0 0 0 2px var(--warn)}100%{box-shadow:none}}
+
+/* FMC LOAD: one line per step; tap to open */
+.pre .fmstep{padding:0;gap:10px;align-items:flex-start}
+.pre .fmnum{margin-top:9px}
+.pre .fmsh{display:grid;grid-template-columns:auto 1fr 14px;align-items:center;gap:10px;min-height:46px;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pre .fmsh b{font-size:13px;letter-spacing:.03em;white-space:nowrap}
+.pre .fmsh .fmsv{text-align:right;font-family:var(--mono);font-weight:700;font-size:14px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.pre .fmsh .fmsv .chip{font-size:12px;margin:1px 0 1px 3px}
+.pre .fmsh i{font-style:normal;color:var(--muted);text-align:right;transition:transform .15s}
+.pre .fmstep.open .fmsh i{transform:rotate(90deg)}
+.pre .fmstep.open{background:rgba(43,140,255,.08);border-radius:8px;margin:0 -6px;padding:0 6px}
+.pre .fmstep:not(.open) .fmdet{display:none}
+.pre .fmwh{font-size:11px;color:var(--muted);margin:0 0 4px;letter-spacing:.03em}
+.pre .fmdet{padding-bottom:10px}
+@media (min-width:700px){.pre .fmstep .fmdet{display:block!important}.pre .fmsh .fmsv,.pre .fmsh i{display:none}.pre .fmsh{min-height:0;cursor:default;display:block;margin-bottom:2px}.pre .fmstep{padding:10px 0}.pre .fmnum{margin-top:0}}
+
+/* FMC LOAD rows for the narrowest window: name over big values */
+.pre .fmsh{grid-template-columns:1fr 14px;grid-template-areas:"nm ch" "sv ch";gap:2px 8px;align-items:start;padding:9px 0 8px;min-height:0}
+.pre .fmsh b{grid-area:nm;font-size:11.5px;letter-spacing:.06em;color:var(--muted)}
+.pre .fmsh i{grid-area:ch;align-self:center}
+.pre .fmsh .fmsv{grid-area:sv;text-align:left;font-size:20px;display:flex;flex-wrap:wrap;gap:3px 14px}
+.pre .fmsh .fmsv .fc{display:flex;flex-direction:column;min-width:0}
+.pre .fmsh .fmsv .fc small{font:10.5px var(--sans);color:var(--muted);letter-spacing:.03em;font-weight:400}
+.pre .fmsh .fmsv .fc em{font-style:normal;font-size:17px;font-weight:700}
+.pre .fmsh .fmsv .chip{font-size:15px;margin:0}
+.pre .fmnum{margin-top:12px}
+@media (min-width:700px){.pre .fmsh b{color:inherit;font-size:13px}.pre .fmsh .fmsv{display:none}}
+/* FMC focus mode: the slim bar above already says FMC LOAD */
+.pre.fmcmode .fmcpage .fmch,.pre.fmcmode .fmcpage .pih>span{display:none}
+.pre.fmcmode .fmcpage .pih{justify-content:flex-end;gap:4px;margin:0}
+.pre.fmcmode .fmcpage .pih button{white-space:nowrap}
+.pre .fmsh .fmsv .fc small{text-align:left}
+.pre .fmsh .fmsv{gap:3px 9px}
+.pre .fmsh .fmsv .fc em{font-size:16px}
+.pre .fmsh .fmsv{font-size:18px}.pre .fmsh .fmsv .fc em{font-size:15.5px}

@@ -14,6 +14,32 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
   var ofpSt = el("div", "ofps", "");
   ofpTx.appendChild(ofpSt);
   viewPre.appendChild(ofpBar);
+  // Parse check panel: sits right under the OFP bar and folds open/closed from the status line (content is drawn by the Nav Log module)
+  var pkWrap = el("div", "pkwrap"), pkPage = el("div", "pkpage"); pkPage.hidden = true;
+  var pkHd = el("div", "pkhd"), pkX = el("button", "btn big", "Close"); pkHd.appendChild(el("div", "pkt", "Parse check")); pkHd.appendChild(pkX);
+  pkPage.appendChild(pkHd); pkPage.appendChild(pkWrap); document.body.appendChild(pkPage);
+  pkX.addEventListener("click", function(){ pkToggle(false); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !pkPage.hidden) pkToggle(false); });
+  var pkMounted = false, pkInfo = null, pkNote = "";
+  function mountPk(){ if(pkMounted) return; try{ if(window.NavLog && window.NavLog.mountParse){ window.NavLog.mountParse(pkWrap); pkMounted = true; } }catch(e){} }
+  [0, 600, 1800, 4000].forEach(function(ms){ setTimeout(mountPk, ms); });
+  function pkPaint(){
+    if(!pkInfo){ return; }
+    var ok = pkInfo.lvl === "ok" && !/not today/.test(pkNote), t = (ok ? "\u2713 " : pkInfo.hard ? "\u2715 " : "\u26A0 ") + (pkNote || "OFP loaded") + " \u00B7 parse " + pkInfo.passed + "/" + pkInfo.total + (pkInfo.unread ? " \u00B7 " + pkInfo.unread + " not read" : "") + (pkInfo.flagged ? " \u00B7 " + pkInfo.flagged + " flagged" : "") + "  \u203A";
+    ofpSt.className = "ofps pk " + (ok ? "ok" : "err"); ofpSt.textContent = t;
+    ofpSt.setAttribute("role", "button"); ofpSt.tabIndex = 0; ofpSt.setAttribute("aria-haspopup", "dialog");
+  }
+  function pkToggle(open){ pkPage.hidden = open == null ? !pkPage.hidden : !open; pkPaint(); if(!pkPage.hidden) pkWrap.scrollTop = 0; }
+  ofpSt.addEventListener("click", function(){ if(pkInfo) pkToggle(); });
+  ofpSt.addEventListener("keydown", function(e){ if(pkInfo && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); pkToggle(); } });
+  window.addEventListener("navlogparse", function(ev){
+    pkInfo = ev.detail;
+    if(!pkInfo){ pkPage.hidden = true; return; }
+    if(pkInfo.open) pkPage.hidden = false;
+    pkPaint();
+  });
+  window.addEventListener("navlogparsefold", function(){ pkToggle(false); });
+  window.addEventListener("navlogparseopen", function(){ if(pkInfo) pkToggle(true); });
   ofpBar.appendChild(ofpTx);
   var ofpFile = document.createElement("input"); ofpFile.type = "file"; ofpFile.accept = "application/pdf,.pdf"; ofpFile.style.display = "none";
   var ofpBtn = el("button", "btn big", "Load OFP"); ofpBtn.id = "preLoadPdf";
@@ -94,6 +120,8 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       ofpSt.className = "ofps ok";
       ofpSt.textContent = "\u2713 OFP " + (dm ? "dated " + (diff === 0 ? "today" : h.dateLocal) : "loaded") + (pc ? " \u00B7 " + pc : "");
     }
+    pkNote = old || ("OFP " + (dm ? "dated " + (diff === 0 ? "today" : h.dateLocal) : "loaded"));
+    pkPaint();
   });
   (function(){
     var RT_KEY = "orca_route", FMS_KEY = "orca_fms";
@@ -451,6 +479,13 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
     // ETOPS Rings: its own card directly under the Differences card (shown with it)
     FP.etpRings.classList.add("full"); D.wrap.parentNode.insertBefore(FP.etpRings, D.wrap.nextSibling);
 
+    // FMC focus: a slim bar replaces the header, notices, OFP bar, flight card and sub-tabs
+    var fmBar = el("div", "fmcbar"); fmBar.hidden = true;
+    var fmBack = el("button", "fmcb", "\u2039 Flight"), fmDiff = el("button", "fmcb", "Diff \u203a"), fmTt = el("div", "fmctt");
+    fmBack.type = "button"; fmDiff.type = "button"; fmBack.setAttribute("aria-label", "Back to Flight"); fmDiff.setAttribute("aria-label", "Go to Differences");
+    fmBack.addEventListener("click", function(){ flightBtn.click(); }); fmDiff.addEventListener("click", function(){ diffBtn.click(); });
+    fmBar.appendChild(fmBack); fmBar.appendChild(fmTt); fmBar.appendChild(fmDiff); viewPre.insertBefore(fmBar, preBrief);
+    function fmTitle(){ var no = String(flt.value || "").trim(), rt = (r.dep && r.arr) ? r.dep + " \u2192 " + r.arr : ""; fmTt.innerHTML = "FMC LOAD" + (no || rt ? "<small></small>" : ""); var sm = fmTt.querySelector("small"); if(sm) sm.textContent = [no, rt].filter(Boolean).join(" \u00b7 "); }
     window.preRenderRoute = function(){ render(); };
     function render(){
       var blk = span(r.out, r.inn), air = span(r.off, r.on);
@@ -467,6 +502,7 @@ var el = FP.el, viewPre = FP.viewPre, lsJSON = FP.lsJSON, pad2 = FP.pad2, mkCard
       fmcBtn.setAttribute("aria-pressed", fmcOn ? "true" : "false");
       if(fmcOn){ fmsBtn.setAttribute("aria-pressed", "false"); flightBtn.setAttribute("aria-pressed", "false"); }
       preBrief.classList.toggle("full", fmcOn);
+      fmBar.hidden = !fmcOn; document.body.classList.toggle("fmcfocus", fmcOn); if(fmcOn) fmTitle();
       try{ if(window.NavLog && window.NavLog.setFmc) window.NavLog.setFmc(fmcOn); }catch(e){}
       F.wrap.hidden = !open || diffOn || fmcOn; C.wrap.hidden = open || diffOn || fmcOn; preBrief.hidden = (open || diffOn) && !fmcOn; D.wrap.hidden = !diffOn; FP.etpRings.hidden = !diffOn;
       if(FP.ftile) FP.ftile.classList.toggle("mini", diffOn);

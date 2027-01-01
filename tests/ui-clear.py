@@ -13,6 +13,7 @@ try:
         pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("dialog", lambda d: d.accept())
         pg.goto("http://localhost:8815/"); pg.wait_for_timeout(600)
         pg.set_input_files("input[type=file] >> nth=0", fs[0]); pg.wait_for_timeout(14000)
+        pg.locator('.pkhd button').click()   # the Parse check page opens by itself on a new OFP; close it
         pg.click("#nav-pre"); pg.wait_for_timeout(800)
         before = pg.inner_text(".ftile")
         pg.click("#resetAll"); pg.wait_for_timeout(1200)

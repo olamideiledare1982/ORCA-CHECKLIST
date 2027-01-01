@@ -116,11 +116,10 @@ function renderTop() {
   $('#fltInfo').innerHTML =
     '<b>' + esc(h.callsign) + '</b><span class="rt">' + esc(h.dep.icao) + ' → ' + esc(h.arr.icao) + '</span>' +
     '<span class="sub">' + esc(h.type) + ' · ' + esc(h.tail) + '<span class="x"> · ' + esc(h.dateLocal) + ' · REL ' + esc(h.release) + '</span></span>';
-  var okc = F.checks.filter(function (c) { return c.ok; }).length;
-  var pill = $('#chkPill');
-  pill.className = 'chk-pill ' + (okc === F.checks.length ? 'ok' : 'bad');
-  pill.textContent = okc === F.checks.length ? '✓' : '⚠ ' + okc + '/' + F.checks.length;
-  pill.title = 'Parse check ' + okc + '/' + F.checks.length + ' · tap for details';
+  var pk = parseInfo(), pill = $('#chkPill');
+  pill.className = 'chk-pill ' + (pk.lvl === 'ok' ? 'ok' : 'bad');
+  pill.textContent = pk.lvl === 'ok' ? '\u2713' : '\u26a0 ' + pk.passed + '/' + pk.total;
+  pill.title = 'Parse check ' + pk.passed + '/' + pk.total + (pk.unread.length ? ' \u00b7 ' + pk.unread.length + ' not read' : '') + ' \u00b7 tap to open';
   buildTabs();
   $('#tabs').innerHTML = TABS.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (t[0] === TAB ? 'on' : '') + '">' + t[1] + '</button>'; }).join('');
   requestAnimationFrame(function () { host.style.setProperty('--hdrh', $('#top').offsetHeight + 'px'); });
@@ -157,6 +156,28 @@ function hdrRow() {
     '<div class="c-dist">Dist<small>remain</small></div><div class="c-et">ET<small>zone min</small></div>' +
     '<div class="c-eta">Est Z<small>(plan)</small></div><div class="c-ata">ATA Z</div><div class="c-fl">FL<small>MOR</small></div><div class="c-mach">Mach</div>' +
     '<div class="c-gs">GS<small>TAS</small></div><div class="c-fuel">Fuel plan<small>burn · k lb</small></div><div class="c-act">Fuel act<small>k lb · Δ plan</small></div></div>';
+}
+/* Parse check summary, used by the Preflight "Parse check" tile and the Nav Log check pill.
+   Verdict: red = the plan did not parse; amber = a check failed, did not run, or a header value was not read; green = all eight checks ran and passed. */
+var PCK_NAMES = ['Waypoints parsed', 'Every waypoint has position / ET / fuel', 'Fuel at departure = PLAN T/O', 'Fuel at destination = REMF', 'Route distance matches', 'Leg distances add up', 'Fuel burn is continuous', 'Final ET = planned time en route'];
+var PCK_SHORT = { 'Every waypoint has position / ET / fuel': 'Every fix has position / ET / fuel', 'Final ET = planned time en route': 'Final ET = time en route' };
+var PSEEN = {}, FMOPEN = '';
+function parseInfo() {
+  var f = F, h = f.header || {}, ck = f.checks || [], have = {}, wps = ((f.navlogs && f.navlogs[0] && f.navlogs[0].events) || []).filter(function (e) { return e.type === 'wp'; });
+  ck.forEach(function (c) { have[c.name] = c; });
+  var passed = ck.filter(function (c) { return c.ok; }).length, failed = ck.filter(function (c) { return !c.ok; });
+  var notRun = PCK_NAMES.filter(function (n) { return !have[n]; });
+  var unread = [];
+  function need(v, label) { if (v == null || v === '' || v === '---') unread.push(label); }
+  need(h.flightKey || h.callsign, 'flight number'); need(h.dateLocal, 'date'); need(h.dep && h.dep.icao, 'departure airport'); need(h.arr && h.arr.icao, 'arrival airport');
+  need(h.tail, 'tail number'); need(h.type, 'aircraft type'); need(h.ete, 'time en route');
+  need(f.fuel && f.fuel.planTO && f.fuel.planTO.fuel, 'PLAN T/O fuel'); need(f.fuel && f.fuel.remf && f.fuel.remf.fuel, 'REMF'); need(f.routing && f.routing.dist, 'route distance');
+  if (h.sys && h.sys.etopsMinutes && !f.etopsAnalysis) unread.push('ETOPS analysis page');
+  try { computeSuspects(); } catch (e) {}
+  var flagged = Object.keys(SUSP).map(Number).sort(function (x, y) { return x - y; });
+  var hard = wps.length < 2 || (have['Waypoints parsed'] && !have['Waypoints parsed'].ok);
+  var lvl = hard ? 'rd' : (failed.length || notRun.length || unread.length) ? 'am' : 'ok';
+  return { ck: ck, passed: passed, total: PCK_NAMES.length, failed: failed, notRun: notRun, unread: unread, flagged: flagged, hard: hard, lvl: lvl, nwp: wps.length, have: have };
 }
 var SUSP = {};
 function computeSuspects() {
@@ -341,6 +362,20 @@ function applyFilters() {
     var hide = (ST.hidePassed && ST.pass[i] && i !== lastPassedAny());
     r.classList.toggle('hide', !!hide);
   });
+}
+/* Open the Preflight Parse check card (from the Nav Log check pill) */
+function openParseCheck() { window.dispatchEvent(new Event('navlogparseopen')); }
+/* Go to one fix in the Nav Log (from the Parse check card): opens the Nav Log tab, unfolds the waypoint list and scrolls to the row */
+function jumpFix(i) {
+  var b = document.getElementById('nav-nav'); if (b) b.click();
+  setTimeout(function () {
+    if (!F || !ST) return;
+    if (TAB !== 'nav') { TAB = 'nav'; renderTab(); }
+    if (ST.logCol) { ST.logCol = false; saveState(); var lw = $('#lw'); if (lw) lw.classList.remove('col'); cardKey = ''; refreshDynamic(); }
+    var r = $('#w' + i); if (!r) return;
+    host.scrollTo({ top: r.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop - ($('#top').offsetHeight + 90), behavior: 'smooth' });
+    r.classList.add('pflash'); setTimeout(function () { r.classList.remove('pflash'); }, 2200);
+  }, 200);
 }
 function lastPassedAny() { for (var i = W.length - 1; i >= 0; i--) if (ST.pass[i]) return i; return -1; }
 
@@ -1079,7 +1114,7 @@ root.addEventListener('click', function (e) {
     } break;
     case 'btnOpen': case 'btnChoose': $('#file').value = ''; $('#file').click(); break;
     case 'btnTheme': var th = host.dataset.theme === 'light' ? 'dark' : 'light'; host.dataset.theme = th; t.innerHTML = th === 'light' ? '&#9790;' : '&#9728;'; store.set('navlog:theme', th); break;
-    case 'chkPill': TAB = 'notes'; renderTab(); host.scrollTo(0, 0); break;
+    case 'chkPill': openParseCheck(); break;
     case 'offNow': ST.off = nowZ(); saveState(); $('#offIn').value = ST.off; refreshDynamic(); break;
     case 'offPlan': ST.off = F.header.offZ; saveState(); $('#offIn').value = ST.off; refreshDynamic(); break;
     case 'jumpNext': if (ST.logCol) { ST.logCol = false; saveState(); var lw2 = $('#lw'); if (lw2) lw2.classList.remove('col'); cardKey = ''; refreshDynamic(); } var nx = firstOpenIdx(); if (nx >= 0) { var r = $('#w' + nx); if (r) { var off = $('#top').offsetHeight + 60; host.scrollTo({ top: r.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop - off - 60, behavior: 'smooth' }); } } break;
@@ -1354,6 +1389,60 @@ function updView() {
 var preRoot = null, fmcMode = false;
 api.setFmc = function (on) { fmcMode = !!on; var b = preRoot && preRoot.querySelector('.pre'); if (b) b.classList.toggle('fmcmode', fmcMode); };
 
+/* Parse check card. Lives under the OFP bar on the Preflight page (mountParse) and opens from the Nav Log check pill.
+   Returns { inner, lvl, pk, conf }. */
+function parseCardHtml() {
+  var G = F, h = G.header, rt = G.routing || {}, pk = parseInfo(), pck = 'navlog:pchk:' + KEY, conf = !!store.get(pck);
+  function kf1(lb) { return (Math.round(lb / 100) / 10).toFixed(1); }
+  var cs = String((G.atc && G.atc.callsign) || h.callsign || '').replace(/^([A-Z]{2,3})0+(?=\d)/, '$1');
+  var NF = '<span style="color:var(--warn);font-size:13px">not found</span>';
+  function cmp(l, v) { return '<tr' + (v == null || v === '' ? ' class="nfr"' : '') + '><td>' + l + '</td><td class="r mono">' + (v == null || v === '' ? NF : esc(v)) + '</td></tr>'; }
+  var pt = G.fuel && G.fuel.planTO, rf = G.fuel && G.fuel.remf;
+  var cmpRows = cmp('Flight', cs || h.flightKey) + cmp('Date', h.dateLocal) + cmp('Route', h.dep && h.arr ? h.dep.icao + ' \u2192 ' + h.arr.icao : '') + cmp('Tail / type', h.tail && h.type ? h.tail + ' \u00b7 ' + h.type : '') +
+    cmp('Fuel at departure', pt && pt.fuel != null ? kf1(pt.fuel) : '') + cmp('Fuel at destination (REMF)', rf && rf.fuel != null ? kf1(rf.fuel) : '') + cmp('Route distance', rt.dist != null ? rt.dist + ' NM' : '') +
+    cmp('Time en route', h.ete) + cmp('Fixes', pk.nwp ? String(pk.nwp) : '');
+  var ckRows = PCK_NAMES.map(function (n) {
+    var c = pk.have[n], nme = PCK_SHORT[n] || n;
+    if (!c) return '<tr class="bad-row"><td>\u26a0 ' + esc(nme) + '</td><td class="r mono">not run</td></tr>';
+    return '<tr class="' + (c.ok ? 'ok-row' : 'bad-row') + '"><td>' + (c.ok ? '\u2713' : '\u26a0') + ' ' + esc(nme) + '</td><td class="r mono">' + esc(c.detail) + '</td></tr>';
+  }).join('');
+  var ids = pk.flagged.map(function (i) { return W[i] ? esc(W[i].ident) : ''; }).filter(Boolean);
+  var vd = pk.hard ? '<div class="pvd rd"><b>Could not read this plan</b><small>Only ' + pk.nwp + ' waypoint' + (pk.nwp === 1 ? '' : 's') + ' found. Do not use the app for this flight.</small></div>'
+    : pk.lvl === 'ok' ? '<div class="pvd ok"><b>All ' + pk.total + ' checks passed</b><small>Now match the values below to the paper OFP.</small></div>'
+    : '<div class="pvd am"><b>' + (pk.flagged.length ? pk.flagged.length + ' fix' + (pk.flagged.length === 1 ? '' : 'es') + ' need a look against the PDF' : pk.failed.length ? pk.failed.length + ' check' + (pk.failed.length === 1 ? '' : 's') + ' failed' : pk.passed + ' of ' + pk.total + ' checks passed' + (pk.notRun.length ? ' \u00b7 ' + pk.notRun.length + ' not run' : '')) + '</b><small>' +
+      (pk.flagged.length ? esc(ids.slice(0, 3).join(', ')) + (ids.length > 3 ? ' and ' + (ids.length - 3) + ' more' : '') + ': a value does not tie. The error may be at the fix before. ' : '') + (pk.unread.length ? pk.unread.length + ' item' + (pk.unread.length === 1 ? ' was' : 's were') + ' not read. Take ' + (pk.unread.length === 1 ? 'it' : 'them') + ' from the PDF yourself.' : '') + (!pk.flagged.length && !pk.unread.length ? 'Compare with the PDF before relying on this plan.' : '') + '</small></div>';
+  var btns = pk.hard ? '<button type="button" class="pbt p" data-pload="1">Load a different file</button>'
+    : (pk.flagged.slice(0, 2).map(function (i, n) { return '<button type="button" class="pbt' + (n ? '' : ' p') + '" data-pfix="' + i + '">' + (n ? 'Next flagged fix \u00b7 ' : 'Go to ') + esc(W[i].ident) + '</button>'; }).join('')) +
+      '<button type="button" class="pbt' + (pk.flagged.length ? '' : ' p') + '" data-pconf="1">' + (pk.lvl === 'ok' ? 'Looks right \u00b7 close' : 'Checked against the PDF \u00b7 carry on') + '</button>';
+  var inner = vd + (pk.hard ? '' : '<h4 class="psh">COMPARE WITH THE PDF</h4><table class="kv">' + cmpRows + '</table>') + '<h4 class="psh">CHECKS</h4><table class="kv">' + ckRows + '</table>' +
+    (pk.unread.length ? '<div class="pcant"><b>Not read:</b> ' + esc(pk.unread.join(' \u00b7 ')) + '</div>' : '') +
+    (pk.hard ? '<div class="pcant"><b>Try:</b> load the original OFP PDF, not a photo or a print of a screen.</div>' : '') + '<div class="pbts">' + btns + '</div>' +
+    '<p class="pnote2">Passing shows the numbers agree with each other. Your read of the paper OFP is the other half.</p>';
+  return { inner: inner, lvl: pk.lvl, pk: pk, conf: conf };
+}
+var parRoot = null;
+function renderParse() {
+  if (!parRoot) return;
+  var box = parRoot.querySelector('.pcard'); if (!box) return;
+  if (!F || !ST) { box.innerHTML = ''; window.dispatchEvent(new CustomEvent('navlogparse', { detail: null })); return; }
+  var p;
+  try { p = parseCardHtml(); } catch (e) { box.innerHTML = ''; return; }
+  box.innerHTML = p.inner;
+  var fresh = !p.conf && !PSEEN[KEY]; if (fresh) PSEEN[KEY] = 1;
+  window.dispatchEvent(new CustomEvent('navlogparse', { detail: { lvl: p.lvl, passed: p.pk.passed, total: p.pk.total, unread: p.pk.unread.length, flagged: p.pk.flagged.length, hard: p.pk.hard, open: fresh } }));
+}
+api.mountParse = function (host) {
+  if (parRoot) return;
+  parRoot = host.attachShadow({ mode: 'open' });
+  parRoot.innerHTML = CSS_LINK + '<div class="nl pre pcard" style="height:auto;overflow:visible"></div>';
+  parRoot.addEventListener('click', function (e) {
+    var q = e.target.closest && e.target.closest('[data-pfix],[data-pconf],[data-pload]'); if (!q) return;
+    if (q.dataset.pfix != null) { window.dispatchEvent(new Event('navlogparsefold')); jumpFix(+q.dataset.pfix); return; }
+    if (q.dataset.pload != null) { window.dispatchEvent(new Event('navlogparsefold')); var fi = root.querySelector('#file'); if (fi) fi.click(); return; }
+    if (q.dataset.pconf != null) { if (KEY) store.set('navlog:pchk:' + KEY, 1); window.dispatchEvent(new Event('navlogparsefold')); }
+  });
+  renderParse();
+};
 api.mountPre = function (host) {
   if (preRoot) return;
   preRoot = host.attachShadow({ mode: 'open' });
@@ -1376,7 +1465,7 @@ api.mountPre = function (host) {
     });
     PI_F.forEach(function (f) { var sp = preRoot.querySelector('[data-pis="' + f + '"]'); if (sp) sp.textContent = v[f] || '---'; });
     preRoot.querySelectorAll('[data-wlist]').forEach(function (wl) { wl.textContent = windAlts(v.crz, piCtx.type); });
-    PI_F.forEach(function (f) { var q = preRoot.querySelector('[data-pisum="' + f + '"]'); if (q) q.textContent = v[f] || '---'; });
+    PI_F.forEach(function (f) { var q = preRoot.querySelector('[data-pisum="' + f + '"]'); if (q) q.textContent = v[f] || '---'; preRoot.querySelectorAll('[data-fsum="' + f + '"]').forEach(function (z) { z.textContent = v[f] || '---'; }); });
     (function () {   // planned weights follow a ZFW edit by the same amount (fuel unchanged)
       var d = window.FmcLoad.zfwShift(piCtx.zfw0, v.zfw, piCtx.ofp.zfw);
       preRoot.querySelectorAll('[data-fmw]').forEach(function (q) { q.textContent = ((+q.dataset.fmw + d) / 1000).toFixed(1); q.style.color = d ? 'var(--warn)' : ''; });
@@ -1396,7 +1485,17 @@ api.mountPre = function (host) {
       var pg = nt.closest('.fmcpage'); if (pg) pg.classList.toggle('nonotes', !on);
       nt.textContent = 'Notes ' + (on ? 'on' : 'off'); nt.setAttribute('aria-pressed', on); return;
     }
+    var fg = e.target.closest && e.target.closest('[data-fmtog]');
+    if (fg) {
+      var fk = fg.dataset.fmtog; FMOPEN = FMOPEN === fk ? '' : fk;
+      preRoot.querySelectorAll('[data-fmstep]').forEach(function (q) { var on = q.dataset.fmstep === FMOPEN; q.classList.toggle('open', on); var hd = q.querySelector('[data-fmtog]'); if (hd) hd.setAttribute('aria-expanded', on ? 'true' : 'false'); });
+      var st0 = preRoot.querySelector('[data-fmstep="' + FMOPEN + '"]'); if (st0 && st0.scrollIntoView) st0.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     var pe = e.target.closest && e.target.closest('[data-piedit]');
+    if (pe && !pe.closest('.card').classList.contains('pie')) {   // Edit opens the PERF INIT line, where the values are typed
+      FMOPEN = 'perf'; preRoot.querySelectorAll('[data-fmstep]').forEach(function (q) { var on = q.dataset.fmstep === 'perf'; q.classList.toggle('open', on); var hd = q.querySelector('[data-fmtog]'); if (hd) hd.setAttribute('aria-expanded', on ? 'true' : 'false'); });
+    }
     if (pe) { var pc = pe.closest('.card'), on = !pc.classList.contains('pie'); pc.classList.toggle('pie', on); pe.textContent = on ? 'Done' : 'Edit'; pc.querySelectorAll('[data-pi]').forEach(function (i) { if (on) i.removeAttribute('readonly'); else i.setAttribute('readonly', ''); }); if (on) { var f1 = pc.querySelector('[data-pi]'); if (f1) f1.focus(); } return; }
     if (e.target.closest && e.target.closest('[data-piall]') && piCtx) { PI_F.forEach(function (f) { var i = preRoot.querySelector('[data-pi="' + f + '"]'); if (i) i.value = piCtx.ofp[f]; }); piSave(); return; }
     var pu = e.target.closest && e.target.closest('[data-piundo]');
@@ -1454,6 +1553,7 @@ function windAlts(crz, type) { return window.FmcLoad.windAlts(crz, type); }
 function ftOpen() { try { return localStorage.getItem('orca_ft_open') === '1'; } catch (e) { return false; } }
 function renderPre() {
   try { renderLadder(); } catch (eL) {}
+  try { renderParse(); } catch (eP) {}
   if (!preRoot) return;
   var box = preRoot.querySelector('.pre'); if (!box) return;
   var G = F, stale = false;
@@ -1550,11 +1650,13 @@ function renderPre() {
     var taxi = window.FmcLoad.taxiFuel(G.ladder);   // planned taxi fuel: PLAN GATE minus PLAN T/O
     // One page in FM 5.40 load order
     var stepN = 0;
-    function step(key, name, where, body) {
+    /* One line per step (number, name, the values); tap the line to open its path, notes and any inputs. One step is open at a time (all open on wide screens). */
+    function step(key, name, where, body, sum) {
       stepN++;
-      return '<div class="fmstep" data-fmstep="' + key + '"><span class="fmnum">' + stepN + '</span><div class="fmbody"><div class="fmsh"><b>' + name + '</b><small>' + where + '</small></div>' + body + '</div></div>';
+      return '<div class="fmstep' + (FMOPEN === key ? ' open' : '') + '" data-fmstep="' + key + '"><span class="fmnum">' + stepN + '</span><div class="fmbody"><div class="fmsh" role="button" tabindex="0" aria-expanded="' + (FMOPEN === key ? 'true' : 'false') + '" data-fmtog="' + key + '"><b>' + name + '</b><span class="fmsv">' + (sum || '') + '</span><i>\u203a</i></div><div class="fmdet"><div class="fmwh">' + where + '</div>' + body + '</div></div></div>';
     }
     function hint(s) { return '<div class="pnote fmhint">' + s + '</div>'; }
+    function fc(l, v) { return '<span class="fc"><small>' + l + '</small><em>' + v + '</em></span>'; }
     var fmNotes = store.get('navlog:fmnotes') !== 0;
     function ch(list, f) { return '<div class="chips">' + list.map(f).join('') + '</div>'; }
     var nSteps = vertical.length;
@@ -1571,14 +1673,14 @@ function renderPre() {
       '<div class="pnote" data-fmwn="1"' + (dz ? '' : ' hidden') + '>Weights follow your ZFW edit: ZFW <span data-fmwd>' + (dz ? (dz > 0 ? '+' : '\u2212') + (Math.abs(dz) / 1000).toFixed(1) : '') + '</span> k lb, fuel unchanged.</div>';
     C.pinit = card('pinit', '<h3 class="fold" role="button" tabindex="0">FMC LOAD</h3><div class="pih"><span>From OFP \u00b7 FM 5.40 load order</span><button data-fmnotes="1" aria-pressed="' + fmNotes + '">Notes ' + (fmNotes ? 'on' : 'off') + '</button><button data-piedit="1">Edit</button></div>' +
       '<button class="piall' + (PI_F.some(function (f) { return cur[f] !== ofp[f]; }) ? ' show' : '') + '" data-piall="1">Reset all to OFP</button>' +
-      step('ident', 'IDENT', 'INIT REF &gt; IDENT', '<table class="kv pi">' + pr('df', 'DRAG / FF', '') + '</table>' + hint('Drag factor 0. The FF factor must match the OFP routing section (FM 5.40.1).')) +
-      step('route', 'ROUTE', 'RTE page 1', '<table class="kv fmv">' + tr('FLT NO', cs ? esc(cs) : nfd, 'mono') + '</table>' + hint('Exactly as on the ICAO flight plan, no initial zeros (FM 5.40.3).') + (a && a.route ? '<details class="fmroute"><summary>Filed route</summary><div class="route">' + esc(a.route) + '</div><button class="btn" data-copyroute>Copy route</button></details>' : '')) +
-      step('winds', 'WINDS', 'LEGS &gt; RTE DATA &gt; WIND', '<table class="kv fmv">' + tr('Desired altitudes', '<b class="fmw" data-wlist>' + windAlts(cur.crz, h.type) + '</b>', 'mono') + '</table>' + hint('Set by the initial cruise altitude (FM 5.40.4).')) +
-      step('steps', 'STEP POINTS', 'LEGS', (nSteps ? ch(vertical, function (x) { return '<span class="chip">' + esc(x.fix) + ' <b>' + esc(String(x.level).replace(/^F/, '')) + 'S</b></span>'; }) : '<div style="color:var(--muted)">none parsed</div>') + hint('Altitude plus S at the waypoint. Do not create new waypoints (FM 5.40.5).')) +
-      step('rwy', 'RUNWAYS', 'DEP / ARR', '<table class="kv fmv">' + tr('T/O RWY', fm.tow && fm.tow.rwy ? esc(fm.tow.rwy) : nfd, 'mono') + tr('LDG RWY', fm.lw && fm.lw.rwy ? esc(fm.lw.rwy) : nfd, 'mono') + '</table>' + hint('Planned runways from the OFP.')) +
-      step('perf', 'PERF INIT', 'INIT REF &gt; PERF INIT', perfBody) +
-      step('tko', 'TAKEOFF DATA', 'ACARS takeoff data request', tkoBody) +
-      step('rings', 'RINGS', 'FIX page', ringHtml) + (cpHtml ? step('cpd', 'ETOPS CP DISPLAY', 'LEGS, after the route', cpHtml) : '') +
+      step('ident', 'IDENT', 'INIT REF &gt; IDENT', '<table class="kv pi">' + pr('df', 'DRAG / FF', '') + '</table>' + hint('Drag factor 0. The FF factor must match the OFP routing section (FM 5.40.1).'), '<span data-fsum="df">' + (esc(cur.df) || '---') + '</span>') +
+      step('route', 'ROUTE', 'RTE page 1', '<table class="kv fmv">' + tr('FLT NO', cs ? esc(cs) : nfd, 'mono') + '</table>' + hint('Exactly as on the ICAO flight plan, no initial zeros (FM 5.40.3).') + (a && a.route ? '<details class="fmroute"><summary>Filed route</summary><div class="route">' + esc(a.route) + '</div><button class="btn" data-copyroute>Copy route</button></details>' : ''), esc(cs) || '---') +
+      step('winds', 'WINDS', 'LEGS &gt; RTE DATA &gt; WIND', '<table class="kv fmv">' + tr('Desired altitudes', '<b class="fmw" data-wlist>' + windAlts(cur.crz, h.type) + '</b>', 'mono') + '</table>' + hint('Set by the initial cruise altitude (FM 5.40.4).'), '<span data-wlist>' + windAlts(cur.crz, h.type) + '</span>') +
+      step('steps', 'STEP POINTS', 'LEGS', (nSteps ? ch(vertical, function (x) { return '<span class="chip">' + esc(x.fix) + ' <b>' + esc(String(x.level).replace(/^F/, '')) + 'S</b></span>'; }) : '<div style="color:var(--muted)">none parsed</div>') + hint('Altitude plus S at the waypoint. Do not create new waypoints (FM 5.40.5).'), nSteps ? vertical.map(function (x) { return '<span class="chip">' + esc(x.fix) + ' <b>' + esc(String(x.level).replace(/^F/, '')) + 'S</b></span>'; }).join('') : 'none parsed') +
+      step('rwy', 'RUNWAYS', 'DEP / ARR', '<table class="kv fmv">' + tr('T/O RWY', fm.tow && fm.tow.rwy ? esc(fm.tow.rwy) : nfd, 'mono') + tr('LDG RWY', fm.lw && fm.lw.rwy ? esc(fm.lw.rwy) : nfd, 'mono') + '</table>' + hint('Planned runways from the OFP.'), fc('TAKEOFF', fm.tow && fm.tow.rwy ? esc(fm.tow.rwy) : '---') + fc('LANDING', fm.lw && fm.lw.rwy ? esc(fm.lw.rwy) : '---')) +
+      step('perf', 'PERF INIT', 'INIT REF &gt; PERF INIT', perfBody, fc('ZFW', '<span data-fsum="zfw">' + (esc(cur.zfw) || '---') + '</span>') + fc('RES', '<span data-fsum="rsv">' + (esc(cur.rsv) || '---') + '</span>') + fc('CRZ ALT', '<span data-fsum="crz">' + (esc(cur.crz) || '---') + '</span>') + fc('CI', '<span data-fsum="ci">' + (esc(cur.ci) || '---') + '</span>') + fc('STEP', '2000')) +
+      step('tko', 'TAKEOFF DATA', 'ACARS takeoff data request', tkoBody, fc('TOW', wtCell('tow')) + fc('+ TAXI', wtCell('togwLow')) + fc('+ 2000', wtCell('togwHigh'))) +
+      step('rings', 'RINGS', 'FIX page', ringHtml, rings ? fc('60 MIN', rings.d60 != null ? rings.d60 + ' NM' : '---') + (rings.mins && rings.ix > 0 ? fc(rings.mins + ' MIN', rings.dist + ' NM') : '') : 'not found') + (cpHtml ? step('cpd', 'ETOPS CP DISPLAY', 'LEGS, after the route', cpHtml, esc(cpSum)) : '') +
       '<div class="pnote">Reference aid only. The Flight Manual and OFP govern.</div>');
   })();
   function hlr(t) { return t.replace('<tr>', '<tr class="used">').replace('</td>', ' <span class="tg2">PERF INIT</span></td>'); }

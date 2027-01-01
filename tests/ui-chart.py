@@ -17,6 +17,7 @@ try:
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto("http://localhost:8814/"); pg.wait_for_timeout(600)
             pg.set_input_files("input[type=file] >> nth=0", fs[0]); pg.wait_for_timeout(14000)
+            pg.locator('.pkhd button').click()   # the Parse check page opens by itself on a new OFP; close it
             pg.click("#nav-nav"); pg.wait_for_timeout(500)
             pg.locator("#view-nav >> text=Route Chart").first.click()
             pg.wait_for_function("() => { const s=document.querySelector('#view-nav').shadowRoot||document; return s.querySelector('.rc svg'); }")

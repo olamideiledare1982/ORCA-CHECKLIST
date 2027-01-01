@@ -30,22 +30,27 @@ try:
             errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.goto('http://localhost:%d/' % PORT); pg.wait_for_timeout(600)
             pg.set_input_files('input[type=file] >> nth=0', hits[0]); pg.wait_for_timeout(14000)
+            check(pg.locator('.pkpage').is_visible(), name + ': Parse check page did not open on load'); check(pg.locator('.pkwrap').evaluate("e=>e.shadowRoot.querySelectorAll('.pvd').length") == 1, name + ': Parse check verdict missing')
+            pg.locator('.pkhd button').click()   # the Parse check page opens by itself on a new OFP; close it
             pg.click('#nav-pre'); pg.wait_for_timeout(600)
             tile = pg.locator('#preBrief >> css=[data-tile=pinit]'); check(tile.count() == 1, name + ': FMC LOAD tile missing')
             if tile.count() == 1:
                 tile.click(); pg.wait_for_timeout(300)
                 pan = pg.locator('#preBrief >> css=[data-fmcpage]')
                 check(pan.is_visible(), name + ': tapping the FMC LOAD tile did not open the FMC Load page')
-                check(pg.locator('.preseg').first.locator('button[aria-pressed=true]').all_inner_texts() == ['FMC LOAD'], name + ': FMC Load tab not selected: %s' % pg.locator('.preseg').first.locator('button[aria-pressed=true]').all_inner_texts())
+                check([t.upper() for t in pg.locator('.preseg').first.locator('button[aria-pressed=true]').all_text_contents()] == ['FMC LOAD'], name + ': FMC Load tab not selected: %s' % pg.locator('.preseg').first.locator('button[aria-pressed=true]').all_text_contents())
                 check(not pg.locator('#preBrief >> css=[data-tile=pinit]').is_visible(), name + ': Flight tiles still visible on the FMC Load page')
                 txt = pan.inner_text()
                 check(not BAD.search(txt), name + ': FMC LOAD shows undefined/NaN')
                 # Filed route: collapsed by default, opens in the ROUTE step
+                pan.locator('[data-fmtog=route]').click()   # FMC LOAD steps are one line each; tap to open
                 if pan.locator('.fmroute').count():
                     check(pan.locator('.fmroute .route').is_hidden(), name + ': filed route should start collapsed')
                     pan.locator('.fmroute summary').click()
                     check(pan.locator('.fmroute .route').is_visible() and len(pan.locator('.fmroute .route').inner_text()) > 20, name + ': filed route did not open')
                     pan.locator('.fmroute summary').click()
+                check(pan.locator('[data-fmstep].open').count() == 1, name + ': exactly one FMC LOAD step should be open')
+                pan.locator('[data-fmtog=ident]').click()
                 # Notes toggle hides the hint lines under the steps and remembers it
                 check(pan.locator('.fmhint:visible').count() > 0, name + ': FMC LOAD notes should be on by default')
                 pan.locator('[data-fmnotes]').click()
@@ -60,13 +65,14 @@ try:
                 if etops is True: check(has_cp, name + ': CP DISPLAY missing on an ETOPS OFP')
                 if etops is False: check(not has_cp, name + ': CP DISPLAY shown on a non-ETOPS OFP')
                 # ZFW edit moves TOW and both TOGW lines by the same amount; reset restores them
-                w0 = [float(x) for x in pan.locator('[data-fmw]').all_inner_texts()]
+                W_ = lambda: [float(x) for x in pan.locator('[data-fmw]').all_inner_texts() if x.strip()]
+                w0 = W_()
                 pan.locator('[data-piedit]').click()
                 z = pan.locator('[data-pi=zfw]'); z0 = float(z.input_value()); z.fill('%.1f' % (z0 + 2)); z.dispatch_event('input')
-                w1 = [float(x) for x in pan.locator('[data-fmw]').all_inner_texts()]
+                w1 = W_()
                 check(len(w0) > 0 and all(abs((b1 - a1) - 2.0) < 0.11 for a1, b1 in zip(w0, w1)), '%s: ZFW +2.0 did not move weights by 2.0 (rounding to 0.1 allowed) (%s -> %s)' % (name, w0, w1))
-                pan.locator('[data-piall]').click()
-                check([float(x) for x in pan.locator('[data-fmw]').all_inner_texts()] == w0, '%s: reset did not restore weights %s vs %s' % (name, w0, [x for x in pan.locator('[data-fmw]').all_inner_texts()]))
+                bx = pan.locator('[data-piall]').bounding_box(); pg.mouse.click(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); pg.wait_for_timeout(200)   # real mouse click at the button (Playwright's own click lands off target here)
+                check(W_() == w0, '%s: reset did not restore weights %s vs %s' % (name, w0, W_()))
             pg.click('#nav-nav'); pg.wait_for_timeout(800)
             # HF chip above the next-waypoint card: opens the HF sheet; ORCA button goes to the checklist and Back returns to the Nav Log
             hfr = pg.locator('#view-nav >> css=#hfr'); check(hfr.count() == 1 and 'HF' in hfr.inner_text() and 'ORCA' in hfr.inner_text(), name + ': HF chip / ORCA button missing in the Nav Log')

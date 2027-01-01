@@ -306,6 +306,12 @@
   .ofpbar.loaded .ofpt{display:none}
   .ofpbar.loaded .ofps{margin:0;font-size:12px}
   .ofpbar.loaded{flex-wrap:nowrap}
+  .ofpbar .ofps.pk{cursor:pointer;min-height:32px;display:flex;align-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .pkpage{position:fixed;inset:0;z-index:80;background:var(--bg,#0b0f14);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+  .pkpage[hidden]{display:none}
+  .pkhd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border2)}
+  .pkhd .pkt{font-weight:700;font-size:16px;color:#fff}
+  .pkwrap{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
   .ofpbar.loaded .ofptx{min-width:0}
   .ofpbar.loaded .btn.big{min-height:32px;padding:4px 9px;font-size:11px;flex:none;white-space:nowrap}
   .ofpbar.loaded:has(.ofps.err){border:1px solid rgba(240,165,0,.55);background:rgba(240,165,0,.08)}
@@ -541,6 +547,12 @@
   .flt input::placeholder{color:#8da2bd;font-weight:500;font-size:14px;text-transform:none;letter-spacing:0}
   .flt input:focus{outline:2px solid var(--blue)}
   .ofps:empty{display:none}
+  .fmcbar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;flex:none}
+  .fmcbar[hidden]{display:none}
+  .fmcb{height:44px;padding:0 12px;border-radius:10px;border:1px solid #39506a;background:transparent;color:#4cc2ff;font:700 13px var(--sans);white-space:nowrap;touch-action:manipulation}
+  .fmctt{text-align:center;font:700 14px var(--sans);letter-spacing:.4px;line-height:1.2;min-width:0}
+  .fmctt small{display:block;font:11px var(--mono);color:var(--dim);letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.fmcfocus:has(#view-pre:not([hidden])) .top,body.fmcfocus:has(#view-pre:not([hidden])) #foot,body.fmcfocus #view-pre > .pnote,body.fmcfocus #view-pre > .ofpbar,body.fmcfocus #view-pre > .preseg,body.fmcfocus #view-pre > .ftile,body.fmcfocus #view-pre > .newflt{display:none}
 </style>
 </head>
 <body>
